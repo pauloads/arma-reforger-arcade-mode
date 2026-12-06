@@ -1,0 +1,429 @@
+# 01 — Arquitetura técnica
+
+Este documento define a estrutura que **todas as fases** seguem. As etapas de cada fase dizem o que preencher dentro desta estrutura. Se uma etapa parecer contradizer este documento, este documento vence e o conflito deve ser registrado.
+
+---
+
+## 1. Visão geral
+
+- **Um addon novo**, `ArcadeSkirmish`, que **absorve as funcionalidades do `CLD_RIS`** (`D-01` revista): direção sem motorista, mira de torre, loja com pontos, conserto, HUD e comandos de chat migram na etapa EM da Fase 1 e passam a evoluir só aqui. Depois da EM, o `CLD_RIS` é aposentado. O mod **não depende** dele e, se ele estiver carregado, desliga as próprias cópias das funcionalidades herdadas (`D-43`).
+- **Um game mode próprio** (`ARC_GameMode_Skirmish.et`, prefab herdado do vanilla) colocado em **mundos próprios**, um por mapa, criados como sub-cena do mapa original (`D-02`). Na Fase 1: Everon (`worlds/Eden/Eden.ent`) e Arland (`worlds/Arland/Arland.ent`).
+- **Toda a lógica em script**, organizada em **módulos** que podem ser ligados e desligados (RNF-05), em **duas camadas** (`D-37`):
+  - **`ARC_Runtime`** (global): existe em qualquer cenário e guarda os serviços comuns e os **módulos globais** `VEH`, `SHP` e `HUD` (funcionalidades herdadas do `CLD_RIS`);
+  - **`ARC_Core`** (escaramuça): criado pelo componente do game mode, só nos mundos do mod; guarda os módulos da especificação funcional (`ESC`, `TRC`, `INF`, `PRG`...).
+- **Regra de alcance** (`D-37`): os requisitos da especificação funcional valem **só na escaramuça**, salvo indicação contrária. Só as funcionalidades herdadas são globais.
+- **Configuração em JSON** em `$profile:ArcadeSkirmish/`, com valores padrão definidos no código (RNF-04, RNF-09, `D-04`).
+- **Interface construída por código**, como no `CLD_RIS` (padrão provado nesta versão do jogo). Telas interativas usam **um único menu genérico** (`ARC_PanelMenu`) com layout mínimo criado pelo humano. O conteúdo das telas é montado por código (`D-10`).
+- **Single player**: o código roda na máquina local, que é ao mesmo tempo servidor e cliente. Não há RPC. Mesmo assim, a lógica de jogo não toca em widgets e a UI não altera o estado do jogo diretamente, mas pede ao módulo (`D-17`). Isso mantém aberta uma adaptação futura para multiplayer sem custo agora.
+
+```
+            ┌─────────────────────────── ArcadeSkirmish (addon) ───────────────────────────┐
+ Workbench  │  ARC_GameMode_Skirmish.et ── ARC_SkirmishGameModeComponent ──┐               │
+ (humano)   │  ARC_Eden.ent / ARC_Arland.ent (sub-cenas)                   │ cria          │
+            │                                                              ▼               │
+ Script     │  modded ArmaReforgerScripted.OnUpdate ──tick──► ARC_Runtime (qualquer cenário)│
+ (agente)   │                                                 ├─ Config, Settings, Events, │
+            │                                                 │  Log, Loc, Notify, Input,  │
+            │                                                 │  Wallet                    │
+            │                                                 ├─ Globais: VEH, SHP, HUD    │
+            │                                                 └─► ARC_Core (só mundos ARC) │
+            │                                                     ├─ Serviços: Visibility, │
+            │                                                     │  Possession, AimPoint, │
+            │                                                     │  Content, SectorGrid   │
+            │                                                     └─ Módulos: ESC, TRC,    │
+            │                                                        INF, PRG (Fase 1) ... │
+            └──────────────────────────────────────────────────────────────────────────────┘
+```
+
+## 2. Identidade do addon
+
+| Campo | Valor |
+|---|---|
+| Pasta | `ArcadeSkirmish/` na raiz do repositório |
+| `ID` no `addon.gproj` | `ArcadeSkirmish` |
+| `GUID` | `C37777D48D50050B` (fixo, gerado para este projeto; não alterar) |
+| `TITLE` | `Arcade Skirmish` |
+| Dependência | `58D0FB3206B6F859` (ArmaReforger, a mesma do `CLD_RIS`) |
+| Prefixo de classes, ações de entrada, arquivos e recursos | `ARC_` |
+
+## 3. Estrutura de pastas
+
+As pastas e arquivos marcados com **(H)** são criados pelo humano no Workbench. Os demais são criados pelo agente. A coluna "Fase" indica quando o arquivo nasce.
+
+```
+ArcadeSkirmish/
+  addon.gproj                                   F1/E0
+  Configs/System/chimeraInputCommon.conf        F1/E0  patch das ações de entrada (padrão CLD_RIS)
+  Configs/System/chimeraInputCommon.conf.meta   F1/E0
+  Configs/System/chimeraMenus.conf        (H)   F1/E0  override que registra o ARC_PanelMenu
+  UI/layouts/ARC/ARC_PanelMenu.layout     (H)   F1/E0  layout mínimo (só um FrameWidget raiz)
+  Prefabs/ARC/ARC_GameMode_Skirmish.et    (H)   F1/E0
+  worlds/ARC/ARC_Eden.ent                 (H)   F1/E0
+  worlds/ARC/ARC_Arland.ent               (H)   F1/E9
+  Missions/ARC_Eden.conf                  (H)   F1/E0
+  Missions/ARC_Arland.conf                (H)   F1/E9
+  scripts/Game/ARC/
+    Core/
+      ARC_Runtime.c              camada global: servicos comuns e modulos globais (D-37)
+      ARC_GlobalModule.c         classe-base dos modulos globais
+      ARC_Wallet.c               carteira de pontos (EM, D-41)
+      ARC_Core.c                 escaramuca: ciclo de vida e modulos da especificacao
+      ARC_Module.c               classe-base ARC_Module + ARC_ModuleRegistry
+      ARC_Events.c               barramento de eventos tipados
+      ARC_Hooks.c                todos os modded: ArmaReforgerScripted, SCR_DamageManagerComponent, SCR_ChatPanelManager
+      ARC_SkirmishGameModeComponent.c
+      ARC_SpawnLogic.c           lógica de spawn que suprime o menu de deploy vanilla
+      ARC_Log.c
+      ARC_Loc.c / ARC_LocTable.c localização pt_br / en
+      ARC_Resources.c            TODAS as constantes {GUID}caminho usadas
+      ARC_Util.c                 utilitários matemáticos e de entidade
+      ARC_Debug.c                teclas de depuração (só com debug.enabled)
+    Config/
+      ARC_Config.c               parâmetros de balanceamento (config.json)
+      ARC_Settings.c             escolhas do jogador (settings.json)
+      ARC_JsonFile.c             leitura/gravação robusta de JSON
+    Content/
+      ARC_ContentCatalog.c       descoberta de facções, personagens e veículos
+    World/
+      ARC_MapMarkers.c           marcador do jogador no mapa (EM; reusado na E5)
+      ARC_SectorGrid.c           grade de setores (posse estática na Fase 1)
+      ARC_Visibility.c           "o jogador vê este ponto?"
+      ARC_PositionFinder.c       pontos de surgimento válidos
+      ARC_AimPoint.c             ponto e entidade no centro da mira
+    Director/                    módulo ESC
+      ARC_DirectorModule.c
+      ARC_Squad.c                registro de esquadrão
+      ARC_SquadFactory.c         criação de esquadrões a pé e motorizados
+      ARC_OrderPlanner.c         ordens (atacar, defender, reforçar, patrulhar)
+      ARC_WaypointUtil.c
+      ARC_ContactTracker.c       ESC-05
+      ARC_Cleanup.c              limpeza de corpos e destroços
+    Player/                      módulo TRC + serviço de posse
+      ARC_PossessionService.c
+      ARC_BodySwapModule.c
+    Command/                     módulo INF (Fase 1: só INF-03)
+      ARC_SquadCommandModule.c
+    Assists/                     módulo PRG (Fase 1: só PRG-04 parcial)
+      ARC_AssistsModule.c
+    UI/
+      ARC_UiKit.c                fábrica de widgets por código
+      ARC_Notify.c               notificações curtas no canto da tela
+      ARC_PanelMenu.c            menu genérico (MenuBase) que hospeda páginas
+      ARC_Page.c                 classe-base de página
+      ARC_SetupPage.c            ESC-01
+      ARC_SwapPage.c             TRC-01
+      ARC_CommandWheelPage.c     INF-03
+      ARC_AssistsPage.c          PRG-04
+      ARC_TestPage.c             página de teste da E0 (removida na E9)
+      ARC_OverlayHost.c          só se o plano B do menu da E0 for usado (camada 9700)
+    Input/
+      ARC_Input.c                leitura das ações ARC_*
+    Legacy/                      funcionalidades herdadas do CLD_RIS (etapa EM), modulos globais
+      ARC_Drive.c                direcao pelo posto de artilheiro
+      ARC_TurretAim.c            mira da torre em terceira pessoa
+      ARC_VehicleModule.c        modulo global VEH
+      ARC_ShopItem.c / ARC_LegacyCatalog.c / ARC_ShopModule.c   modulo global SHP
+      ARC_HudModule.c            modulo global HUD
+      ARC_ChatCommands.c         comandos de chat
+      ARC_LegacyDetect.c         deteccao do CLD_RIS
+```
+
+**Regra:** um arquivo por classe principal. Classes auxiliares pequenas (por exemplo, um DTO de configuração) podem ficar no mesmo arquivo da classe que as usa.
+
+## 4. Inicialização e ciclo de vida
+
+### 4.1 Pontos de entrada (únicos permitidos)
+
+Lista fechada. Cada camada tem um único ponto de criação e há um único tick.
+
+1. **`ARC_SkirmishGameModeComponent : SCR_BaseGameModeComponent`**, adicionado ao prefab do game mode pelo humano.
+   - `override void OnWorldPostProcess(World world)`: chama `super` e depois `ARC_Core.Create(this)`.
+   - `override void OnPlayerKilled(notnull SCR_InstigatorContextData instigatorContextData)`: chama `super` e repassa para `ARC_Core.Get().HandlePlayerKilled(instigatorContextData)`.
+   - `override void OnControllableDestroyed(notnull SCR_InstigatorContextData instigatorContextData)`: chama `super` e repassa para `ARC_Core.Get().HandleControllableDestroyed(instigatorContextData)`.
+2. **`modded class ArmaReforgerScripted`** (`ARC_Hooks.c`), mesmo padrão provado do `CLD_RIS` (`CLD_RIS_Hooks.c:4-41`):
+   - `override void OnUpdate(BaseWorld world, float timeslice)`: `super.OnUpdate(world, timeslice);` e depois `ARC_Runtime.StaticTick(timeslice);`. O runtime cria a si mesmo na primeira vez, dá o tick nos serviços e módulos globais e depois chama `ARC_Core.StaticTick(dt)`.
+   - `override void OnGameEnd()`: `ARC_Core.Destroy();`, `ARC_Runtime.Destroy();` e depois `super.OnGameEnd();`.
+3. **`modded class SCR_DamageManagerComponent`** (`ARC_Hooks.c`, etapa EM): repassa a destruição para `ARC_Runtime.NotifyEntityDestroyed`, que dispara o evento `m_OnEntityDestroyed`. É a **única fonte de recompensa** por abate (`D-41`).
+4. **`modded class SCR_ChatPanelManager`** (`ARC_Hooks.c`, etapa EM): registra os comandos de chat herdados.
+5. **`modded enum ChimeraMenuPreset`** (seção 8).
+
+Nenhum outro `modded` é permitido na Fase 1. Fases futuras declaram os seus.
+
+> O `ARC_Core` **só existe nos mundos do mod** (porque só é criado pelo componente do game mode). Em outros cenários (Conflict, Game Master, Procedural Combat), só o runtime e os módulos globais rodam, como o `CLD_RIS` fazia.
+
+### 4.2 Estados do `ARC_Core`
+
+```
+NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING ──EndSkirmish()──► IDLE
+  ▲                                                                            │
+  └───────────────────────────── Destroy() (fim do jogo) ◄─────────────────────┘
+```
+
+- **IDLE**: configuração carregada, módulos inicializados, jogador no corpo de preparação (ver Fase 1, E5). A página de configuração pode ser aberta.
+- **RUNNING**: escaramuça ativa. Os módulos recebem tick.
+
+### 4.3 Agenda de ticks
+
+`ARC_Runtime.StaticTick(float dt)` roda **a cada quadro** e:
+
+1. chama `ARC_Input.Update()` (leitura de teclas);
+2. chama `ARC_Notify.Update(dt)`;
+3. dá o tick nos módulos globais, na ordem `SHP`, `VEH`, `HUD` (todos a cada quadro, porque leem teclas e controlam o veículo);
+4. chama `ARC_Core.StaticTick(dt)`, que, com o core em RUNNING, acumula `dt` por módulo e chama `module.Tick(acumulado)` quando o acumulado passa de `module.GetTickInterval()`.
+
+| Módulo | Intervalo de tick | Motivo |
+|---|---|---|
+| ESC (diretor) | 1,0 s | Decisões de orçamento e ordens não precisam ser mais rápidas |
+| TRC (troca) | 0,25 s | Detectar morte e atualizar a lista de elegíveis |
+| INF (comandos) | 0,1 s | Responde a teclas, que já chegam por `ARC_Input` |
+| PRG (assistências) | 2,0 s | Só verifica se há algo a salvar |
+| VEH, SHP, HUD (globais) | todo quadro | Port fiel do `CLD_RIS`, que roda por quadro (`D-40`) |
+
+## 5. Módulos
+
+### 5.1 Classe-base (`ARC_Module.c`)
+
+```c
+class ARC_Module
+{
+	// Identificador curto do modulo, igual ao codigo da especificacao: "ESC", "TRC", "INF", "PRG", ...
+	string GetId() { return ""; }
+
+	// Identificadores dos modulos dos quais este depende (RNF-05).
+	void GetDependencies(notnull array<string> outIds) { }
+
+	// Intervalo de tick em segundos.
+	float GetTickInterval() { return 1.0; }
+
+	// Chamado uma vez, depois que a configuracao foi carregada e as dependencias verificadas.
+	void Init(ARC_Core core) { }
+
+	// Chamado ao iniciar a escaramuca.
+	void OnSkirmishStart(ARC_SkirmishSetup setup) { }
+
+	// Chamado no tick (somente com o core em RUNNING).
+	void Tick(float dt) { }
+
+	// Chamado ao encerrar a escaramuca ou destruir o core. Deve remover CallLater e widgets.
+	void OnSkirmishEnd() { }
+	void Shutdown() { }
+}
+```
+
+### 5.2 Registro e dependências
+
+- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG` (a Fase 4 acrescenta `FRT`, `REQ`, `SEQ`; a Fase 2, `AER`; a Fase 6, `ATM`) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
+- Para cada módulo ligado, verifica as dependências. Se faltar uma: `ARC_Log.Error("CORE", "Module X disabled: missing dependency Y")`, `core.GetNotify().Show(ARC_Loc.T("core.module_missing_dep"))` e o módulo é descartado (RNF-05: mensagem clara, sem erro).
+- Dependências da Fase 1: `TRC` depende de `ESC` (precisa de esquadrões aliados e do ponto de surgimento aliado); `INF` não tem dependência; `PRG` não tem dependência.
+
+### 5.3 Comunicação entre módulos
+
+- Módulos **não se chamam diretamente**, exceto pelos serviços do `ARC_Core` (seção 6) e pela consulta ao diretor via `ARC_Core.Get().GetDirector()` (que pode retornar `null` se o ESC estiver desligado: sempre teste).
+- Fatos que interessam a mais de um módulo viram **eventos** em `ARC_Events`.
+
+### 5.4 Módulos globais (`ARC_GlobalModule`, `D-37`)
+
+- Criados pelo `ARC_Runtime` na ordem **`SHP`, `VEH`, `HUD`**, cada um só se `cfg.modules.<id>` (`bool`). A ordem repete a do `Update` do `CLD_RIS` (`CLD_RIS.c:219-241`: teclas e loja, depois direção e mira, depois HUD, retícula e navegação), e o tick segue a ordem de criação. **Não** são criados se o `CLD_RIS` estiver carregado (`D-43`).
+- Recebem tick sempre, com ou sem escaramuça. São avisados quando o core nasce (`OnSkirmishAttached`) e quando vai ser destruído (`OnSkirmishDetached`).
+- Podem consultar `ARC_Core.Get()`, que é `null` fora dos mundos do mod. Os módulos da escaramuça podem consultar `ARC_Runtime.Get().FindGlobal("SHP")`, que é `null` se o módulo estiver desligado ou se tiver cedido ao `CLD_RIS`.
+
+## 6. Serviços
+
+Serviços são objetos sem tick próprio, acessíveis por getters. Os comuns pertencem ao **runtime** (`ARC_Runtime.Get().GetConfig()` etc.). O `ARC_Core` repete os mesmos getters, delegando ao runtime, para que o código das etapas continue usando `core.GetConfig()`. Os da escaramuça pertencem ao **core**: `GetContent()`, `GetGrid()`, `GetPossession()`, `GetVisibility()`.
+
+| Serviço | Responsabilidade | Criado em |
+|---|---|---|
+| `ARC_Config` | Parâmetros (somente leitura em jogo). **Runtime** | F1/E0 |
+| `ARC_Settings` | Escolhas do jogador (setup, assistências, idioma), com `Save()` | F1/E0 |
+| `ARC_Events` | Barramento de eventos | F1/E0 |
+| `ARC_Log` (estático) | Log com níveis por módulo | F1/E0 |
+| `ARC_Loc` (estático) | Textos pt_br/en | F1/E0 |
+| `ARC_Notify` | Notificações curtas | F1/E0 |
+| `ARC_Input` | Ações de entrada `ARC_*`. **Runtime** (Settings, Events, Log, Loc e Notify também) | F1/E0 |
+| `ARC_Wallet` | Carteira de pontos única (`D-41`). **Runtime** | F1/EM |
+| `ARC_ContentCatalog` | Facções, personagens e veículos descobertos | F1/E1 |
+| `ARC_SectorGrid` | Setores da área | F1/E2 |
+| `ARC_Visibility` | Teste de visibilidade para o jogador | F1/E3 |
+| `ARC_PositionFinder` | Pontos de surgimento válidos | F1/E3 |
+| `ARC_PossessionService` | Assumir o controle de um personagem | F1/E0 (prova) e E6 |
+| `ARC_AimPoint` | Ponto e entidade no centro da mira | F1/E7 |
+
+## 7. Eventos (`ARC_Events.c`)
+
+Padrão de invocador tipado usado pelo vanilla (o mesmo de `ScriptInvokerAIGroup`):
+
+```c
+void ARC_SquadEventFn(ARC_Squad squad);
+typedef func ARC_SquadEventFn;
+typedef ScriptInvokerBase<ARC_SquadEventFn> ARC_SquadInvoker;
+
+void ARC_KillEventFn(IEntity victim, IEntity killer, ARC_Squad victimSquad);
+typedef func ARC_KillEventFn;
+typedef ScriptInvokerBase<ARC_KillEventFn> ARC_KillInvoker;
+
+void ARC_BodyEventFn(IEntity oldBody, IEntity newBody);
+typedef func ARC_BodyEventFn;
+typedef ScriptInvokerBase<ARC_BodyEventFn> ARC_BodyInvoker;
+
+void ARC_SetupEventFn(ARC_SkirmishSetup setup);
+typedef func ARC_SetupEventFn;
+typedef ScriptInvokerBase<ARC_SetupEventFn> ARC_SetupInvoker;
+
+void ARC_DestroyedEventFn(IEntity victim, Instigator instigator);
+typedef func ARC_DestroyedEventFn;
+typedef ScriptInvokerBase<ARC_DestroyedEventFn> ARC_DestroyedInvoker;
+
+void ARC_VoidEventFn();
+typedef func ARC_VoidEventFn;
+typedef ScriptInvokerBase<ARC_VoidEventFn> ARC_VoidInvoker;
+
+class ARC_Events
+{
+	ref ARC_SetupInvoker m_OnSkirmishStarted = new ARC_SetupInvoker();
+	ref ARC_VoidInvoker  m_OnSkirmishEnded   = new ARC_VoidInvoker();
+	ref ARC_SquadInvoker m_OnSquadSpawned    = new ARC_SquadInvoker();
+	ref ARC_SquadInvoker m_OnSquadRemoved    = new ARC_SquadInvoker();
+	ref ARC_KillInvoker  m_OnCharacterKilled = new ARC_KillInvoker();   // qualquer soldado de esquadrao ARC
+	ref ARC_KillInvoker  m_OnPlayerKilled    = new ARC_KillInvoker();   // corpo atual do jogador
+	ref ARC_BodyInvoker  m_OnPlayerBodyChanged = new ARC_BodyInvoker(); // posse concluida
+	ref ARC_VoidInvoker  m_OnSettingsChanged = new ARC_VoidInvoker();
+	ref ARC_DestroyedInvoker m_OnEntityDestroyed = new ARC_DestroyedInvoker(); // gancho de dano (EM); qualquer cenario
+}
+```
+
+Regras: quem faz `Insert` faz `Remove` no `Shutdown()`. Eventos são disparados **depois** de o estado interno estar consistente.
+
+## 8. Interface (UI)
+
+### 8.1 Princípios
+
+- **Widgets por código**, com `WorkspaceWidget.CreateWidget(WidgetType..., WidgetFlags..., Color, sort, parent)`. Este é o padrão provado do `CLD_RIS` (`CLD_RIS.c:1728-1765`). **Não criar arquivos `.layout`**, exceto o layout mínimo do `ARC_PanelMenu` (feito pelo humano).
+- Fonte: `{3E7733BAC8C831F6}UI/Fonts/RobotoCondensed/RobotoCondensed_Regular.fnt` (constante `ARC_Resources.FONT_REGULAR`).
+- **Camadas (`sort`)**, todas do ArcadeSkirmish:
+  - HUD discreto da escaramuça (estado, travas): 9500;
+  - notificações `ARC_Notify`: 9600;
+  - plano B do menu (`ARC_OverlayHost`, só se o teste 6 da E0 falhar): 9700;
+  - HUD herdado do `CLD_RIS` (módulo `HUD`: pontos, loja, navegação, retícula): 10000 e 10001, as mesmas camadas do original;
+  - páginas dentro do `ARC_PanelMenu`: filhas da raiz do menu (o menu já fica acima do HUD).
+- **Regiões da tela:** HUD herdado no canto superior direito (pontos), no topo central (navegação), nos 22% à esquerda (loja) e no centro (retícula); **notificações no canto inferior direito** (incluindo as mensagens herdadas, `D-42`); HUD de estado da escaramuça no **canto inferior esquerdo**; páginas em tela cheia dentro do menu.
+- Nada de marcadores de acerto ou de abate (seção 1.4 da especificação funcional).
+
+### 8.2 Menu genérico `ARC_PanelMenu`
+
+Telas que precisam de cursor do mouse e que bloqueiam o controle do personagem (configuração, troca de corpo, roda de comandos, assistências) usam **um único preset de menu**:
+
+- `modded enum ChimeraMenuPreset { ARC_PanelMenu }` em `ARC_PanelMenu.c`;
+- preset registrado pelo humano no override de `Configs/System/chimeraMenus.conf` (classe `ARC_PanelMenu`, layout `UI/layouts/ARC/ARC_PanelMenu.layout`);
+- `class ARC_PanelMenu : ChimeraMenuBase` com `OnMenuOpen`, `OnMenuUpdate(float tDelta)` e `OnMenuClose`;
+- uma **página** (`ARC_Page`) é passada antes de abrir (`ARC_PanelMenu.OpenWithPage(ARC_Page page)`), e o menu chama `page.Build(Widget root)`, `page.Update(float dt)` e `page.Destroy()`.
+
+O detalhe da API (botões, cliques, cursor) e o **plano B** (sobreposição sem menu, navegação só por teclado) estão em `fase-1/E0-fundacao.md`, tarefa `CORE-T9`.
+
+### 8.3 Notificações (`ARC_Notify`)
+
+Lista de até 4 linhas no canto inferior direito, cada uma visível por `cfg.ui.notifyDurationSec` (padrão 4 s) ou pela duração passada em `Show(text, durationSec)`, com a mais nova embaixo. É o **único canal de mensagens** do mod: não usar `SCR_HintManagerComponent`, que é compartilhado com o vanilla e com outros mods (`D-12`, motivo revisto).
+
+## 9. Configuração e persistência
+
+### 9.1 Arquivos
+
+| Arquivo | Conteúdo | Quem grava | Requisitos |
+|---|---|---|---|
+| `$profile:ArcadeSkirmish/config.json` | Parâmetros de balanceamento e de sistema (todos os números da especificação) | Criado pelo mod com os padrões se não existir. Depois, só o usuário edita. | RNF-04, RNF-10 |
+| `$profile:ArcadeSkirmish/settings.json` | Última configuração de escaramuça (ESC-01), assistências (PRG-04), idioma | O mod, sempre que o jogador muda algo | ESC-01, PRG-04 |
+| `$profile:ArcadeSkirmish/profile.json` | Perfil persistente | Fase 6 | PRG-01 |
+
+`$profile:` corresponde a `C:\Users\Paulo\Documents\My Games\ArmaReforger\profile` (no Workbench, à pasta de perfil do Workbench).
+
+### 9.2 Classes de configuração
+
+- As classes de configuração são **DTOs** com membros públicos de nomes amigáveis para JSON, **sem** o prefixo `m_` (exceção explícita à convenção da seção 12), porque o nome do membro vira a chave do JSON. Exemplo: `int maxSoldiers = 50;`.
+- **Os valores padrão ficam nos inicializadores dos membros**: são a fonte única dos padrões documentados (RNF-04).
+- Cada DTO tem `void Validate()`, que limita (clamp) cada valor à faixa válida e registra `ARC_Log.Warn` ao corrigir.
+
+### 9.3 Leitura e gravação (`ARC_JsonFile`)
+
+Algoritmo de carga (vale para `config.json` e `settings.json`):
+
+1. Garantir a pasta: `FileIO.MakeDirectory("$profile:ArcadeSkirmish")`.
+2. Se o arquivo não existe: criar o objeto com os padrões, gravar e retornar.
+3. Se existe: `SCR_JsonLoadContext ctx = new SCR_JsonLoadContext(); ctx.LoadFromFile(path)` e `ctx.ReadValue("", obj)`.
+4. Se a leitura falhar (arquivo corrompido): copiar o arquivo para `<nome>.corrupt.json` (sobrescrevendo), recriar com os padrões, gravar e avisar o jogador com `ARC_Notify` (`core.config_corrupt`) e `ARC_Log.Error` (RNF-09).
+5. Chamar `obj.Validate()`.
+6. **Regravar** o arquivo, para que campos novos de versões futuras apareçam com o padrão.
+
+Gravação: `SCR_JsonSaveContext ctx = new SCR_JsonSaveContext(); ctx.WriteValue("", obj); ctx.SaveToFile(path);`.
+
+> O comportamento de `ReadValue` quando falta um campo no JSON precisa ser confirmado na Fase 1 (E0, teste `CORE-T5`). Se a leitura inteira falhar por causa de um campo ausente, aplica-se o plano B descrito lá.
+
+## 10. Entrada (teclas)
+
+- Ações declaradas no **patch** `ArcadeSkirmish/Configs/System/chimeraInputCommon.conf`, no mesmo formato do `CLD_RIS` (bloco `ActionManager { Actions { ... } Contexts { ... } }` só com as ações novas), com o `.meta` apontando para o recurso vanilla `{795184CF9AD764DB}Configs/System/chimeraInputCommon.conf`.
+- Leitura por **sondagem** em `ARC_Input.Update()` a cada quadro: `ActivateContext("ARC_Context")` e `GetActionTriggered("ARC_...")`. É o padrão do `CLD_RIS` (`CLD_RIS.c:265-300`).
+- Teclas padrão da Fase 1 e alternativas, se houver conflito com o vanilla (o humano confere em E0):
+
+| Ação | Tipo | Padrão | Alternativa 1 | Alternativa 2 | Uso |
+|---|---|---|---|---|---|
+| `ARC_OpenSetup` | Clique | F10 | F11 | Num0 | Abre a configuração da escaramuça (ESC-01) |
+| `ARC_OpenAssists` | Clique | F11 | F12 | Num5 | Abre o menu de assistências (PRG-04) |
+| `ARC_CommandWheel` | Clique | T | Y | U | Abre a roda de comandos (INF-03) |
+
+Dentro do `ARC_PanelMenu`, a navegação usa o cursor (cliques em botões) e as teclas do contexto `ARC_MenuContext`: setas, Enter (confirmar), Backspace (voltar ou fechar) e Espaço (ação rápida da página). Esc é do menu de pausa vanilla e não deve ser usado.
+
+**Teclas herdadas do `CLD_RIS`** (etapa EM, `D-38`). São as mesmas que o usuário já usa e ficam **reservadas** às funcionalidades herdadas: nenhuma funcionalidade nova pode usá-las, exceto a REQ da Fase 4, que é a evolução da loja e continua na F6.
+
+| Tecla | Ação | Contexto |
+|---|---|---|
+| F6 | `ARC_LegShop`: abrir e fechar a loja | sempre |
+| F7 | `ARC_LegBuy`: comprar o item escolhido | loja aberta |
+| PgUp / PgDn, `=` / `-`, Num3 / Num9 | item seguinte / anterior | loja aberta |
+| End / Home, Num1 / Num7 | categoria seguinte / anterior | loja aberta |
+| F8 | `ARC_LegFree`: modo livre | sempre |
+| F9 | `ARC_LegRepair`: consertar e abastecer | sempre |
+| W/A/S/D | direção pelo posto de artilheiro | posto de artilheiro com o motorista vazio |
+| Shift (segurar), Caps Lock (segurar) | mira da torre | posto de artilheiro em terceira pessoa |
+| R | recarregar a torre | posto de artilheiro |
+
+As teclas exatas e os filtros vêm do patch do `CLD_RIS`, copiado na LEG-T2.
+
+- **Teclas livres** desde a migração: F5, Insert, vírgula e ponto (as funções delas foram removidas, `D-38`). `-`, `=`, Num1, Num3, Num7 e Num9 só agem com a loja aberta, mas também ficam reservadas.
+- **Controle (gamepad):** só na Fase 6 (`D-14`; o usuário não joga com controle).
+
+## 11. Migração e transição do `CLD_RIS`
+
+| Ponto | Regra |
+|---|---|
+| Funcionalidades herdadas | Migram na etapa EM por **port fiel** (`D-40`) e passam a evoluir só no ArcadeSkirmish. O código do `CLD_RIS` é a fonte do port, com citação de arquivo e linha |
+| Removidas por decisão do usuário | Tripulação de IA (Insert e compra com artilheiros, F5) e ordens ao grupo (`,` e `.`) (`D-38`) |
+| Os dois addons carregados juntos | O runtime detecta o `CLD_RIS` (`GameProject.GetLoadedAddons`, GUID `03C0A75FF053944B`) e **não cria** `VEH`, `SHP` nem `HUD`; avisa uma vez (`D-43`). A escaramuça continua funcionando |
+| `tools/jogar.bat` | Carrega o `CLD_RIS` até a EM ser aceita; depois, não carrega mais (LEG-T8) |
+| Grupo escravo do vanilla | Não é usado em lugar nenhum (`D-19`) |
+| Dicas (`SCR_HintManagerComponent`) | Não usadas; mensagens pelo `ARC_Notify` (`D-12`, `D-42`) |
+| Recompensas por abate | Só pelo gancho de dano (seção 4.1, item 3) |
+
+## 12. Convenções de código
+
+Herdadas do `CLD_RIS`, para consistência no projeto do usuário:
+
+- Identificadores em inglês; **comentários em português sem acentos** (como no `CLD_RIS`); textos de interface só via `ARC_Loc`.
+- Tabulação para indentar, chaves em linha própria (Allman), separador `//------------------------------------------------------------------------------------------------` antes de cada método.
+- Membros com prefixo de tipo: `m_i` (int), `m_f` (float), `m_b` (bool), `m_s` (string), `m_v` (vector), `m_a` (array), `m_m` (map), `m_w` (widget), `m_e` (enum), `m_` + nome para objetos (`m_Director`). Estáticos: `s_`. Constantes: `UPPER_SNAKE`.
+- Comentário de documentação `//!` antes de métodos públicos.
+- Cabeçalho de arquivo:
+
+```c
+//------------------------------------------------------------------------------------------------
+// ArcadeSkirmish - <nome do arquivo>
+// Requisitos: ESC-02-T1, ESC-02-T2
+// <uma linha sobre a responsabilidade>
+//------------------------------------------------------------------------------------------------
+```
+
+## 13. Desempenho (RNF-01, RNF-02, RNF-03)
+
+- **Por quadro**, só entrada, UI, notificações e os módulos globais herdados (`VEH`, `SHP` e `HUD`, port fiel). O único `TraceMove` por quadro é o da retícula herdada (`CrosshairPos`); nenhum código novo pode acrescentar outro.
+- **Orçamento de traçados** (`TraceMove`) do diretor: no máximo `cfg.performance.maxTracesPerTick` (padrão 40) por tick de 1 s. Testes de visibilidade que excederem o orçamento ficam para o próximo tick.
+- **Rodízio de esquadrões**: o planejador de ordens processa no máximo `cfg.performance.squadsPerTick` (padrão 4) esquadrões por tick.
+- **Surgimento escalonado**: no máximo 1 esquadrão novo por tick do diretor; os soldados de um esquadrão nascem no mesmo tick.
+- **Limpeza** a cada 5 s (seção correspondente da Fase 1).
+- **Sem crescimento de memória**: todo registro (esquadrões, corpos, waypoints) tem caminho de remoção; arrays são compactados ao remover; nada de `CallLater` repetitivo sem `Remove`.

@@ -1,0 +1,38 @@
+# Especificação Técnica — Mod "Escaramuça Arcade" (Arma Reforger)
+
+> **Versão:** 1.0 — 05/12/2026
+> **Base:** `especificacao-mod-arcade-reforger.md` (especificação funcional v1.0, na raiz do repositório)
+> **Plataforma alvo:** Arma Reforger **1.9.0.42** (build de 12/11/2026), Arma Reforger Tools (Workbench) instalado na mesma máquina.
+> **Público:** agentes implementadores (modelos de linguagem) e o humano que opera o Workbench.
+
+Este diretório traduz os requisitos funcionais (o **quê**) em instruções técnicas (o **como**). O objetivo é que um agente implementador consiga escrever o código **sem tomar decisões de arquitetura**. Quando uma decisão já foi tomada, ela está escrita aqui com o identificador `D-xx`. Quando algo depende de verificação na plataforma, há um procedimento explícito de verificação e um plano B.
+
+---
+
+## Ordem de leitura (obrigatória para qualquer agente)
+
+1. [`00-processo-e-regras.md`](00-processo-e-regras.md): como trabalhar, como verificar APIs, o que é "pronto", o que o humano faz no Workbench. **Leia sempre.**
+2. [`01-arquitetura.md`](01-arquitetura.md): estrutura do addon, módulos, ciclo de vida, eventos, configuração, convenções de código. **Leia sempre.**
+3. [`02-decisoes-riscos-questoes.md`](02-decisoes-riscos-questoes.md): decisões assumidas (`D-xx`), riscos (`R-xx`) e questões em aberto.
+4. [`03-roteiro-de-fases.md`](03-roteiro-de-fases.md): as 6 fases, o que cada uma entrega e as dependências.
+5. A pasta da fase em que você vai trabalhar. Hoje só a **Fase 1** está detalhada: [`fase-1/`](fase-1/00-visao-geral.md).
+6. [`apendice-a-api-verificada.md`](apendice-a-api-verificada.md): assinaturas de API já conferidas na documentação local e padrões de código já provados no addon `CLD_RIS`. Consulte antes de escrever qualquer chamada à engine.
+
+## Mapa dos documentos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `00-processo-e-regras.md` | Fluxo de trabalho agente ↔ humano, verificação de API, ferramentas, logs, definição de pronto |
+| `01-arquitetura.md` | Addon, pastas, classes-base, módulos, eventos, configuração JSON, log, localização, UI, entrada, duas camadas (runtime global e escaramuça), migração do `CLD_RIS` |
+| `02-decisoes-riscos-questoes.md` | Decisões `D-xx`, riscos `R-xx`, respostas assumidas para Q1–Q5 da especificação funcional e questões técnicas `QT-xx` para o usuário |
+| `03-roteiro-de-fases.md` | Fases 1–6 (iguais aos marcos M1–M6), escopo, critérios de saída e o que fica para depois |
+| `04-sabatina-2026-12-06.md` | Relatório da sabatina dos pontos em aberto: posições, argumentos e decisões D-34 a D-36 |
+| `05-sabatina-2-2026-12-06.md` | Relatório da sabatina 2 (juízes Opus): migração do `CLD_RIS`, revisão da sabatina 1 e respostas do usuário; decisões D-37 a D-43 |
+| `fase-1/00-visao-geral.md` | Escopo da Fase 1, etapas E0–E9, matriz de rastreabilidade, teste final |
+| `fase-1/E0-fundacao.md`, `fase-1/EM-migracao-cld-ris.md`, `fase-1/E1-…` … `fase-1/E9-teste-integrado.md` | Uma etapa por arquivo, com tarefas numeradas, código esperado e testes. A EM (migração do `CLD_RIS`) roda entre a E0 e a E1 |
+| `apendice-a-api-verificada.md` | Referência de API (1.9) e trechos de código provados |
+| `../../tools/rdb_lookup.py` | Ferramenta para descobrir o `{GUID}caminho` de qualquer prefab, vanilla ou de mod |
+
+## Rastreabilidade
+
+Cada tarefa técnica tem o identificador do requisito funcional seguido de `-T<n>`. Exemplo: `ESC-02-T3` é a terceira tarefa técnica de `ESC-02`. Tarefas de infraestrutura sem requisito funcional direto usam o prefixo `CORE-` (por exemplo, `CORE-T4`); as do catálogo de conteúdo, `CAT-T<n>`; as do teste integrado, `E9-T<n>`; as da migração do `CLD_RIS`, `LEG-T<n>`. Tarefas do humano no Workbench usam `H-<nn>`. Tarefas antecipadas de uma fase futura mantêm o requisito de origem (por exemplo, `FRT-01-T1`, feita na E2). Mensagens de commit e comentários de cabeçalho dos arquivos devem citar esses identificadores.

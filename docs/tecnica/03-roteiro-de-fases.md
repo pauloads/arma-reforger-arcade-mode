@@ -1,0 +1,66 @@
+# 03 — Roteiro de fases
+
+As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada fase termina **jogável**: dá para iniciar uma escaramuça e jogar por 30 minutos com tudo o que já foi entregue. Só a Fase 1 está detalhada em nível de implementação. As outras têm aqui o escopo, a abordagem técnica prevista e os pontos de verificação, para que o detalhamento futuro não contradiga a arquitetura.
+
+| Fase | Marco | Requisitos | Resultado jogável | Detalhamento |
+|---|---|---|---|---|
+| **1** | M1 — Núcleo jogável | ESC-01 a ESC-05, TRC-01, TRC-03, TRC-04, TRC-05, INF-03, PRG-04 (parcial) | Escaramuça contínua em Everon e Arland, troca de corpo ao morrer, roda de comandos do esquadrão | **Pronto:** [`fase-1/`](fase-1/00-visao-geral.md) |
+| 2 | M2 — Voo assistido | AER-01 a AER-04 | Helicóptero pilotável por iniciante, travas, órbita com troca para a metralhadora da porta, pouso assistido | A detalhar |
+| 3 | M3 — Infantaria arcade | INF-01, INF-02, INF-04, INF-05 | Ferimentos simplificados, recolha de munição, marcação de inimigos, IA legível | A detalhar |
+| 4 | M4 — Estrutura de batalha | FRT-01 a FRT-05, REQ-01, REQ-02, SEQ-01 a SEQ-03, TRC-02, TRC-06 | Linha de frente com captura, economia, loja, apoios, troca voluntária | A detalhar |
+| 5 | M5 — Aeronaves completas | AER-05 a AER-10 | Dano simplificado, autorrotação, retícula, despistadores, missões de apoio aéreo, rearme | A detalhar |
+| 6 | M6 — Atmosfera e meta | ATM-01 a ATM-03, PRG-01 a PRG-03, AER-11 | Música, rádio, eventos, perfil, modos, dificuldade, inserção por helicóptero | A detalhar |
+
+Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
+
+---
+
+## Fase 1 — Núcleo jogável (detalhada)
+
+Ver [`fase-1/00-visao-geral.md`](fase-1/00-visao-geral.md). Inclui a etapa **EM** (migração do `CLD_RIS`, depois da E0): ao fim da Fase 1, o `CLD_RIS` está aposentado e as funcionalidades herdadas rodam no ArcadeSkirmish em qualquer cenário (`D-37`, `D-38`).
+
+**Ganchos que a Fase 1 deixa prontos para as próximas** (implementar só a interface ou o evento, sem a funcionalidade):
+
+- `ARC_SectorGrid` com posse por célula e adjacência; a Fase 4 só acrescenta captura, visualização e regras de cerco.
+- `ARC_Events` com os eventos `OnCharacterKilled`, `OnPlayerBodyChanged`, `OnSquadSpawned`, `OnSquadRemoved` e `OnSkirmishStarted`. REQ, SEQ, ATM e PRG vão consumi-los.
+- `ARC_PossessionService.Possess()` reutilizável pela troca voluntária (TRC-02) e pelo voo (troca de assento, AER-03).
+- `ARC_AimPoint` (ponto no centro da mira), que a marcação (INF-04) e os apoios (SEQ-03) vão reutilizar.
+- `ARC_Settings.assists` com todas as chaves de PRG-04, inclusive as das fases futuras: ficam salvas, mas sem efeito até a fase correspondente.
+
+---
+
+## Fase 2 — Voo assistido (AER-01 a AER-04)
+
+**Abordagem prevista.** Módulo `AER` com um controlador `ARC_FlightAssistController` que, a cada quadro de física, lê a intenção do jogador (direção da câmera, W/S, A/D, subir/descer) e escreve os comandos de coletivo, cíclico e pedal na simulação do helicóptero. O controle usa PIDs separados para rumo, inclinação, rolagem, altitude e velocidade.
+
+- **Reaproveitamento do módulo `VEH` (`D-35`):** a direção herdada do `CLD_RIS` (agora `ARC_Drive`, etapa EM) escreve direto na simulação de veículos terrestres com o assento do motorista vazio. O piloto automático de órbita (AER-03) usa a mesma ideia na simulação do helicóptero. Primeira tarefa da fase: extrair do `VEH` a base comum `ARC_VehicleControlBase` (leitura de entrada e ciclo "assumir, aplicar e soltar") e repetir os testes de ouro da EM. O núcleo de voo (PIDs, coletivo, cíclico, pedal) é novo, porque `SetThrottle`/`SetSteering` são de veículo terrestre (`CLD_RIS_Drive.c:156-157, 183`). Ao soltar o controle (assistência desligada no PRG-04, troca de assento ou saída), o helicóptero não pode ficar preso em estado de assistência. A direção herdada exclui helicópteros, então não há conflito entre as duas.
+- **Troca de assento instantânea:** via `CompartmentAccessComponent` (verificar se há movimento entre assentos sem animação; senão, teleporte de assento por sair e entrar no mesmo quadro).
+- **Prova técnica obrigatória no início da fase:** (1) quais APIs da simulação de helicóptero aceitam entradas por script (`VehicleHelicopterSimulation`, `HelicopterControllerComponent` ou similares, a verificar na documentação local); (2) se o motor e o rotor funcionam com o assento do piloto vazio; (3) se a física aceita entradas a cada quadro sem trepidação.
+- **Q1 (voo assistido para a IA):** decidido que não (ver `D-16`). A IA aliada usa o voo vanilla.
+
+**Critério de saída:** critérios de aceite de AER-01 a AER-04 da especificação funcional.
+
+## Fase 3 — Infantaria arcade (INF-01, INF-02, INF-04, INF-05)
+
+**Abordagem prevista.**
+
+- **INF-01:** `modded class SCR_CharacterDamageManagerComponent` (chamando `super`) para interceptar dano, mais um componente lógico `ARC_WoundState` por personagem, criado sob demanda e guardado num `map` no módulo. A inconsciência vanilla (`ECharacterLifeState.INCAPACITATED`) é a base do estado "caído". Ferimentos valem para todos (Q3, `D-16`), com a chave `wounds.applyToEnemyAI` (padrão `true`) no `config.json` para desligar só na IA inimiga, e **só na escaramuça** (`D-37`). O estado por soldado é processado no tick do módulo, nunca por quadro. **Recompensa:** o inimigo derrubado pelo jogador que morre depois (sangramento ou tempo caído) conta como abate do jogador; guardar o último atacante relevante no `ARC_WoundState` e creditar a carteira (`D-41`) pelo evento de destruição. Atenção: o `CLD_RIS` também modifica `SCR_DamageManagerComponent.OnDamageStateChanged`, então cadeia de `super` obrigatória.
+- **INF-02:** a loja herdada já vende munição (F4); a INF-02 é complementar (recolher de corpos sem menu). Varredura a cada 0,5 s com `QueryEntitiesBySphere` (raio de 2 m) em volta do jogador, compatibilidade de carregadores por `MagazineComponent` e transferência via `SCR_InventoryStorageManagerComponent`.
+- **INF-04:** reutiliza `ARC_AimPoint`. O conhecimento do alvo pela IA é injetado no componente de percepção ou de combate da IA (verificar a API).
+- **INF-05:** principalmente ajustes de comportamento por waypoints e configurações de grupo (flanqueio por divisão de esquadrão em dois grupos com waypoints de supressão e de ataque, `AIWaypoint_DeploySmokeCover`). Falas: fase 6.
+
+## Fase 4 — Estrutura de batalha
+
+**Abordagem prevista.**
+
+- **FRT:** o módulo `FRT` assina o tick do diretor e altera `ARC_SectorGrid.SetOwner()`. A visualização usa marcadores do mapa vanilla (`SCR_MapMarkerManagerComponent`) ou uma camada de desenho própria no mapa (verificar a API).
+- **REQ e SEQ (`D-41`):** a REQ **evolui a loja herdada** (módulo `SHP`, tecla F6, carteira `ARC_Wallet`), em vez de criar outra. Na escaramuça: ganhos de setor e de missão da REQ-01 multiplicados por 10 (escala do `CLD_RIS`, escolha do usuário); categorias da REQ-02 (kits, apoios, esquadrão de reforço); restrições de compra (setor aliado, inimigo a mais de 100 m) só com o `ARC_Core` em RUNNING; lista de veículos vinda do `ARC_ContentCatalog` (RNF-06) no lugar do `ARC_LegacyCatalog`. Toda compra que cria IA passa pelo orçamento do diretor antes de cobrar e, sem vaga, é recusada sem débito (`D-34`). Fora da escaramuça, a loja continua como a herdada.
+- **TRC-02 e TRC-06:** reaproveitam `ARC_PossessionService`. A tela de troca passa a usar o mapa real do jogo.
+
+## Fase 5 — Aeronaves completas (AER-05 a AER-10)
+
+**Abordagem prevista.** AER-10 (rearme e reparo rápidos) parte dos serviços herdados do módulo `SHP` (conserto e munição do veículo, que já atendem helicópteros) e acrescenta só o que for específico de aeronave. Dano simplificado por `modded class` do gerenciador de dano do veículo (só para helicópteros, com opção de voltar ao vanilla). Alerta de míssil pela detecção de projéteis guiados próximos. **Q2:** verificar no início da fase se o conteúdo carregado tem mísseis antiaéreos portáteis (RHS tem; o vanilla, a verificar com `rdb_lookup.py`). Critério objetivo: se a descoberta por catálogo achar 0 lançadores portáteis, a AER-08 usa só as armas antiaéreas montadas e registra `Warn` no log; só nesse caso o usuário decide se acrescenta um mod de conteúdo.
+
+## Fase 6 — Atmosfera e meta
+
+**Abordagem prevista.** Música por `AudioSystem` com camadas, rádio com fila de prioridade, eventos do diretor, perfil persistente em `$profile:ArcadeSkirmish/profile.json`, modos de jogo como variações de regras do diretor, dificuldade aplicada na habilidade da IA (`SCR_AICombatComponent` ou configurações de grupo). Polimento de interface: controle (gamepad) nas rodas, nos menus e nas páginas, se o usuário passar a usar controle (`D-14`; hoje ele não usa). A roda já seleciona por direção (`ARC_Wheel.IndexFromAngle`), então basta ligar o analógico.
