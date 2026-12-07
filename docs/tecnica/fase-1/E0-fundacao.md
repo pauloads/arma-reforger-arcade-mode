@@ -1532,3 +1532,60 @@ Passos: `SpawnAt(Resource.Load(GROUP_BASE), pos, "0 0 1")` → `SCR_AIGroup.Cast
 ## Registro de implementação
 
 *(preencher: arquivos criados, desvios, resultado da prova de posse, nomes de campos do H-02/H-03, gerenciadores acrescentados no H-04)*
+
+### 06/12/2026 — passos 1, 3 e 5 do agente (ainda não compilado)
+
+**Arquivos criados pelo agente:**
+
+- `ArcadeSkirmish/addon.gproj` (CORE-T1) e `tools/jogar.bat` (CORE-T1, ainda carrega o `CLD_RIS`).
+- `ArcadeSkirmish/Configs/System/chimeraInputCommon.conf` e `.meta` (CORE-T2): 14 ações e IDs `{A7C000000000NN0x}`, 3 contextos.
+- `scripts/Game/ARC/Core/`: `ARC_Runtime`, `ARC_GlobalModule`, `ARC_Wallet` (mínima), `ARC_Core`, `ARC_Module` (com `ARC_ModuleRegistry`), `ARC_Events`, `ARC_Hooks`, `ARC_SkirmishGameModeComponent`, `ARC_SpawnLogic`, `ARC_Log`, `ARC_Loc`, `ARC_LocTable`, `ARC_Resources`, `ARC_Util`, `ARC_Debug`.
+- `Config/`: `ARC_Config`, `ARC_Settings`, `ARC_JsonFile`.
+- Módulos vazios: `Director/ARC_DirectorModule`, `Player/ARC_BodySwapModule` (depende de ESC), `Command/ARC_SquadCommandModule`, `Assists/ARC_AssistsModule`; `Director/ARC_Squad` (mínima).
+- `Player/ARC_PossessionService` (CORE-T10, os três métodos).
+- `UI/`: `ARC_UiKit`, `ARC_Notify`, `ARC_Page`, `ARC_PanelMenu`, `ARC_TestPage`. `Input/ARC_Input`.
+- Os GUIDs de `ARC_Resources` foram conferidos de novo com `rdb_lookup.py`: todos batem.
+
+**Desvios e complementos (pequenos, sem mudança de arquitetura):**
+
+1. `ARC_Debug`: os métodos se chamam `Action1()`…`Action4()`, como no código do `ARC_Input` deste arquivo. A tabela do CORE-T10 dizia `OnAction1()`. O `CallLater` do Num8 precisa de um método de instância, então `ARC_Debug` guarda uma instância interna. `ARC_Debug.Reset()` remove o `CallLater` e é chamado no `Shutdown` do core.
+2. `ARC_Core`: o corpo de preparação provisório usa `SpawnStagingBody()` com `CallLater`, que é removido no `Shutdown`. As constantes da E0 (1 s, 2 m, facção `US`) são `static const` locais, porque são provisórias e a E5 as substitui.
+3. Validação: auxiliares `ARC_CfgCheck` em `ARC_JsonFile.c` (`ClampF`, `ClampI`, `NonNeg`, `NonNegI`, `ValidLogLevel`). Cada DTO tem o seu `Validate()`. Um bloco ausente ou `null` no JSON volta ao padrão. `ARC_Log.IsValidLevel` foi acrescentado.
+4. `ARC_Settings.Validate` lê a faixa de raio do config pelo `ARC_Runtime.Get()`, que já existe nesse momento. Se o runtime não existir, usa 300–3000. Um `settings.json` corrompido recebe o mesmo tratamento do config (backup e `core.config_corrupt`).
+5. `ARC_PossessionService` registra, depois da posse, se o corpo anterior está vivo e com IA ativa (`Previous body: alive=… aiActive=…`), para responder à pergunta do teste 8. Também registra o método usado.
+6. Num6 (teste 7) mostra três textos que já existem na tabela e têm acentos. Assim o teste também confere a fonte, sem criar texto visível fora do `ARC_Loc`.
+7. `ARC_UiKit.MakeButton`: o fundo, o texto e o `ButtonWidget` transparente são irmãos no mesmo frame, e o botão fica por cima para receber o clique. Foi acrescentado `MakeFrame(parent, sort)`, que o `MakeRootFrame` usa. `ARC_Notify` usa `SetSizeToContent(true)` com alinhamento (1,1) para encostar o texto à direita.
+8. `SpawnEntityPrefab` e `FrameSlot.SetSizeToContent` não aparecem na documentação local, mas compilam no `CLD_RIS` (`CLD_RIS.c:682`, `:1742`). `GetGame().GetPlayerController()` está em `ChimeraGame` (D1).
+
+**Pendente:** compilar (H-01), H-02 a H-05, testes 1 a 8, a decisão da prova de posse e os nomes de campos e gerenciadores anotados pelo humano.
+
+**06/12/2026, compilação (agente, via `tools/compilar.ps1`): OK, 0 erros.** Desvios impostos pelo compilador (registrados no apêndice A §11): 9) os blocos `debug` e `log` do `ARC_Config` viraram `debugging` e `logging`. No `config.json`, use `debugging.enabled` onde este documento diz `debug.enabled`. 10) `ARC_PanelMenu.IsOpen()` virou `IsPanelOpen()`, porque a base `ChimeraMenuBase` já tem um `IsOpen`.
+
+**06/12/2026, H-02 a H-05 feitos pelo agente**, porque o usuário só faz testes de gameplay (ver CLAUDE.md). Os arquivos foram escritos em texto, tomando como modelo os originais extraídos dos `.pak` com `tools/pakx.py` e o mundo em Everon do mod Procedural Combat. Os `.meta` foram gerados por `tools/mkmeta.py` e registrados pelo Workbench (`-packAddon -exitAfterInit`), sem erros.
+- `Prefabs/ARC/ARC_GameMode_Skirmish.et` {1E8C4237C4AA5808}: herda de `GameMode_Plain`; Spawn Logic = `ARC_SpawnLogic`; possess handler com `m_bIgnoreConditions 1` e Destroy/Delete = 0; mais o `ARC_SkirmishGameModeComponent`. O controlador padrão (`DefaultPlayerControllerMP`) já tem `SCR_PossessSpawnRequestComponent` e `SCR_RespawnComponent`.
+- `worlds/ARC/ARC_Eden.ent` {7AF7686313EACDCF}: sub-cena de `Eden.ent`. A camada `default.layer` tem o game mode, `SCR_AIWorld_Eden`, `PerceptionManager`, `FactionManager_Editor`, `RadioManager`, `ScriptedChatEntity` e `ARC_StagingPoint` (≈ 6130, 157, 6279). É o mesmo conjunto que o Procedural Combat usa em Everon; mapa, câmera e clima vêm do mundo pai.
+- `Missions/ARC_Eden.conf` {F55CB26F4A81A2DB}: o cabeçalho de missão.
+- `UI/layouts/ARC/ARC_PanelMenu.layout` {9E20D4A7D9A2B3C9}, mais o override de `Configs/System/chimeraMenus.conf`: cópia integral do original 1.9 com o preset `ARC_PanelMenu` acrescentado no fim.
+
+**06/12/2026:** as teclas de depuração mudaram de Num2/4/6/8 para **F3/F4/F5/Insert**, porque o usuário não tem teclado numérico. Essas teclas estão livres no `chimeraInputCommon.conf` 1.9.
+
+**06/12/2026:** F5 e Insert conflitavam com o CLD_RIS (`CLD_RIS_BuyCrew` e `CLD_RIS_Crew`, que ainda carrega). As teclas de depuração 3 e 4 passaram para `KC_LBRACKET` e `KC_RBRACKET`, as duas teclas à direita do P. Teclas de depuração finais: F3, F4, [ e ].
+
+**06/12/2026:** o CLD_RIS foi tirado do `tools/jogar.bat` durante o desenvolvimento, a pedido do usuário, para evitar conflito de teclas. As teclas dele serão remapeadas depois.
+
+**06/12/2026:** [ e ] mudam de lugar conforme o layout do teclado, por isso as teclas de depuração ficaram **F3, F4, F5 e Delete**. F5 só conflitava com o CLD_RIS, que está desativado e terá as teclas remapeadas depois. No vanilla, Delete só apaga marcador no mapa. O ] e o F4 agora criam um soldado de teste sozinhos quando não há um vivo e livre.
+
+**06/12/2026, testes de gameplay do usuário: E0 aceita.** Os testes 6 (painel F10, com Esc fechando), 7 (notificações) e 8 (prova de posse) passaram. Decisão da prova de posse: fica `REQUEST_SPAWN`, que já é o padrão em `ARC_CfgPossession`. Resultados P1–P5:
+- P1: nasce no corpo de preparação, sem menu de deploy.
+- P2: a troca leva cerca de 0,03 s; o corpo anterior fica vivo e parado (`aiActive=0`).
+- P3: morte seguida de troca.
+- P4: a terceira pessoa se mantém.
+- P5: não há deploy nem renascimento automático.
+
+`SET_POSSESSED` e `SET_CONTROLLED` não foram testados, porque o primeiro método já atendeu. Ficam no código como alternativa.
+
+Pendências que não bloqueiam: o log acusa "Loadout manager is missing" e "SCR_ChatPanelManager is not found". O gerenciador de chat será necessário para os comandos de chat da EM. Os erros em massa no log vêm de outros mods do Workshop (JWK e chat), não do ArcadeSkirmish.
+
+### Teste 3b (campo ausente) — resultado observado em 2026-12-06
+
+Na partida de fumaça da EM (log `logs_2026-12-06_22-08-24`), o `config.json` da E0, sem as seções `modules.veh/shp/hud`, `drive`, `turret` e `shop`, foi lido sem erro. Os campos ausentes ficaram com o padrão e o arquivo foi regravado já com eles. O `SCR_JsonLoadContext.ReadValue` tolera campos ausentes, então o plano B do CORE-T5 não é necessário.

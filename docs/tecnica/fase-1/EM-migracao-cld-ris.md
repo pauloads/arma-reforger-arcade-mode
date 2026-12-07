@@ -317,3 +317,42 @@ Os testes de troca de corpo no posto de artilheiro (S-02) ficam na E9, protocolo
 ## 8. Registro de implementação
 
 *(preencher: formato real das strings de `GetLoadedAddons`, se o plano B do `ToType` foi usado, as chaves `legacy.*` criadas e qualquer desvio do port fiel, com o motivo)*
+
+## Decisão do usuário sobre o escopo (06/12/2026, D-44)
+
+Migram só: F1 (direção), F2 (mira e retícula), F3 (recarga da torre) e F4 **apenas com veículos e sem pontos**: toda compra é de graça, sem carteira, sem recompensas e sem modo livre. F5, F6, F9, F10 e F11 ficam de fora. O módulo `HUD` fica reduzido à raiz na camada 10000, ao painel da loja e à retícula.
+
+### Registro de implementação (06/12/2026, agente)
+
+**Feito (escopo D-44), compilando sem erros:**
+- `Legacy/ARC_Drive.c` e `ARC_TurretAim.c`: port mecânico por script. As constantes de ajuste viraram campos lidos do `ARC_Config` no construtor.
+- `ARC_VehicleModule.c`: direção, mira, retícula e recarga com R.
+- `ARC_ShopModule.c`: só veículos, sem pontos.
+- `ARC_HudModule.c`: raiz na camada 10000, painel da loja, retícula e boas-vindas.
+- `ARC_ShopItem.c`, `ARC_LegacyCatalog.c` (42 veículos) e `ARC_LegacyDetect.c`.
+- Config: `drive`, `turret` e `shop`; `modules.veh/shp/hud`; `logging.veh/shp/hud/leg`.
+- 13 ações e 5 contextos no patch de entrada, com IDs pela regra do LEG-T2.
+- 17 chaves `legacy.*`.
+
+**Desvios:**
+1. `ARC_TurretAim.Stop` passou a ser público, para a troca de corpo (S-02).
+2. As mensagens de recarga perderam a frase "Compre 'Remuniciar veiculo' na loja", porque a loja não vende munição (D-44).
+3. O painel da loja não mostra saldo, preço nem as linhas de F5, Insert, F8 e F9 (D-44); as instruções ficam no fim.
+4. A recarga com R foi para o `VEH`, porque o original a fazia dentro do `HandleKeys`.
+5. A carteira (`ARC_Wallet`) não é criada (D-44).
+6. `GetLoadedAddons` compila; o plano B com `ToType` não foi necessário.
+7. Os textos `legacy.*` em pt_br ganharam acentos, e a ajuda da loja não cita mais Num7/Num1 (o usuário não tem teclado numérico).
+8. `tools/jogar.bat` passa `-arcDebug`, que liga `debugging.enabled` sem gravar no `config.json`. O `ARC_Runtime` registra uma linha `Config: ...` com o debug e os módulos carregados.
+
+**Ferramentas de depuração:**
+- `tools/log.sh` resume o último log: as linhas `[ARC]` e só as exceções com quadro do ARC na pilha, sem contar o `ARC_Hooks.OnUpdate`, que aparece em toda pilha.
+- O roteiro de testes jogando está em `roteiro-gameplay.md`.
+
+**Aceite (06/12/2026, teste de gameplay do usuário, log `logs_2026-12-06_22-24-*`):**
+- Todo o `roteiro-gameplay.md` passou: "Tudo funcionou. Está legal. Controle da viatura blindada funciona, dispara, recarrega."
+- F10 abre, Esc fecha e o personagem para com o menu aberto.
+- No log: a loja montou 31 de 42 veículos com os mods desta instalação; compras do BTR-70 e do BMP-1; recarga de +50 duas vezes; nenhuma exceção do ARC.
+- Observação, sem bloquear: uma vez, no BMP-1, apareceu "Arma sem carregador". A arma atual estava sem carregador encaixado, o mesmo comportamento do original (`CLD_RIS.c` `TurretReload`).
+- Testes de ouro cobertos: 1 e 2 (sem pontos), 6, 7 e 11. Fora do escopo pela D-44: 3, 4, 5, 8 e 9. Não rodados: 10 (com o CLD_RIS) e 12 (desligar módulos).
+
+**A EM está aceita no escopo D-44.** Próxima etapa: E1.

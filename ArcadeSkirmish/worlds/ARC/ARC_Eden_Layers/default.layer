@@ -1,0 +1,21 @@
+SCR_BaseGameMode ARC_GameMode : "{1E8C4237C4AA5808}Prefabs/ARC/ARC_GameMode_Skirmish.et" {
+ coords 6120.51 157.494 6276.017
+}
+SCR_AIWorld SCR_AIWorld : "{70CCCF16487C927F}Prefabs/AI/SCR_AIWorld_Eden.et" {
+ coords 6120.51 157.494 6279.017
+}
+PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 6122.51 157.494 6279.017
+}
+SCR_FactionManager FactionManager_Editor : "{4A188E44289B9A50}Prefabs/MP/Managers/Factions/FactionManager_Editor.et" {
+ coords 6124.51 157.494 6279.017
+}
+RadioManagerEntity RadioManager : "{B8E09FAB91C4ECCD}Prefabs/Systems/Radio/RadioManager.et" {
+ coords 6120.51 157.752 6282.017
+}
+ScriptedChatEntity ScriptedChatEntity : "{F69BC912AC8236F9}Prefabs/MP/ScriptedChatEntity.et" {
+ coords 6120.51 157.939 6284.017
+}
+SCR_PlayerSpawnPoint ARC_StagingPoint : "{F6CAD21EDD2D1964}Prefabs/MP/Spawning/PlayerSpawnPoint.et" {
+ coords 6130.51 157.494 6279.017
+}

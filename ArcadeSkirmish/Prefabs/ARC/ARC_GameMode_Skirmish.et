@@ -1,0 +1,17 @@
+SCR_BaseGameMode : "{1B76F75A3175E85C}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
+ components {
+  ARC_SkirmishGameModeComponent "{5447FCC1B84FEBB1}" {
+  }
+  SCR_RespawnSystemComponent "{56B2B4793051E7C9}" {
+   components {
+    SCR_PossessSpawnHandlerComponent "{5CD2D12697D089D4}" {
+     m_bDeletePreviousControlledEntity 0
+     m_bDestroyPreviousControlledEntity 0
+     m_bIgnoreConditions 1
+    }
+   }
+   m_SpawnLogic ARC_SpawnLogic "{F1E235F56EABA66E}" {
+   }
+  }
+ }
+}

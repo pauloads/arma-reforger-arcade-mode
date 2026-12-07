@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{F55CB26F4A81A2DB}Missions/ARC_Eden.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+ }
+}

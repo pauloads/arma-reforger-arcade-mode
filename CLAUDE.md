@@ -17,7 +17,15 @@ Before any implementation task, read in this order: `docs/tecnica/README.md`, th
 
 ## Build, test, logs
 
-There is no CLI build, lint or test runner. A human compiles in Workbench (Script Editor > Build > Compile), runs the world and performs each stage's manual tests. The agent's job is to write code, hand over a test request using the template in `00-processo-e-regras.md` §8, then read the logs. Use Git Bash syntax. Use `python`, not `python3`.
+**The agent compiles by itself; always do it after code changes, before handing anything to the human:**
+
+```powershell
+& tools\compilar.ps1   # prints ARC errors/warnings, then "RESULTADO: OK" or "RESULTADO: FALHOU"
+```
+
+It runs Workbench headless (`-wbModule=ScriptEditor -validate -wbSilent -exitAfterInit`), which compiles and exits by itself. The exit code is always 0, so trust only the log line. The obsolete `SCR_JsonLoadContext`/`SCR_JsonSaveContext` warnings are expected. The input `.conf` override needs `resourceDatabase.rdb` regenerated: for that, run Workbench with `-gproj <addon.gproj> -packAddon -packAddonDir <scratch dir> -exitAfterInit` (the human's Workbench compile does it too). In-game tests still need the human.
+
+There is no lint or test runner. A human runs the world in Workbench (Script Editor > Build > Compile), runs the world and performs each stage's manual tests. The agent's job is to write code, hand over a test request using the template in `00-processo-e-regras.md` §8, then read the logs. Use Git Bash syntax. Use `python`, not `python3`.
 
 ```bash
 # Resource GUIDs: never type a GUID from memory
@@ -32,6 +40,10 @@ sed -e 's/<[^>]*>//g' "$D1/interfaceSCR__AIGroup-members.html" | grep -v '^\s*$'
 # Never open a whole doc page: they are huge. Always grep | head.
 # Engine-level classes (BaseWorld, widgets, WeatherState, Math, FileIO, GameProject) are in the sibling EnfusionScriptAPI/html.
 
+# After a gameplay test: summary of the latest game log ([ARC] lines + exceptions with ARC frames;
+# Workshop mods flood the log with their own errors). tools/jogar.bat passes -arcDebug (forces debugging.enabled).
+bash tools/log.sh
+# The gameplay test script for the current build: docs/tecnica/fase-1/roteiro-gameplay.md
 # Game logs (always filter: the files are tens of MB)
 L=$(ls -td "/c/Users/Paulo/Documents/My Games/ArmaReforger/logs/"*/ | head -1)
 grep -n "\[ARC" "$L/script.log" | tail -200
@@ -85,6 +97,8 @@ The compiler has the final word. If it rejects a documented signature, adjust th
 - There is one wallet (`ARC_Wallet`), using the CLD_RIS point scale everywhere. It resets on each game and on each skirmish start. In Phase 4, the REQ requirements evolve the inherited shop rather than adding a second one.
 
 ## Hard rules that aren't obvious
+
+- **The user only runs gameplay tests** (decided 2026-12-06). The agent does everything else: compiling, creating `.et`/`.ent`/`.layout`/`.conf`/`.meta` resources, regenerating the resource database and reading logs. This replaces the old split where the human created resources through `H-xx` steps: the agent does the `H-xx` steps itself whenever a tool can.
 
 - **Division of labour.** The agent writes `.c` scripts, `addon.gproj`, the input `.conf` patch, JSON defaults and docs. The human creates `.et`, `.ent`, `.layout` and `.meta` files in Workbench by following the stage's `H-xx` steps. Don't hand-write those unless a stage gives the exact text.
 - **CLD_RIS migration** (`fase-1/EM-migracao-cld-ris.md`, `01-arquitetura.md` §10–11):

@@ -1,0 +1,8 @@
+GameProject {
+ ID "ArcadeSkirmish"
+ GUID "C37777D48D50050B"
+ TITLE "Arcade Skirmish"
+ Dependencies {
+  "58D0FB3206B6F859"
+ }
+}

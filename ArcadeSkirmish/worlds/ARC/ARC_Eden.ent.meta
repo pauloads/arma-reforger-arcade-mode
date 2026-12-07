@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{7AF7686313EACDCF}worlds/ARC/ARC_Eden.ent"
+ Configurations {
+  ENTResourceClass PC {
+  }
+ }
+}

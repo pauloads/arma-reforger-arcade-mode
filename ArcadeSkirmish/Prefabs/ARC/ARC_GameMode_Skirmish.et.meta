@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{1E8C4237C4AA5808}Prefabs/ARC/ARC_GameMode_Skirmish.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+ }
+}

@@ -162,6 +162,11 @@ Todas as assinaturas abaixo foram copiadas da documentação local.
 | `GetClosestPositionOnNavmesh` | em `NavmeshWorldComponent` | em `AIPathfindingComponent` | Não usar na Fase 1 |
 | `SetPossessedEntity` | em `PlayerController` | só em `SCR_PlayerController`, retorna `void` | O E0 já faz o cast para `SCR_PlayerController` |
 | `GetWeatherStates` | nome suposto | `GetWeatherStatesList(out ...)` | E5 já ajustado |
+| Membro chamado `debug` ou `log` (compilador, 06/12/2026) | nome de campo comum | o compilador recusa ("Syntax error" na linha do `class`) | `ARC_Config.debugging` e `ARC_Config.logging`; as chaves do `config.json` mudam junto |
+| `static bool IsOpen()` em subclasse de `ChimeraMenuBase` (compilador) | método estático novo | "Multiple declaration of function 'IsOpen'": a base já tem `IsOpen` | `ARC_PanelMenu.IsPanelOpen()` |
+| `SCR_JsonLoadContext` / `SCR_JsonSaveContext` | API atual | compila com aviso de obsoleto ("use JsonLoadContext") | Mantido; trocar só se quebrar |
+| `GameProject.GetLoadedAddons(out array<string>)` (compilador, 06/12/2026) | não verificado | **compila** | LEG-T1 usa; o formato das strings fica registrado no log `Loaded addons` |
+| `string.Join(sep, array)` (compilador) | 2 parâmetros | "Not enough parameters" | Concatenar à mão |
 
 ## 12. Enumerações sem valores na documentação
 

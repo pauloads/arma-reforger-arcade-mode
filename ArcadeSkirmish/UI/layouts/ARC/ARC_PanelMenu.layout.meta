@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{9E20D4A7D9A2B3C9}UI/layouts/ARC/ARC_PanelMenu.layout"
+ Configurations {
+  LayoutResourceClass PC {
+  }
+ }
+}
