@@ -46,7 +46,7 @@ Um modo de jogo **single player** para Arma Reforger que entrega uma experiênci
 Os itens abaixo foram **avaliados e descartados**. Não devem ser implementados:
 
 - Marcadores visuais ou sonoros de acerto, som de confirmação de abate e lista de abates na tela.
-- Assistência de mira (atração da mira, ímã de projéteis ou similares), em qualquer dispositivo de entrada.
+- Assistência de mira (atração da mira, ímã de projéteis ou similares), em qualquer dispositivo de entrada. **Não** entra nesta proibição a zeragem automática (INF-07), que só ajusta o degrau da mira e mantém a balística real (decisão do usuário, 08/12/2026).
 - Mudanças em veículos terrestres (física, reparo, fumaça, câmera, alertas de ameaça).
 - Multiplayer: não é objetivo. O código não deve **impedir** uma adaptação futura, mas não precisa suportá-la.
 
@@ -343,6 +343,13 @@ Regras:
 | **Entrar no veículo** | Embarcam no veículo mirado ou no do jogador |
 | **Sair do veículo** | Desembarcam e assumem posição defensiva |
 | **Reagrupar** | Voltam correndo para perto do jogador, ignorando alvos secundários |
+| **Formação** (submenu) | Cunha, linha, coluna ou coluna escalonada. Sem efeito com o esquadrão embarcado |
+| **Modo de combate** (submenu) | Atirar à vontade, segurar fogo ou só revidar. Vale também para os artilheiros de IA embarcados |
+| **Curar** | Um soldado vai até o ferido mirado (ou o mais próximo) e o trata |
+| **Veículo** (submenu) | Entrar no veículo mirado, desembarque instantâneo e desvirar o veículo mirado |
+
+- A roda é organizada em submenus: a primeira roda mantém os 7 comandos originais e dá acesso aos submenus.
+- A formação e o modo de combate escolhidos acompanham o jogador quando ele passa a liderar outro esquadrão. O esquadrão deixado volta ao que tinha antes.
 
 - O alvo do comando é o ponto no centro da mira do jogador (alcance até 800 m).
 - A roda deve funcionar a pé e dentro de veículos e aeronaves.
@@ -370,6 +377,20 @@ Mudanças de comportamento da IA (amiga e inimiga) para tornar a batalha compree
 **Critério de aceite:** num teste de 10 minutos em intensidade média, um observador consegue identificar ao menos 3 flanqueios e 3 usos de fumaça pela IA.
 
 ---
+
+#### INF-06 — Lista do esquadrão (P1)
+- Sempre na tela, durante a escaramuça: o esquadrão do soldado que o jogador controla, liderando ou não.
+- Cabeçalho com `vivos/total`; o total é o tamanho inicial do esquadrão, contando o jogador.
+- Uma linha por soldado vivo, com nome e função (por exemplo, "Ivanov — Metralhador"). Os mortos não aparecem.
+- Desligável no menu de assistências (PRG-04), ligada por padrão.
+
+#### INF-07 — Zeragem automática da mira (P1)
+- Ao entrar na mira de uma arma a pé, a distância até o ponto no centro da mira é medida e a zeragem da mira vai para o degrau mais próximo. A medida congela até o jogador soltar a mira.
+- Só a mira se ajusta: a balística continua real (ver 1.4).
+- A zeragem automática prevalece sobre o ajuste manual.
+- A distância medida aparece de forma discreta perto da retícula, só enquanto o jogador mira.
+- Vale em qualquer cenário em que o mod esteja carregado. Desligável no menu de assistências, ligada por padrão.
+- Torres de veículos ficam de fora, por enquanto.
 
 ### 4.7 Aeronaves — Voo Assistido — `AER`
 
@@ -557,6 +578,8 @@ Menu único para ligar e desligar cada assistência, inclusive durante a partida
 - Troca automática de corpo (TRC-01)
 - Recolha automática de munição (INF-02)
 - Regeneração fora de combate (INF-01)
+- Lista do esquadrão (INF-06)
+- Zeragem automática da mira (INF-07)
 - Voo pela câmera (AER-01) — se desligado, volta ao voo padrão do jogo
 - Trava de altitude/posição (AER-02)
 - Piloto automático em órbita (AER-03)
@@ -575,7 +598,7 @@ As configurações ficam salvas no perfil.
 
 - **Discreta e diegética quando possível:** preferir informação no mundo (falas, fumaça, sons) a elementos de tela.
 - **Nada de feedback de acerto** (ver 1.4).
-- Elementos de tela previstos neste documento: estado de ferimento, notificações curtas (captura, munição recolhida, apoio liberado), marcadores de inimigos marcados, retículas e indicadores de voo, barra de vida da aeronave, indicador de PR e de sequência de abates (apenas no menu tático ou em notificação ao mudar), alertas de míssil.
+- Elementos de tela previstos neste documento: estado de ferimento, notificações curtas (captura, munição recolhida, apoio liberado), marcadores de inimigos marcados, retículas e indicadores de voo, barra de vida da aeronave, lista do esquadrão (INF-06), distância medida pela zeragem automática ao mirar (INF-07), indicador de PR e de sequência de abates (apenas no menu tático ou em notificação ao mudar), alertas de míssil.
 - Todas as rodas de seleção (comandos, apoios) funcionam com mouse e com controle.
 - Textos em **português do Brasil e inglês**, com estrutura pronta para outros idiomas.
 

@@ -14,4 +14,8 @@ for /d %%D in ("%WS%\*_*") do (
 )
 cd /d "C:\Program Files (x86)\Steam\steamapps\common\Arma Reforger"
 REM Abre direto o cenario do mod (mods soltos nao aparecem no menu Cenarios).
-start "" ArmaReforgerSteam.exe -arcDebug -addonsDir "%WS%,%WB%,%REPO%" -addons !LIST! -server "{7AF7686313EACDCF}worlds/ARC/ARC_Eden.ent"
+REM -arcDebug liga as teclas de debug. -arcAutoStart (opcional) pula a pagina de configuracao e inicia 3 s depois do corpo de preparacao.
+REM Argumentos extras passam adiante (ex.: jogar.bat -arcAutoStart -arcIntensity 3, usado por jogar-extremo.bat).
+REM E9: ARC_WORLD escolhe o mundo (jogar-arland.bat); padrao = Everon.
+if not defined ARC_WORLD set "ARC_WORLD={7AF7686313EACDCF}worlds/ARC/ARC_Eden.ent"
+start "" ArmaReforgerSteam.exe -arcDebug %* -addonsDir "%WS%,%WB%,%REPO%" -addons !LIST! -server "!ARC_WORLD!"

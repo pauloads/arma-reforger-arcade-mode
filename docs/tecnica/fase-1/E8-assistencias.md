@@ -96,4 +96,15 @@ F11 (`ARC_OpenAssists`) abre a página se nenhuma outra estiver aberta e se não
 
 ## Registro de implementação
 
-*(preencher)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 60–64).
+
+- `UI/ARC_AssistsPage.c`, `Core/ARC_Version.c` (`CURRENT_PHASE = 1`), `ARC_Input.OnOpenAssists`, chaves `assist.*`.
+- PRG-04-T3 já estava coberto pelo `ARC_Settings.LoadOrCreate` (cópia `.corrupt.json` e aviso `core.config_corrupt`).
+
+### Desvios
+
+1. **`ApplySettings` fica no `ARC_Runtime`**, dono das preferências; o `ARC_Core.ApplySettings` só delega. Assim o F11 também funcionaria sem o core, se um dia for liberado fora dos mundos do mod.
+2. **F11 continua só nos mundos do mod** (o `ARC_Context` só é lido com o `ARC_Core`, regra da E0). "Com ou sem escaramuça" vale dentro desses mundos.
+3. **Tabela de fases por função** (`ItemPhase(i)`, um `switch`) em vez de um array `static const`, para não depender de inicializador de array estático no Enforce.
+4. **Linha escolhida pelo teclado:** marcada pelo texto amarelo do botão, porque a cor de fundo do botão já mostra Ligado/Desligado.
+

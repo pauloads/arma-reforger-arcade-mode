@@ -14,6 +14,7 @@ class ARC_CfgModules
 	bool veh = true;           // EM: modulos globais herdados do CLD_RIS (D-44)
 	bool shp = true;
 	bool hud = true;
+	bool zer = true;           // E10 (INF-07, D-57): zeragem automatica, global
 }
 
 //------------------------------------------------------------------------------------------------
@@ -315,6 +316,10 @@ class ARC_CfgCommand
 	float holdRadius = 25;
 	float attackRadius = 40;
 	float regroupRadius = 10;
+	bool playerOutsideAIGroup = true;    // INF-03-T6, plano B do R-11, padrao desde o teste da Fase 1 (D-52)
+	float vehicleTargetRange = 300;      // E10 INF-03-T11: entrar no veiculo mirado
+	float healTimeoutSec = 60;           // E10 INF-03-T10
+	float unflipTimeoutSec = 60;         // E10 INF-03-T11
 
 	//------------------------------------------------------------------------------------------------
 	void Validate()
@@ -325,6 +330,9 @@ class ARC_CfgCommand
 		holdRadius = ARC_CfgCheck.NonNeg(holdRadius, "command.holdRadius");
 		attackRadius = ARC_CfgCheck.NonNeg(attackRadius, "command.attackRadius");
 		regroupRadius = ARC_CfgCheck.NonNeg(regroupRadius, "command.regroupRadius");
+		vehicleTargetRange = ARC_CfgCheck.NonNeg(vehicleTargetRange, "command.vehicleTargetRange");
+		healTimeoutSec = ARC_CfgCheck.NonNeg(healTimeoutSec, "command.healTimeoutSec");
+		unflipTimeoutSec = ARC_CfgCheck.NonNeg(unflipTimeoutSec, "command.unflipTimeoutSec");
 	}
 }
 
@@ -347,8 +355,21 @@ class ARC_CfgPerformance
 class ARC_CfgDrive
 {
 	bool invertSteering = false;
+	// Esteira emulada sem motorista (RHS_Tank, 09/12/2026). Padroes do RHS_Tank: rad/s, km/h, 1/s
+	float skidNeutralTurnRate = 0.6;
+	float skidMovingTurnRate = 0.3;
+	float skidFullSpeedKmh = 30;
+	float skidResponse = 6;
+	float skidLateralFriction = 0.3;
 
-	void Validate() { }
+	void Validate()
+	{
+		skidNeutralTurnRate = ARC_CfgCheck.ClampF(skidNeutralTurnRate, 0, 3, "drive.skidNeutralTurnRate");
+		skidMovingTurnRate = ARC_CfgCheck.ClampF(skidMovingTurnRate, 0, 3, "drive.skidMovingTurnRate");
+		skidFullSpeedKmh = ARC_CfgCheck.ClampF(skidFullSpeedKmh, 1, 200, "drive.skidFullSpeedKmh");
+		skidResponse = ARC_CfgCheck.ClampF(skidResponse, 0.5, 50, "drive.skidResponse");
+		skidLateralFriction = ARC_CfgCheck.ClampF(skidLateralFriction, 0.05, 1, "drive.skidLateralFriction");
+	}
 }
 
 //------------------------------------------------------------------------------------------------
@@ -367,6 +388,14 @@ class ARC_CfgTurret
 	string crossText = "+";
 	int crossSize = 30;
 	int crossColor = 0xFFFFFFFF;   // ARGB; aparece como -1 no JSON
+	float fineAimFactor = 0.3;     // E10 LEG-T9 (D-54): mira fina com Shift+Ctrl; 1.0 = port
+	// R na torre (09/12/2026, pedido do usuario): "OFF"; "FALLBACK" (padrao: so age quando a recarga do jogo
+	// nao tem como agir, ex.: torre sem compartimento de municao proprio, como o Kurganets-25 do RHS);
+	// "ALWAYS" (comportamento do port: age sempre, conflita com a recarga do jogo)
+	string reloadMode = "FALLBACK";
+	// Com reloadMode FALLBACK, na torre sem municao propria: completa o carregador sozinho quando ele zera
+	// (com cartucho na camara), usando as caixas do veiculo. Evita a camara vazia, que trava o canhao.
+	bool autoFeed = true;
 
 	//------------------------------------------------------------------------------------------------
 	void Validate()
@@ -380,6 +409,35 @@ class ARC_CfgTurret
 		camSlowFactor = ARC_CfgCheck.ClampF(camSlowFactor, 0, 1, "turret.camSlowFactor");
 		camMaxYaw = ARC_CfgCheck.NonNeg(camMaxYaw, "turret.camMaxYaw");
 		crossSize = ARC_CfgCheck.NonNegI(crossSize, "turret.crossSize");
+		fineAimFactor = ARC_CfgCheck.ClampF(fineAimFactor, 0.05, 1, "turret.fineAimFactor");
+		if (reloadMode != "OFF" && reloadMode != "FALLBACK" && reloadMode != "ALWAYS")
+		{
+			ARC_Log.Warn("CORE", "Config turret.reloadMode invalid (" + reloadMode + "); using FALLBACK");
+			reloadMode = "FALLBACK";
+		}
+	}
+}
+
+//------------------------------------------------------------------------------------------------
+//! E10 (INF-07, D-57): zeragem automatica da mira.
+class ARC_CfgZero
+{
+	string scope = "ANYWHERE";     // "ANYWHERE" (qualquer cenario) ou "SKIRMISH" (so com o ARC_Core em andamento)
+	float maxRange = 1500;
+	float minRange = 5;
+	int settleFrames = 1;
+
+	//------------------------------------------------------------------------------------------------
+	void Validate()
+	{
+		if (scope != "ANYWHERE" && scope != "SKIRMISH")
+		{
+			ARC_Log.Warn("CORE", "Config zero.scope invalid (" + scope + "); using ANYWHERE");
+			scope = "ANYWHERE";
+		}
+		maxRange = ARC_CfgCheck.NonNeg(maxRange, "zero.maxRange");
+		minRange = ARC_CfgCheck.NonNeg(minRange, "zero.minRange");
+		settleFrames = ARC_CfgCheck.ClampI(settleFrames, 1, 10, "zero.settleFrames");
 	}
 }
 
@@ -417,6 +475,7 @@ class ARC_Config
 	ref ARC_CfgDrive drive = new ARC_CfgDrive();
 	ref ARC_CfgTurret turret = new ARC_CfgTurret();
 	ref ARC_CfgShop shop = new ARC_CfgShop();
+	ref ARC_CfgZero zero = new ARC_CfgZero();
 
 	static const string PATH = "$profile:ArcadeSkirmish/config.json";
 
@@ -470,6 +529,8 @@ class ARC_Config
 			drive = new ARC_CfgDrive();
 		if (!turret)
 			turret = new ARC_CfgTurret();
+		if (!zero)
+			zero = new ARC_CfgZero();
 		if (!shop)
 			shop = new ARC_CfgShop();
 
@@ -489,6 +550,7 @@ class ARC_Config
 		drive.Validate();
 		turret.Validate();
 		shop.Validate();
+		zero.Validate();
 	}
 
 	//------------------------------------------------------------------------------------------------

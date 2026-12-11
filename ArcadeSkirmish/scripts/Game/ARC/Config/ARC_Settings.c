@@ -18,6 +18,25 @@ class ARC_SkirmishSetup
 	float timeHour = 12;
 	string weatherMode = "CURRENT"; // CURRENT | FIXED | RANDOM (ver E5)
 	string weatherId = "";
+
+	//------------------------------------------------------------------------------------------------
+	//! E5: copia campo a campo (lastSetup <- setup da sessao).
+	void CopyFrom(notnull ARC_SkirmishSetup o)
+	{
+		centerMode = o.centerMode;
+		centerX = o.centerX;
+		centerZ = o.centerZ;
+		radius = o.radius;
+		playerFaction = o.playerFaction;
+		enemyFaction = o.enemyFaction;
+		intensity = o.intensity;
+		difficulty = o.difficulty;
+		gameMode = o.gameMode;
+		timeMode = o.timeMode;
+		timeHour = o.timeHour;
+		weatherMode = o.weatherMode;
+		weatherId = o.weatherId;
+	}
 }
 
 //------------------------------------------------------------------------------------------------
@@ -37,6 +56,8 @@ class ARC_Assists
 	bool impactReticleDoorGuns = false;  // AER-07 (Fase 5)
 	bool dynamicMusic = true;            // ATM-01 (Fase 6)
 	bool radioSubtitles = true;          // ATM-02 (Fase 6)
+	bool squadRoster = true;             // INF-06 (E10, D-56)
+	bool autoZero = true;                // INF-07 (E10, D-57)
 }
 
 //------------------------------------------------------------------------------------------------

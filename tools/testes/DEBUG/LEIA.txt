@@ -1,0 +1,3 @@
+Diagnostico: log em nivel DEBUG (arquivo grande; use so para investigar).
+Aplicar: python tools/testes/aplicar.py DEBUG
+Depois: python tools/testes/aplicar.py --restaurar

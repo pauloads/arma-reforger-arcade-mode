@@ -1,0 +1,3 @@
+Regressao das funcionalidades herdadas (RNF-07): configuracao padrao. jogar.bat
+Aplicar: python tools/testes/aplicar.py P5
+Depois: python tools/testes/aplicar.py --restaurar

@@ -106,4 +106,24 @@ Até a E5 existir, o teste usa `debug.autoStart = true`: 3 s depois da posse do 
 
 ## Registro de implementação
 
-*(preencher)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 21–25).
+
+- `World/ARC_SectorGrid.c`: `ARC_Sector` e `ARC_SectorGrid` como na especificação (FRT-01-T1 a T3), mais `GetLineAngleDeg()` e `IsBuilt()`.
+- `ARC_Util.DistXZ`.
+- `ARC_Core`:
+  - `m_Grid`, criada vazia no `Init`, e `GetGrid()`;
+  - `StartSkirmish` preenche as facções vazias com os padrões do catálogo (`ResolveFactions`) e reconstrói a grade antes do `OnSkirmishStart` dos módulos (`BuildGrid`). Se a grade falhar, mostra `area.too_small` e fica em `IDLE`;
+  - `DebugAutoStart()`: centro na posição do jogador, raio `area.radiusDefault`, facção do corpo atual (se elegível) contra a inimiga padrão, intensidade média.
+- Chave `area.too_small` e as chaves de debug `debug.skirmish_started` e `debug.sector_*`.
+
+### Desvios
+
+1. **O início automático é agendado pelo evento de posse**, não por um temporizador depois do surgimento. O core guarda o corpo de preparação e, no primeiro `m_OnPlayerBodyChanged` com ele, chama `DebugAutoStart()` 3 s depois. É a regra que a E5 (passo 3) já descreve; foi antecipada para que a E5 só troque o ramo "senão" pelo menu.
+2. **`-arcAutoStart` na linha de comando** força `debugging.autoStart` (como o `-arcDebug`), sem gravar no `config.json`. O `tools/jogar.bat` passa os dois. Motivo: o usuário só testa jogando e não edita o arquivo.
+3. **Ferramentas de teste jogável** (só com debug ligado):
+   - a tecla **Insert** (`ARC_Debug5`) recomeça a escaramuça centrada no jogador. Permite os testes 2 e 3 sem reabrir o jogo. A tecla está livre no vanilla e fora da lista reservada (a função do CLD_RIS que a usava foi removida pelo usuário);
+   - **aviso de setor:** a cada 0,5 s o debug confere o setor do jogador e avisa quando o dono muda (seu, inimigo, disputado, fora da área), com a distância da frente;
+   - **F5** também grava o mapa ASCII em nível `INFO` (`DumpAscii(true)`), para não depender do nível `DEBUG`.
+4. **`MarkGridPrebuilt()`** é o gancho da flag `m_bGridPrebuilt` da E5 (E5, passo 2), já presente: o `StartSkirmish` não reconstrói a grade quando ela foi validada pelo menu.
+5. **Falha de grade com escaramuça rodando:** a escaramuça anterior já foi encerrada quando a nova grade é construída (há uma grade só). O core fica em `IDLE` até o próximo início.
+

@@ -4,14 +4,15 @@ As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada
 
 | Fase | Marco | Requisitos | Resultado jogável | Detalhamento |
 |---|---|---|---|---|
-| **1** | M1 — Núcleo jogável | ESC-01 a ESC-05, TRC-01, TRC-03, TRC-04, TRC-05, INF-03, PRG-04 (parcial) | Escaramuça contínua em Everon e Arland, troca de corpo ao morrer, roda de comandos do esquadrão | **Pronto:** [`fase-1/`](fase-1/00-visao-geral.md) |
-| 2 | M2 — Voo assistido | AER-01 a AER-04 | Helicóptero pilotável por iniciante, travas, órbita com troca para a metralhadora da porta, pouso assistido | A detalhar |
+| **1** | M1 — Núcleo jogável | ESC-01 a ESC-05, TRC-01, TRC-03, TRC-04, TRC-05, INF-03, PRG-04 (parcial) | Escaramuça contínua em Everon e Arland, troca de corpo ao morrer, roda de comandos do esquadrão | **Aprovada pelo usuário (08/12/2026, `D-58`):** [`fase-1/`](fase-1/00-visao-geral.md) |
+| **1.1** | Pedidos depois do teste da Fase 1 (`D-53`) | INF-03 (ampliado), INF-06, INF-07, LEG-T9 (mira fina na torre) | Formação, modo de combate, curar e comandos de veículo na roda; lista do esquadrão; zeragem automática; mira fina com Shift+Ctrl | Sabatina 4 feita ([`08`](08-sabatina-4-2026-12-08.md)); etapa detalhada em [`fase-1/E10-fase-1-1.md`](fase-1/E10-fase-1-1.md) |
+| 2 | M2 — Voo assistido | AER-01 a AER-04 | Helicóptero pilotável por iniciante, travas, órbita com troca para a metralhadora da porta, pouso assistido | **Pronto (07/12/2026, sabatina 3):** [`fase-2/`](fase-2/00-visao-geral.md). Exceção ao portão (`D-50`) |
 | 3 | M3 — Infantaria arcade | INF-01, INF-02, INF-04, INF-05 | Ferimentos simplificados, recolha de munição, marcação de inimigos, IA legível | A detalhar |
 | 4 | M4 — Estrutura de batalha | FRT-01 a FRT-05, REQ-01, REQ-02, SEQ-01 a SEQ-03, TRC-02, TRC-06 | Linha de frente com captura, economia, loja, apoios, troca voluntária | A detalhar |
 | 5 | M5 — Aeronaves completas | AER-05 a AER-10 | Dano simplificado, autorrotação, retícula, despistadores, missões de apoio aéreo, rearme | A detalhar |
 | 6 | M6 — Atmosfera e meta | ATM-01 a ATM-03, PRG-01 a PRG-03, AER-11 | Música, rádio, eventos, perfil, modos, dificuldade, inserção por helicóptero | A detalhar |
 
-Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
+Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** Exceção registrada: a Fase 2 foi detalhada com o teste integrado da Fase 1 incompleto, a pedido do usuário (`D-50`); a implementação dela segue as condições da `D-50`. O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
 
 ---
 
@@ -29,7 +30,13 @@ Ver [`fase-1/00-visao-geral.md`](fase-1/00-visao-geral.md). Inclui a etapa **EM*
 
 ---
 
+## Fase 1.1 — Pedidos depois do teste da Fase 1 (`D-53`)
+
+Etapa `fase-1/E10`, depois do reteste da roda (`D-52`) e do P3 da Fase 1, e antes da E1 da Fase 2. Decisões `D-53` a `D-57`, provas técnicas S1 (zeragem, bloqueante para a INF-07) e S2 (formação). Relatório: [`08-sabatina-4-2026-12-08.md`](08-sabatina-4-2026-12-08.md). Etapa: [`fase-1/E10-fase-1-1.md`](fase-1/E10-fase-1-1.md).
+
 ## Fase 2 — Voo assistido (AER-01 a AER-04)
+
+> **Detalhada** em [`fase-2/`](fase-2/00-visao-geral.md) (sabatina 3, [`06-sabatina-3-2026-12-07.md`](06-sabatina-3-2026-12-07.md)). O texto abaixo é a abordagem original, mantida como histórico; onde divergir, vale a pasta `fase-2/`.
 
 **Abordagem prevista.** Módulo `AER` com um controlador `ARC_FlightAssistController` que, a cada quadro de física, lê a intenção do jogador (direção da câmera, W/S, A/D, subir/descer) e escreve os comandos de coletivo, cíclico e pedal na simulação do helicóptero. O controle usa PIDs separados para rumo, inclinação, rolagem, altitude e velocidade.
 

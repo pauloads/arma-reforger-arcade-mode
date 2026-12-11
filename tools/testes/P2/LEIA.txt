@@ -1,0 +1,3 @@
+Partida em Arland (15 min): intensidade alta, centro aleatorio. jogar-arland.bat
+Aplicar: python tools/testes/aplicar.py P2
+Depois: python tools/testes/aplicar.py --restaurar

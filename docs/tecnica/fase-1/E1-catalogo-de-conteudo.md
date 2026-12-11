@@ -177,4 +177,39 @@ class ARC_ContentCatalog
 
 ## Registro de implementação
 
-*(preencher: nomes reais de `EEntityCatalogType` e `EEditableEntityLabel` usados, tabela rótulo → papel, desvios)*
+### 06/12/2026 (agente): compilando, aguardando o teste de gameplay
+
+**CAT-T0 resolvida sem teste no jogo.** Os valores vieram do fonte vanilla extraído dos `.pak` e indexado por `tools/vanilla.py` (`python tools/vanilla.py enum EEntityCatalogType`):
+- `EEntityCatalogType`: `CHARACTER = 20` e `VEHICLE = 30` (também `GROUP = 40`, `ITEM = 60` e outros).
+- `EEditableEntityLabel`, papéis: `ROLE_ANTITANK`, `ROLE_GRENADIER`, `ROLE_LEADER`, `ROLE_MACHINEGUNNER`, `ROLE_MEDIC`, `ROLE_RADIOOPERATOR`, `ROLE_RIFLEMAN`, `ROLE_SHARPSHOOTER`, `ROLE_AMMOBEARER`, `ROLE_SCOUT`, `ROLE_SAPPER` e `ROLE_GUARD`. Não existem rótulos de tripulante nem de piloto: esses casos ficam com `TRAIT_UNARMED` e com os tokens do nome.
+- `EEditableEntityLabel`, veículos: `VEHICLE_CAR`, `VEHICLE_TRUCK`, `VEHICLE_APC`, `VEHICLE_HELICOPTER`, `VEHICLE_AIRPLANE` e `VEHICLE_TURRET`. Serviço: `TRAIT_REFUELING`, `TRAIT_REPAIRING` e `TRAIT_REARMING`.
+
+**Tabela rótulo → papel (`ARC_ContentRules.ClassifyCharacter`):**
+
+| Rótulo | Papel |
+|---|---|
+| `TRAIT_UNARMED`, `ROLE_SHARPSHOOTER` | `EXCLUDED` |
+| `ROLE_LEADER` | `LEADER` |
+| `ROLE_MACHINEGUNNER` | `MACHINEGUNNER` |
+| `ROLE_ANTITANK` | `ANTITANK` |
+| `ROLE_MEDIC` | `MEDIC` |
+| `ROLE_RIFLEMAN` | `RIFLEMAN` |
+| `ROLE_GRENADIER`, `ROLE_RADIOOPERATOR`, `ROLE_AMMOBEARER`, `ROLE_SCOUT`, `ROLE_SAPPER`, `ROLE_GUARD` | `OTHER` |
+
+Transporte: `VEHICLE_CAR`, `VEHICLE_TRUCK` ou `VEHICLE_APC`, desde que não tenha rótulo aéreo nem de serviço.
+
+**Feito:**
+- `Content/ARC_ContentRules.c` e `Content/ARC_ContentCatalog.c`. Inclui o `DumpFaction` (lista completa de uma facção) e o `SummaryLine` (linha curta para a tela).
+- `ARC_Core.m_Content`, montado no `Init` logo depois do registro de módulos, com o getter `GetContent()`.
+- A chave `cat.no_factions`.
+
+**Desvios:**
+1. A regra 1 do nome (crew, pilot, civ etc.) é aplicada antes dos rótulos, para que um mod que rotule mal um tripulante não o faça entrar num esquadrão.
+2. No transporte, os tokens negativos do nome (fuel, repair, ammo...) valem sempre, porque os caminhões de serviço também têm o rótulo `VEHICLE_TRUCK`. Os rótulos `TRAIT_REFUELING/REPAIRING/REARMING` também excluem.
+3. A tecla Num6 virou F5 (o usuário não tem teclado numérico). O F5 mostra na tela uma linha por facção e grava no log o `DumpEnums`, a lista da facção do jogador e uma composição de 8 (teste 4).
+4. Para o teste ser feito jogando, o F3 cria os soldados de teste a partir do catálogo, na ordem de um esquadrão de 8 (D-06), e anuncia o papel. Se a facção não tiver catálogo, volta para os prefabs fixos da E0, com aviso. A função `ARC_FactionContent.RoleForSlot` foi separada para isso.
+5. `BuildSquadComposition` ganhou o parâmetro opcional `outRoles`, usado só para depuração.
+
+**Ferramenta nova:** `tools/vanilla.py` extrai os scripts e as `Configs` vanilla para `vanilla/` (no `.gitignore`) e indexa 8.188 classes, 41.736 métodos e 628 enums em SQLite. Os comandos `enum`, `class`, `find` e `grep` estão documentados no CLAUDE.md.
+
+**Correção na E9 (07/12/2026):** o filtro `!IsPlayable()` do passo 2 foi removido, porque o `FactionManager_Editor` traz todas as facções com `m_bIsPlayable 0` e o catálogo ficava vazio. Ver o registro da E9.

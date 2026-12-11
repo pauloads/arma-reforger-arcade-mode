@@ -1,7 +1,7 @@
 //------------------------------------------------------------------------------------------------
 // ArcadeSkirmish - ARC_Util.c
 // Requisitos: CORE-T10
-// Utilitarios matematicos e de entidade (so metodos estaticos). A E3 acrescenta IsAlive.
+// Utilitarios matematicos e de entidade (so metodos estaticos). E2: DistXZ. E3: Now, GetPlayerPos, IsAlive, DeleteEntity, IsLand.
 //------------------------------------------------------------------------------------------------
 class ARC_Util
 {
@@ -84,6 +84,75 @@ class ARC_Util
 		if (!world)
 			return null;
 		return world.FindEntityByName("ARC_StagingPoint");
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E2: distancia no plano XZ (ignora a altura).
+	static float DistXZ(vector a, vector b)
+	{
+		float dx = a[0] - b[0];
+		float dz = a[2] - b[2];
+		return Math.Sqrt(dx * dx + dz * dz);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E3: segundos de jogo.
+	static float Now()
+	{
+		BaseWorld world = GetGame().GetWorld();
+		if (!world)
+			return 0;
+		return world.GetWorldTime() / 1000.0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E3: origem do corpo controlado; sem corpo, a posicao da camera.
+	static vector GetPlayerPos()
+	{
+		IEntity body = SCR_PlayerController.GetLocalControlledEntity();
+		if (body)
+			return body.GetOrigin();
+		BaseWorld world = GetGame().GetWorld();
+		if (!world)
+			return vector.Zero;
+		vector mat[4];
+		world.GetCurrentCamera(mat);
+		return mat[3];
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E3: personagem vivo, ou veiculo nao destruido (padrao do CLD_RIS).
+	static bool IsAlive(IEntity e)
+	{
+		if (!e)
+			return false;
+		ChimeraCharacter ch = ChimeraCharacter.Cast(e);
+		if (ch)
+		{
+			CharacterControllerComponent cc = ch.GetCharacterController();
+			return cc && !cc.IsDead();
+		}
+		SCR_DamageManagerComponent dm = SCR_DamageManagerComponent.GetDamageManager(e);
+		if (dm)
+			return !dm.IsDestroyed();
+		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void DeleteEntity(IEntity e)
+	{
+		if (e)
+			SCR_EntityHelper.DeleteEntityAndChildren(e);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E3: mesmo teste de terra da grade (E2).
+	static bool IsLand(vector p)
+	{
+		BaseWorld world = GetGame().GetWorld();
+		if (!world || !world.IsOcean())
+			return true;
+		return world.GetSurfaceY(p[0], p[2]) > world.GetOceanBaseHeight() + 0.5;
 	}
 
 	//------------------------------------------------------------------------------------------------

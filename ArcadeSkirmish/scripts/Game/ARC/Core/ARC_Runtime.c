@@ -62,10 +62,15 @@ class ARC_Runtime
 		// config.json. Nao e gravado no arquivo.
 		if (System.IsCLIParam("arcDebug"))
 			m_Config.debugging.enabled = true;
+		// E2: -arcAutoStart inicia a escaramuca sozinha 3 s depois do corpo de preparacao (ate a E5 ter o menu).
+		if (System.IsCLIParam("arcAutoStart"))
+			m_Config.debugging.autoStart = true;
 		ARC_Log.Configure(m_Config.logging);               // CORE-T6
-		ARC_Log.Info("CORE", string.Format("Config: debug=%1 veh=%2 shp=%3 hud=%4 esc=%5 trc=%6 inf=%7 prg=%8",
+		if (System.IsCLIParam("arcDebug"))
+			ARC_Log.RaiseDefault(ARC_ELogLevel.DEBUG);
+		ARC_Log.Info("CORE", string.Format("Config: debug=%1 autoStart=%9 veh=%2 shp=%3 hud=%4 esc=%5 trc=%6 inf=%7 prg=%8",
 			m_Config.debugging.enabled, m_Config.modules.veh, m_Config.modules.shp, m_Config.modules.hud,
-			m_Config.modules.esc, m_Config.modules.trc, m_Config.modules.inf, m_Config.modules.prg));
+			m_Config.modules.esc, m_Config.modules.trc, m_Config.modules.inf, m_Config.modules.prg, m_Config.debugging.autoStart));
 		m_Settings = ARC_Settings.LoadOrCreate();
 		ARC_Loc.Init(m_Settings.language);             // CORE-T7
 		m_Events = new ARC_Events();
@@ -88,11 +93,14 @@ class ARC_Runtime
 				m_aGlobal.Insert(new ARC_VehicleModule());
 			if (m_Config.modules.hud)
 				m_aGlobal.Insert(new ARC_HudModule());
-			foreach (ARC_GlobalModule g : m_aGlobal)
-			{
-				g.Init(this);
-				ARC_Log.Info("CORE", "Global module initialized: " + g.GetId());
-			}
+		}
+		// E10 (INF-07-T1, D-57): o ZER nao e herdado; existe mesmo com o CLD_RIS carregado. Ultimo da ordem.
+		if (m_Config.modules.zer)
+			m_aGlobal.Insert(new ARC_ZeroModule());
+		foreach (ARC_GlobalModule g : m_aGlobal)
+		{
+			g.Init(this);
+			ARC_Log.Info("CORE", "Global module initialized: " + g.GetId());
 		}
 		ARC_Log.Info("CORE", "Runtime created");
 	}
@@ -143,6 +151,16 @@ class ARC_Runtime
 	{
 		foreach (ARC_GlobalModule g : m_aGlobal)
 			g.OnSkirmishDetached();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! PRG-04-T2: salva as preferencias, recarrega os textos se o idioma mudou e avisa os modulos.
+	void ApplySettings(bool languageChanged = false)
+	{
+		m_Settings.Save();
+		if (languageChanged)
+			ARC_Loc.Init(m_Settings.language);
+		m_Events.m_OnSettingsChanged.Invoke();
 	}
 
 	//------------------------------------------------------------------------------------------------

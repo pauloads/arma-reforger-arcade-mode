@@ -1,0 +1,9 @@
+{
+ "debugging": {
+  "freezeAfterSec": 0,
+  "autoStart": true
+ },
+ "logging": {
+  "level": "INFO"
+ }
+}

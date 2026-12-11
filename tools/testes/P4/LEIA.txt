@@ -1,0 +1,3 @@
+Estabilidade (RNF-03, 2 h): Everon, intensidade alta, troca automatica, inicio automatico. jogar.bat -arcIntensity 2 (o inicio automatico usa o -arcIntensity, nao o lastSetup)
+Aplicar: python tools/testes/aplicar.py P4
+Depois: python tools/testes/aplicar.py --restaurar

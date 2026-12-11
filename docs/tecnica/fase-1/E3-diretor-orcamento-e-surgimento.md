@@ -375,4 +375,19 @@ Usar `debug.autoStart = true` (E2) e intensidade média, salvo indicação.
 
 ## Registro de implementação
 
-*(preencher: nome real do navmesh, comportamento de `GetReachablePoint`, desvios)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 26–31).
+
+- Arquivos como na tabela do topo, mais `Director/ARC_WaypointUtil.c`. `ARC_Core` cria `ARC_Visibility` e `ARC_PositionFinder` antes dos módulos e tem os getters. `HandleControllableDestroyed` registra no cleanup as mortes de fora dos esquadrões (T6).
+- **Nome do navmesh e `GetReachablePoint`:** ainda não observados em jogo. O código usa `"Soldiers"` e, se o componente não existir, registra uma vez `Navmesh 'Soldiers' not found; navmesh check skipped (R-03)`. Conferir no log do primeiro teste e anotar aqui.
+
+### Desvios
+
+1. **Ganchos de depuração:** o "Num6" virou **F5** (não há teclado numérico, decisão do usuário). O F5 mostra e grava `StatusLine()`: total/teto, reserva, vivos por facção, esquadrões e motorizados, entradas do cleanup e traçados do último tick. As recusas de surgimento vão para o log em `DEBUG` com a contagem por motivo (`distance`, `water`, `space`, `navmesh`, `enemy`, `visible`, `sector`) e as recusas por orçamento com os números.
+2. **`-arcIntensity N`** na linha de comando define a intensidade do `DebugAutoStart`; `tools/jogar-extremo.bat` passa `3`. O `jogar.bat` repassa argumentos extras. Motivo: os testes 4 e 6 pedem intensidade extrema, e o usuário não edita arquivos.
+3. **`SpawnMotorized` recebe `minSeats`** (o `squadSizeMin` da intensidade) como parâmetro, porque a fábrica não conhece a intensidade.
+4. **`OnSkirmishEnd` apaga todos os esquadrões** (membros, veículo, waypoints e grupo), menos o corpo atual do jogador. A especificação não dizia; sem isso, o Insert da E2 deixaria a IA antiga no mapa e fora do orçamento.
+5. **Ordem provisória sem setor disputado:** o alvo vira o centro da área.
+6. **`SquadHidden` (T7):** testa o líder com raio 15 e, em separado, os membros a mais de 15 m dele e o veículo. É mais rigoroso que "só o líder", conforme a regra "todos os membros (e o veículo) fora da visão".
+7. **`FindFriendlyFrontSpawn`, sem setor próprio que sirva:** procura espaço livre num raio de 50 m do centro da área.
+
+**Correção na E9 (07/12/2026), conflito na especificação:** a fórmula de `allowedForFaction` acima trava o povoamento quando as duas facções estão perto de `squadSizeMax`. Exemplo: `floor(8 × 1,3) − 8 = 2`, menor que `squadSizeMin`; num teste em Arland o povoamento parou em 8 contra 7. O código soma a folga de um esquadrão, que o teste 5 já previa: `+ squadSizeMax`.

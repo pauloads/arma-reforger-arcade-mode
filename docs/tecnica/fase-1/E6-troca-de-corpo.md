@@ -174,4 +174,20 @@ O teto é rígido e não tem exceção (`D-34`, que substitui a antiga `D-30`). 
 
 ## Registro de implementação
 
-*(preencher: posse de tripulante mantém o assento? perception disponível? desvios)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 44–50).
+
+- `Player/ARC_BodySwapModule.c` (estados, elegibilidade com percepção e plano B, troca, liderança, reforço) e `UI/ARC_SwapPage.c`.
+- `ARC_Core.HandlePlayerKilled` repassa ao TRC; sem TRC, `MinimalRespawn` em 5 s (T5). Getters `GetBodySwap()` e `GetCommand()`.
+- `ARC_ContentCatalog.ClassifyPrefab` (procura nas listas do catálogo; se não achar, regras por nome) e `RoleLocKey`.
+- `ARC_SquadCommandModule.IssueDefaultFollow`: na E6 só limpa os waypoints do diretor; a E7 completa o comando Seguir.
+- Posse de tripulante mantém o assento? Percepção disponível? Pendentes do teste de gameplay (passo 48).
+
+### Desvios
+
+1. **Rede de segurança da morte:** no estado `ALIVE`, se o corpo controlado estiver morto e não houver posse pendente, o módulo trata como morte do jogador, caso o `OnPlayerKilled` do game mode não dispare para corpos assumidos.
+2. **Delete de debug** com a escaramuça rodando e o TRC ligado só mata o corpo; a troca é feita pelo módulo.
+3. **Na morte, o esquadrão da vítima também perde `m_bPlayerSquad`**, além de `m_bPlayerLeads`, para o diretor voltar a contá-lo como esquadrão da IA (foco, desvio de ESC-05).
+4. **Segundo clique no mesmo aliado assume** (linha ou ponto do plano), além do botão Assumir.
+5. **Liderança herdada:** se o esquadrão já estava em `PLAYER_COMMAND` (o jogador o liderava antes de morrer), o novo corpo também lidera, mesmo com `alwaysLeadOnTakeover = false`.
+6. **Teste 3 (troca automática)** depende da página de assistências da E8 para ligar `autoSwap` jogando; fica coberto no roteiro da E8.
+

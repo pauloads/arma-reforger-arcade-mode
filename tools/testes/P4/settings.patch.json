@@ -1,0 +1,10 @@
+{
+ "lastSetup": {
+  "centerMode": "PLAYER",
+  "radius": 800.0,
+  "intensity": 2
+ },
+ "assists": {
+  "autoSwap": true
+ }
+}

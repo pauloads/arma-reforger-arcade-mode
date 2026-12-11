@@ -214,4 +214,19 @@ Teste do agente (teste 8 abaixo):
 
 ## Registro de implementação
 
-*(preencher: plano B do INF-03-T6 aplicado ou não, classe real do waypoint de supressão e de embarque, desvios)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 51–59).
+
+- `Player/ARC_AimPoint.c`, `UI/ARC_CommandWheelPage.c` (com `ARC_Wheel` e o teste de mesa no log, nível Debug, na primeira abertura), `UI/ARC_WorldMarker.c` e `Command/ARC_SquadCommandModule.c` (o arquivo já estava em `Command/`, não em `Player/` como diz a tabela).
+- `ARC_Input.OnCommandWheel` abre a roda; o marcador é atualizado a cada quadro pelo `ARC_Input.Update`.
+- Plano B do INF-03-T6: **implementado; ligado por padrão desde 07/12/2026** (`D-52`), porque no teste do usuário "Atacar" não foi obedecido com o jogador no grupo (`R-11`). Antes estava desligado. Reteste do usuário em 08/12/2026: "Atacar" funcionou. Liga com `command.playerOutsideAIGroup = true` no `config.json` ou com `-arcGroupPlanB` na linha de comando. O resultado do teste do passo 54 decide se vira o padrão (R-11).
+- Classes reais dos waypoints de supressão e de embarque: o log registra a de supressão (`Suppress waypoint class`, nível Debug). Pendente do teste.
+
+### Desvios
+
+1. **Clique em qualquer lugar:** feito com um botão transparente de tela cheia atrás dos 7 botões da roda, porque o kit de UI só recebe cliques por botão.
+2. **Seleção pelo cursor** em pixels reais (`WidgetManager.GetMousePos`), com a zona morta de 40 px escalada pelo DPI.
+3. **Marcador** com o tempo do mundo (`ARC_Util.Now`) em vez do `dt` do quadro.
+4. **Planejador do diretor (E4):** pulava qualquer esquadrão com o jogador; agora pula só o liderado por ele (`PLAYER_COMMAND` ou `m_bPlayerLeads`). Sem isso, com `alwaysLeadOnTakeover = false`, o esquadrão do jogador ficaria sem ordens, ao contrário do TRC-01-T6.
+5. **Atacar ali** volta para Seguir só depois de 3 s, para o grupo ter tempo de receber o waypoint antes do teste "sem waypoint atual".
+6. Novo campo de config `command.playerOutsideAIGroup` (padrão `false`; `true` desde 07/12/2026, `D-52`).
+

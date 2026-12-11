@@ -17,6 +17,8 @@ class ARC_Resources
 	static const ResourceName WP_GET_IN_SELECTED = "{8AD8C82346156494}Prefabs/AI/Waypoints/AIWaypoint_GetInSelected.et";
 	static const ResourceName WP_GET_IN_NEAREST = "{B049D4C74FBC0C4D}Prefabs/AI/Waypoints/AIWaypoint_GetInNearest.et";
 	static const ResourceName WP_GET_OUT = "{C40316EE26846CAB}Prefabs/AI/Waypoints/AIWaypoint_GetOut.et";
+	static const ResourceName WP_HEAL = "{36ED7C150D5BB654}Prefabs/AI/Waypoints/AIWaypoint_Heal.et";                     // E10 INF-03-T10
+	static const ResourceName WP_UNFLIP = "{158B09C431AA2D91}Prefabs/AI/Waypoints/AIWaypoint_UnflipVehicle.et";          // E10 INF-03-T11
 	// Somente para a prova de posse (E0) e corpo de preparacao de reserva:
 	static const ResourceName CHAR_US_RIFLEMAN = "{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et";
 	static const ResourceName CHAR_USSR_RIFLEMAN = "{DCB41B3746FDD1BE}Prefabs/Characters/Factions/OPFOR/USSR_Army/Character_USSR_Rifleman.et";

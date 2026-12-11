@@ -99,4 +99,16 @@ Num6 imprime também, por facção: número de esquadrões por ordem, `inFocus/t
 
 ## Registro de implementação
 
-*(preencher)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 32–35).
+
+- `ARC_OrderPlanner` (T1 a T4) e `ARC_ContactTracker` (ESC-05-T1 e T2), criados pelo diretor no `OnSkirmishStart` e chamados no tick depois do `SpawnStep()`.
+- `ARC_Squad`: `m_bDismounted` e `m_iStuckStrikes`. `ARC_Cleanup.RegisterAbandoned`.
+- O diretor ganhou `CreateSquad(fc, pos, size, motorized)` (fábrica + registro + evento + log), usado pelas ondas e pela onda direcionada; a ordem provisória da E3 foi removida.
+
+### Desvios
+
+1. **Ganchos de depuração:** o "Num6" é o **F5** (sem teclado numérico). Linha extra: esquadrões por ordem e `focus inFocus/total` de cada facção, e os segundos sem contato.
+2. **Contador de travamento** (`m_iStuckStrikes`): a especificação fala em "duas verificações seguidas" sem dizer onde guardar. A contagem zera quando o esquadrão anda ou tem inimigo a menos de 200 m (inclusive o jogador, se for inimigo).
+3. **Onda direcionada sem ponto no anel:** nova tentativa 5 s depois (`m_fCooldownUntil = Now() + 5`). A especificação não tratava o caso; sem isso, o rastreador tentaria a cada tick.
+4. **Detecção de contato e alvos de defesa** usam a facção do **corpo atual** do jogador (`GetLocalControlledEntityFaction`), como o ESC-05-T1 pede, também no `defend` do T1.
+

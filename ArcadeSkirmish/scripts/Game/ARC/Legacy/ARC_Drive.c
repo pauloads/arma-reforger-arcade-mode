@@ -3,6 +3,9 @@
 // CLD RIS - Dirigir o veiculo sozinho a partir do posto de artilheiro (estilo Arma 3)
 // Funciona quando voce esta numa torre/arma e o banco do motorista esta VAZIO.
 // W acelera, S freia / da re, A e D viram. Sem teclas o veiculo vai parando.
+// Desvio pos-EM (09/12/2026, LEG-T4): blindados RHS_Tank (RHS Status Quo) emulam esteira sobre a simulacao
+// de rodas e so esterçam com alguem no banco do motorista (m_bSkidSteerRequirePilot). Sem motorista, o
+// esterçamento por derrapagem e reproduzido aqui (ApplySkidSteer). Veiculos vanilla nao mudam.
 
 class ARC_Drive
 {
@@ -11,7 +14,16 @@ class ARC_Drive
 	{
 		ARC_Config cfg = ARC_Runtime.Get().GetConfig();
 		INVERT_STEERING = cfg.drive.invertSteering;
+		m_Cfg = cfg.drive;
+		m_tRhsTank = "RHS_Tank".ToType();
 	}
+
+	protected ARC_CfgDrive m_Cfg;
+	protected typename m_tRhsTank;		// null sem o RHS carregado
+	protected bool m_bSkidSteer;		// veiculo atual precisa da emulacao de esteira
+	protected ref array<float> m_aBaseLatFriction;
+	protected float m_fLatScale = 1;
+	protected int m_iLastTick;
 
 	// Se as rodas virarem para o lado errado, troque para true
 	protected bool INVERT_STEERING = false;
@@ -42,6 +54,8 @@ class ARC_Drive
 			m_Vehicle = vehicle;
 			m_iGear = 2;
 			state = STATE_STARTED;
+			m_bSkidSteer = m_tRhsTank && vehicle.IsInherited(m_tRhsTank);
+			LogStart(vehicle);
 		}
 
 		m_bActive = true;
@@ -165,6 +179,8 @@ class ARC_Drive
 			sim.SetThrottle(throttle);
 			sim.SetSteering(steer);
 			sim.SetBreak(brake, handbrake);
+			if (m_bSkidSteer)
+				ApplySkidSteer(vehicle, sim, steer);
 			return;
 		}
 
@@ -196,6 +212,71 @@ class ARC_Drive
 			tsim.SetInputs(steer, signedThrottle);
 			tsim.SetBreak(brake, handbrake);
 		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Esteira emulada (RHS_Tank sem motorista): gira o casco na taxa pedida e deixa as rodas derraparem
+	//! de lado. Mesma logica do RHS_Tank.EOnSimulate, mas pela velocidade angular (nao depende da inercia).
+	protected void ApplySkidSteer(IEntity vehicle, VehicleWheeledSimulation sim, float steer)
+	{
+		int now = System.GetTickCount();
+		float dt = Math.Clamp((now - m_iLastTick) / 1000.0, 0, 0.1);
+		m_iLastTick = now;
+
+		if (!sim.IsValid() || !sim.EngineIsOn() || !sim.HasAnyGroundContact())
+			steer = 0;
+
+		SetLateralScale(sim, Math.Lerp(1, m_Cfg.skidLateralFriction, Math.AbsFloat(steer)));
+		if (steer == 0)
+			return;
+
+		Physics phys = vehicle.GetPhysics();
+		if (!phys || !phys.IsDynamic())
+			return;
+
+		vector mat[4];
+		vehicle.GetWorldTransform(mat);
+		vector up = mat[1];
+
+		float speedFactor = Math.Clamp(Math.AbsFloat(sim.GetSpeedKmh()) / Math.Max(m_Cfg.skidFullSpeedKmh, 0.1), 0, 1);
+		float target = steer * Math.Lerp(m_Cfg.skidNeutralTurnRate, m_Cfg.skidMovingTurnRate, speedFactor);
+		vector angVel = phys.GetAngularVelocity();
+		float yawRate = vector.Dot(angVel, up);
+		float blend = Math.Clamp(m_Cfg.skidResponse * dt, 0, 1);
+		phys.SetAngularVelocity(angVel + up * ((target - yawRate) * blend));
+		phys.SetActive(ActiveState.ACTIVE);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetLateralScale(VehicleWheeledSimulation sim, float scale)
+	{
+		if (Math.AbsFloat(scale - m_fLatScale) < 0.001)
+			return;
+
+		if (!m_aBaseLatFriction)
+		{
+			m_aBaseLatFriction = {};
+			for (int i = 0; i < sim.WheelCount(); i++)
+			{
+				m_aBaseLatFriction.Insert(sim.WheelTyreGetLateralFriction(i));
+			}
+		}
+
+		m_fLatScale = scale;
+		foreach (int w, float friction : m_aBaseLatFriction)
+		{
+			sim.WheelTyreSetLateralFrictionState(w, friction * scale);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void LogStart(IEntity vehicle)
+	{
+		BaseVehicleControllerComponent controller = BaseVehicleControllerComponent.Cast(vehicle.FindComponent(BaseVehicleControllerComponent));
+		string ctrl = "none";
+		if (controller)
+			ctrl = controller.ClassName();
+		ARC_Log.Info("VEH", string.Format("Drive start: vehicle=%1 controller=%2 skidSteer=%3", vehicle.ClassName(), ctrl, m_bSkidSteer));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -240,6 +321,8 @@ class ARC_Drive
 			{
 				if (car && car.GetSimulation())
 				{
+					if (m_bSkidSteer)
+						SetLateralScale(car.GetSimulation(), 1);
 					car.GetSimulation().SetThrottle(0);
 					car.GetSimulation().SetSteering(0);
 					car.GetSimulation().SetBreak(1, true);
@@ -256,5 +339,8 @@ class ARC_Drive
 
 		m_bActive = false;
 		m_Vehicle = null;
+		m_bSkidSteer = false;
+		m_aBaseLatFriction = null;
+		m_fLatScale = 1;
 	}
 }

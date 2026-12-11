@@ -165,5 +165,5 @@ Uma etapa está pronta quando:
 - Não usar as teclas reservadas às funcionalidades herdadas (F6, F7, F8, F9, PgUp, PgDn, Home, End, `-`, `=`, Num1, Num3, Num7, Num9, W/A/S/D no posto de artilheiro, Shift, Caps Lock, R) para funções novas (ver `01-arquitetura.md`, seção 10).
 - Não usar `SCR_HintManagerComponent` para mensagens do mod: ele é compartilhado com o vanilla e com outros mods. Use `ARC_Notify`, o único canal de mensagens (`D-12`).
 - Não usar o grupo jogável vanilla (`SCR_GroupsManagerComponent`, grupo escravo) em lugar nenhum: o mod só usa grupos próprios (`D-19`).
-- Não aplicar regras da especificação funcional fora da escaramuça. Só as funcionalidades herdadas rodam em qualquer cenário (`D-37`).
+- Não aplicar regras da especificação funcional fora da escaramuça. Só as funcionalidades herdadas rodam em qualquer cenário (`D-37`) e, se o usuário escolher `flight.scope = "ANYWHERE"`, o voo assistido da Fase 2 (`D-48`, `QT-04`).
 - Não implementar nada de fases futuras "porque é fácil". Ganchos (interfaces e eventos) sim, funcionalidades não.

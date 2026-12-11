@@ -126,6 +126,14 @@ ArcadeSkirmish/
       ARC_HudModule.c            modulo global HUD
       ARC_ChatCommands.c         comandos de chat
       ARC_LegacyDetect.c         deteccao do CLD_RIS
+    Vehicle/                     base comum de controle de veiculo (F2/E1, D-35)
+      ARC_VehicleControlBase.c   ciclo assumir/soltar, usado por ARC_Drive e ARC_HeliSession
+    Flight/                      modulo global AER (Fase 2, D-47)
+      ARC_FlightModule.c         estado, alcance (flight.scope), teclas, sessao
+      ARC_HeliSession.c          guarda e restaura o estado vanilla da aeronave
+      ARC_HeliTelemetry.c / ARC_Pid.c / ARC_HeliActuator.c
+      ARC_FlightIntent.c / ARC_FlightGuidance.c / ARC_FlightHud.c
+      ARC_SeatSwitcher.c / ARC_LandingZoneFinder.c
 ```
 
 **Regra:** um arquivo por classe principal. Classes auxiliares pequenas (por exemplo, um DTO de configuração) podem ficar no mesmo arquivo da classe que as usa.
@@ -147,7 +155,11 @@ Lista fechada. Cada camada tem um único ponto de criação e há um único tick
 4. **`modded class SCR_ChatPanelManager`** (`ARC_Hooks.c`, etapa EM): registra os comandos de chat herdados.
 5. **`modded enum ChimeraMenuPreset`** (seção 8).
 
-Nenhum outro `modded` é permitido na Fase 1. Fases futuras declaram os seus.
+6. **Fase 2** (`D-49`):
+   - **`modded class SCR_HelicopterControllerComponent`** (`ARC_Hooks.c`): `OnPrepareControls()` chama `super` e repassa ao `ARC_FlightModule.StaticPrepareControls(this)`, que fixa o modo do coletivo e escreve o manche virtual (`D-45`), se a E0 o aprovou. Alternativa, só se a E0 aprovar o personagem e não o helicóptero: `modded class SCR_CharacterControllerComponent.OnPrepareControls`, escrita depois do `super`. Na E0, as duas classes existem só para registrar no log, com `debugging.enabled`, no ramo `fase-2-e0`.
+   - **`modded class SCR_VehicleDamageManagerComponent`** (`ARC_Hooks.c`): `ProcessCollision` para a tolerância a toques do pouso assistido (AER-04), se a E0 o aprovar. É a mesma classe que a AER-05 vai usar na Fase 5. Não toca no caminho de destruição, reservado à recompensa por abate (`D-41`).
+
+Nenhum outro `modded` é permitido. Fases futuras declaram os seus aqui.
 
 > O `ARC_Core` **só existe nos mundos do mod** (porque só é criado pelo componente do game mode). Em outros cenários (Conflict, Game Master, Procedural Combat), só o runtime e os módulos globais rodam, como o `CLD_RIS` fazia.
 
@@ -168,7 +180,7 @@ NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING �
 
 1. chama `ARC_Input.Update()` (leitura de teclas);
 2. chama `ARC_Notify.Update(dt)`;
-3. dá o tick nos módulos globais, na ordem `SHP`, `VEH`, `HUD` (todos a cada quadro, porque leem teclas e controlam o veículo);
+3. dá o tick nos módulos globais, na ordem `SHP`, `VEH`, `HUD`, `AER` (todos a cada quadro, porque leem teclas e controlam o veículo; o `AER` é da Fase 2);
 4. chama `ARC_Core.StaticTick(dt)`, que, com o core em RUNNING, acumula `dt` por módulo e chama `module.Tick(acumulado)` quando o acumulado passa de `module.GetTickInterval()`.
 
 | Módulo | Intervalo de tick | Motivo |
@@ -178,6 +190,7 @@ NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING �
 | INF (comandos) | 0,1 s | Responde a teclas, que já chegam por `ARC_Input` |
 | PRG (assistências) | 2,0 s | Só verifica se há algo a salvar |
 | VEH, SHP, HUD (globais) | todo quadro | Port fiel do `CLD_RIS`, que roda por quadro (`D-40`) |
+| AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Sem sessão, o tick retorna sem custo |
 
 ## 5. Módulos
 
@@ -212,7 +225,7 @@ class ARC_Module
 
 ### 5.2 Registro e dependências
 
-- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG` (a Fase 4 acrescenta `FRT`, `REQ`, `SEQ`; a Fase 2, `AER`; a Fase 6, `ATM`) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
+- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG` (a Fase 4 acrescenta `FRT`, `REQ`, `SEQ`; a Fase 6, `ATM`; o `AER` da Fase 2 é global, seção 5.4) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
 - Para cada módulo ligado, verifica as dependências. Se faltar uma: `ARC_Log.Error("CORE", "Module X disabled: missing dependency Y")`, `core.GetNotify().Show(ARC_Loc.T("core.module_missing_dep"))` e o módulo é descartado (RNF-05: mensagem clara, sem erro).
 - Dependências da Fase 1: `TRC` depende de `ESC` (precisa de esquadrões aliados e do ponto de surgimento aliado); `INF` não tem dependência; `PRG` não tem dependência.
 
@@ -223,7 +236,8 @@ class ARC_Module
 
 ### 5.4 Módulos globais (`ARC_GlobalModule`, `D-37`)
 
-- Criados pelo `ARC_Runtime` na ordem **`SHP`, `VEH`, `HUD`**, cada um só se `cfg.modules.<id>` (`bool`). A ordem repete a do `Update` do `CLD_RIS` (`CLD_RIS.c:219-241`: teclas e loja, depois direção e mira, depois HUD, retícula e navegação), e o tick segue a ordem de criação. **Não** são criados se o `CLD_RIS` estiver carregado (`D-43`).
+- Criados pelo `ARC_Runtime` na ordem **`SHP`, `VEH`, `HUD`, `AER`**, cada um só se `cfg.modules.<id>` (`bool`). A ordem dos três primeiros repete a do `Update` do `CLD_RIS` (`CLD_RIS.c:219-241`: teclas e loja, depois direção e mira, depois HUD, retícula e navegação), e o tick segue a ordem de criação. Os três herdados **não** são criados se o `CLD_RIS` estiver carregado (`D-43`); o `AER` não é herdado e é criado mesmo assim.
+- **`AER` (voo assistido, Fase 2, `D-47`, `D-48`)** é um requisito da especificação, mas precisa de tick por quadro, que só o runtime tem. Por isso é global, com a chave `flight.scope`: `"SKIRMISH"` (padrão; só age com o `ARC_Core` em `RUNNING`, cumprindo a `D-37`) ou `"ANYWHERE"` (exceção explícita à `D-37`, só por escolha do usuário, `QT-04`).
 - Recebem tick sempre, com ou sem escaramuça. São avisados quando o core nasce (`OnSkirmishAttached`) e quando vai ser destruído (`OnSkirmishDetached`).
 - Podem consultar `ARC_Core.Get()`, que é `null` fora dos mundos do mod. Os módulos da escaramuça podem consultar `ARC_Runtime.Get().FindGlobal("SHP")`, que é `null` se o módulo estiver desligado ou se tiver cedido ao `CLD_RIS`.
 
@@ -386,6 +400,8 @@ Dentro do `ARC_PanelMenu`, a navegação usa o cursor (cliques em botões) e as 
 
 As teclas exatas e os filtros vêm do patch do `CLD_RIS`, copiado na LEG-T2.
 
+**Teclas do voo assistido (Fase 2, `QT-05`).** Contexto `ARC_FlightContext`, ativo só com o jogador num helicóptero com sessão do `AER`. O movimento é lido das ações vanilla do helicóptero (W/S/A/D, Shift/Ctrl) e do olhar livre (Alt). As funções novas e as teclas, aprovadas pelo usuário (`QT-05`), estão em `fase-2/E1-base-de-controle-e-modulo-aer.md` (AER-T6).
+
 - **Teclas livres** desde a migração: F5, Insert, vírgula e ponto (as funções delas foram removidas, `D-38`). `-`, `=`, Num1, Num3, Num7 e Num9 só agem com a loja aberta, mas também ficam reservadas.
 - **Controle (gamepad):** só na Fase 6 (`D-14`; o usuário não joga com controle).
 
@@ -421,7 +437,7 @@ Herdadas do `CLD_RIS`, para consistência no projeto do usuário:
 
 ## 13. Desempenho (RNF-01, RNF-02, RNF-03)
 
-- **Por quadro**, só entrada, UI, notificações e os módulos globais herdados (`VEH`, `SHP` e `HUD`, port fiel). O único `TraceMove` por quadro é o da retícula herdada (`CrosshairPos`); nenhum código novo pode acrescentar outro.
+- **Por quadro**, só entrada, UI, notificações, os módulos globais herdados (`VEH`, `SHP` e `HUD`, port fiel) e a malha de voo do `AER` (`D-47`: só com sessão ativa; no máximo 0,3 ms por quadro; suavizações dependentes de `dt`). O único `TraceMove` por quadro é o da retícula herdada (`CrosshairPos`); nenhum código novo pode acrescentar outro. Os traçados do pouso assistido rodam a no máximo 5 Hz, com orçamento.
 - **Orçamento de traçados** (`TraceMove`) do diretor: no máximo `cfg.performance.maxTracesPerTick` (padrão 40) por tick de 1 s. Testes de visibilidade que excederem o orçamento ficam para o próximo tick.
 - **Rodízio de esquadrões**: o planejador de ordens processa no máximo `cfg.performance.squadsPerTick` (padrão 4) esquadrões por tick.
 - **Surgimento escalonado**: no máximo 1 esquadrão novo por tick do diretor; os soldados de um esquadrão nascem no mesmo tick.

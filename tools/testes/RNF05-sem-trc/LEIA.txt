@@ -1,0 +1,3 @@
+RNF-05: Arland 5 min com o modulo TRC desligado. jogar-arland.bat
+Aplicar: python tools/testes/aplicar.py RNF05-sem-trc
+Depois: python tools/testes/aplicar.py --restaurar

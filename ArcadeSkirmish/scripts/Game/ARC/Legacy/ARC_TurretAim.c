@@ -1,5 +1,5 @@
 // ArcadeSkirmish - ARC_TurretAim.c
-// Requisitos: LEG-T4 (EM F2). Port fiel de CLD_RIS_TurretAim.c (trocas mecanicas: prefixo, contexto/acoes, Print -> ARC_Log, constantes 13-22 do ARC_Config).
+// Requisitos: LEG-T4 (EM F2), LEG-T9 (D-54). Port fiel de CLD_RIS_TurretAim.c (trocas mecanicas: prefixo, contexto/acoes, Print -> ARC_Log, constantes 13-22 do ARC_Config).
 // CLD RIS - Mexer a torre com o mouse em terceira pessoa
 // No posto de artilheiro, em terceira pessoa:
 //  - SEGURE SHIFT ESQUERDO: a camera fica travada e o mouse mexe a torre (mira "+" mostra o cano)
@@ -23,6 +23,7 @@ class ARC_TurretAim
 		LOOK_PITCH_LIMIT = cfg.turret.lookPitchLimit;
 		CAM_SLOW_FACTOR = cfg.turret.camSlowFactor;
 		CAM_MAX_YAW = cfg.turret.camMaxYaw;
+		FINE_FACTOR = cfg.turret.fineAimFactor;
 	}
 
 	// Ajuste se a torre ficar lenta (aumente) ou rapida demais (diminua)
@@ -36,6 +37,7 @@ class ARC_TurretAim
 	protected float LOOK_PITCH_LIMIT = 60;	// quanto a camera pode olhar para cima/baixo segurando Shift
 	protected float CAM_SLOW_FACTOR = 0.3;	// modo Caps Lock: a camera anda 30% do que o mouse manda
 	protected float CAM_MAX_YAW = 170;		// quanto a camera pode ficar virada em relacao a torre
+	protected float FINE_FACTOR = 0.3;		// LEG-T9 (D-54): Shift+Ctrl deixa a mira com essa fracao da sensibilidade
 
 	// modos (teclas para testar)
 	static const int MODE_NONE = 0;
@@ -117,7 +119,18 @@ class ARC_TurretAim
 		{
 			Stop(player);
 			Learn(head, dx, dy);
+			IdleTrace(turret, head, dx, dy);
 			return false;
+		}
+
+		// LEG-T9 (D-54): mira fina so no modo Shift. O modo pedido continua MODE_CAMLOCK mesmo quando a
+		// camera e grudada no cano (MODE_FOLLOW forcado), entao vale nos dois casos. Depois do Learn: a escala
+		// aprendida com a camera livre nao e contaminada.
+		bool fine = mode == MODE_CAMLOCK && im.GetActionValue("ARC_LegTurretFine") > 0.5;
+		if (fine)
+		{
+			dx = dx * FINE_FACTOR;
+			dy = dy * FINE_FACTOR;
 		}
 
 		TurretComponent aiming = turret.GetTurretComponent();
@@ -205,15 +218,21 @@ class ARC_TurretAim
 		float dt = Math.Clamp((now - m_iLastTick) / 1000.0, 0, 0.1);
 		m_iLastTick = now;
 
-		float stepYaw = m_fTraverse * dt;
+		// LEG-T9: com Ctrl a velocidade maxima da torre tambem cai. So escalar o mouse nao basta: o alvo fica
+		// a frente da torre e ela anda sempre na velocidade maxima, entao a reducao nao se sente.
+		float speedFactor = 1;
+		if (fine)
+			speedFactor = FINE_FACTOR;
+		float stepYaw = m_fTraverse * speedFactor * dt;
 		float diffYaw = Wrap180(m_fYaw - m_fCmdYaw);
 		m_fCmdYaw = Wrap180(m_fCmdYaw + Math.Clamp(diffYaw, -stepYaw, stepYaw));
 
-		float stepPitch = ELEVATION_SPEED * dt;
+		float stepPitch = ELEVATION_SPEED * speedFactor * dt;
 		m_fCmdPitch = m_fCmdPitch + Math.Clamp(m_fPitch - m_fCmdPitch, -stepPitch, stepPitch);
 
 		turret.SetAimingAngles(m_fYawSign * m_fCmdYaw * Math.DEG2RAD, m_fPitchSign * m_fCmdPitch * Math.DEG2RAD);
 		CheckSigns(aYaw, aPitch);
+		DebugTrace(now, fine, dx, dy, aYaw, aPitch, dt);
 
 		// Shift/Caps: camera do jogo = giro da torre + olhar. Prendo o olhar no valor que deixa a camera
 		// apontando para m_fCamYaw/m_fCamPitch, nao importa para onde a torre va.
@@ -226,6 +245,46 @@ class ARC_TurretAim
 
 		m_bHaveLastLook = false;
 		return true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Diagnostico do tremor na torre (so com debug, 10 por segundo): alvo, comando e angulo real.
+	protected int m_iNextTrace;
+	protected void DebugTrace(int now, bool fine, float dx, float dy, float aYaw, float aPitch, float dt)
+	{
+		if (now < m_iNextTrace || !ARC_Log.IsDebug("VEH"))
+			return;
+		m_iNextTrace = now + 100;
+		string a = string.Format("turret mode=%1 fine=%2 pitchFree=%3 dx=%4 dy=%5 dt=%6", m_iMode, fine, m_bCameraPitchFree, dx, dy, dt);
+		string b = string.Format(" yaw=%1 cmdYaw=%2 aYaw=%3 pitch=%4 cmdPitch=%5 aPitch=%6", m_fYaw, m_fCmdYaw, aYaw, m_fPitch, m_fCmdPitch, aPitch);
+		ARC_Log.Debug("VEH", a + b);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Diagnostico da torre "travada" depois de soltar o Shift (09/12/2026, so com debug, 2 por segundo):
+	//! a torre continua sobrescrita pelo SetAimingAngles? O olhar e o mouse mexem, e a torre nao?
+	protected int m_iNextIdleTrace;
+	protected void IdleTrace(TurretControllerComponent turret, CharacterHeadAimingComponent head, float dx, float dy)
+	{
+		int now = System.GetTickCount();
+		if (now < m_iNextIdleTrace || !ARC_Log.IsDebug("VEH"))
+			return;
+		m_iNextIdleTrace = now + 500;
+
+		TurretComponent aiming = turret.GetTurretComponent();
+		IEntity base = GetBase(turret);
+		float aYaw;
+		float aPitch;
+		if (aiming && base)
+		{
+			vector actual = base.VectorToLocal(aiming.GetAimingDirectionWorld()).VectorToAngles();
+			aYaw = Wrap180(actual[0]);
+			aPitch = Wrap180(actual[1]);
+		}
+		vector look;
+		if (head)
+			look = head.GetLookAngles();
+		ARC_Log.Debug("VEH", string.Format("turret idle overridden=%1 reload=%2 aYaw=%3 aPitch=%4 look=%5 dx=%6 dy=%7", turret.GetIsOverridden(), turret.GetReloadingState(), aYaw, aPitch, look, dx, dy));
 	}
 
 	//------------------------------------------------------------------------------------------------

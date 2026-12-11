@@ -13,6 +13,8 @@ class ARC_Input
 		if (!im)
 			return;
 		ARC_Core core = ARC_Core.Get();
+		ARC_WorldMarker.Update();   // E7 (INF-03-T5)
+		ARC_SquadRosterHud.Update();   // E10 (INF-06-T2, PRG-04-T4)
 
 		if (ARC_PanelMenu.IsPanelOpen())
 		{
@@ -60,26 +62,63 @@ class ARC_Input
 				ARC_Debug.Action3();
 			if (im.GetActionTriggered("ARC_Debug4"))
 				ARC_Debug.Action4();
+			if (im.GetActionTriggered("ARC_Debug5"))
+				ARC_Debug.Action5();   // E2: Insert
 		}
 	}
 
 	//------------------------------------------------------------------------------------------------
-	// E0: so registram em log e abrem a pagina de teste. E5/E7/E8 trocam pelo comportamento real.
+	// E5: F10 abre a configuracao da escaramuca. E7/E8 trocam os outros pelo comportamento real.
 	protected void OnOpenSetup()
 	{
 		ARC_Log.Info("CORE", "Action ARC_OpenSetup");
-		ARC_PanelMenu.OpenWithPage(new ARC_TestPage());
+		ARC_Core core = ARC_Core.Get();
+		if (core)
+			core.OpenSetupPage();   // E5 (ESC-01-T8)
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! E8 (PRG-04-T1): F11 abre as assistencias, com ou sem escaramuca, se nenhuma pagina estiver aberta.
 	protected void OnOpenAssists()
 	{
-		ARC_Log.Info("CORE", "Action ARC_OpenAssists");
+		ARC_Core core = ARC_Core.Get();
+		if (ARC_PanelMenu.IsPanelOpen() || (core && core.GetPossession().IsPending()))
+			return;
+		ARC_PanelMenu.OpenWithPage(new ARC_AssistsPage());
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! E7 (INF-03-T2): abre a roda se o jogador lidera um esquadrao com membros vivos.
 	protected void OnCommandWheel()
 	{
-		ARC_Log.Info("CORE", "Action ARC_CommandWheel");
+		ARC_Core core = ARC_Core.Get();
+		if (!core || !core.IsRunning() || ARC_PanelMenu.IsPanelOpen() || core.GetPossession().IsPending())
+			return;
+		IEntity body = SCR_PlayerController.GetLocalControlledEntity();
+		if (!body || !ARC_Util.IsAlive(body))
+			return;
+		ARC_SquadCommandModule inf = core.GetCommand();
+		ARC_DirectorModule director = core.GetDirector();
+		if (!inf || !director)
+			return;
+		ARC_Squad squad = director.FindSquadOf(body);
+		if (!squad || !squad.m_bPlayerLeads)
+		{
+			core.GetNotify().Show(ARC_Loc.T("cmd.not_leader"));
+			return;
+		}
+		int others = 0;
+		foreach (IEntity m : squad.m_aMembers)
+		{
+			if (m && m != body && ARC_Util.IsAlive(m))
+				others++;
+		}
+		if (others == 0)
+		{
+			core.GetNotify().Show(ARC_Loc.T("cmd.no_members"));
+			return;
+		}
+		ARC_AimResult aim = ARC_AimPoint.Compute(core.GetConfig().command.maxRange);
+		ARC_PanelMenu.OpenWithPage(new ARC_CommandWheelPage(squad, aim));
 	}
 }

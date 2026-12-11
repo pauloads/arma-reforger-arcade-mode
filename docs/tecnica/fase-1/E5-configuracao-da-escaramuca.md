@@ -170,4 +170,21 @@ Chamado pelo botão Iniciar. Meta do critério de aceite: **escaramuça começan
 
 ## Registro de implementação
 
-*(preencher: resultado do teste de clima, `GetBoundBox`, desvios)*
+**Feito em 06/12/2026.** Compila ("RESULTADO: OK"). Aguarda o teste de gameplay (roteiro, passos 36–43).
+
+- `UI/ARC_SetupPage.c`, `World/ARC_TimeWeather.c` e `World/ARC_MapMarkers.c` (este não existia: a navegação ficou fora da EM pela D-44; copiado de `CLD_RIS.c:1201-1240`).
+- `ARC_Core`: `SpawnStagingBody` (T1), `OpenSetupPage`, `RequestStart`, `ResolveCenter`, `SpawnPlayerIntoSkirmish`, `DetachForRestart`, e a medição `Skirmish start took <ms> ms`.
+- `ARC_DirectorModule`: `CreatePlayerSquad()` e `DetachPlayerBodyForRestart()`. `ARC_Cleanup.Flush()` no fim da escaramuça.
+- `ARC_SkirmishSetup.CopyFrom`. F10 abre a página (`ARC_TestPage` continua no código até a E9).
+- `GetBoundBox`, `GetWeatherStatesList` sobre `TimeAndWeatherManagerEntity`, `ChimeraWorld.CastFrom` e `System.GetTickCount` compilaram. O resultado do clima (teste 8) fica para o teste de gameplay.
+
+### Desvios
+
+1. **Grade candidata separada** em vez da flag `m_bGridPrebuilt`: o `RequestStart` constrói a grade num `ARC_SectorGrid` novo e o `StartSkirmish` a adota. Se a validação falhar com a escaramuça rodando, a grade atual não é estragada.
+2. **Facções inválidas** (de um mod removido, ou não inimigas) recusam o início com `setup.no_factions`.
+3. **O `DebugAutoStart` (autoStart e Insert) passa pelo `RequestStart`**, sem gravar o `lastSetup`: o jogador também ganha o esquadrão e assume o líder.
+4. **Bloco central com 760 px** em vez de 560: o valor *"Marcador do mapa (nenhum — ponha um marcador no mapa)"* não cabia.
+5. **Raio e intensidade não dão a volta** ao chegar no fim da escala; os outros campos dão.
+6. **Fora do mapa:** além de `IsLand`, o centro precisa estar dentro do `GetBoundBox` do mundo (se os limites vierem vazios, a checagem é ignorada).
+7. **`tools/jogar.bat`** deixou de passar `-arcAutoStart` (a página é o fluxo normal). O `tools/jogar-extremo.bat` passa `-arcAutoStart -arcIntensity 3`.
+

@@ -1,0 +1,3 @@
+Desempenho (RNF-01): Everon, intensidade media, congela os modulos aos 240 s. jogar.bat
+Aplicar: python tools/testes/aplicar.py P3
+Depois: python tools/testes/aplicar.py --restaurar

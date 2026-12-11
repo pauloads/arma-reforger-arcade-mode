@@ -12,6 +12,8 @@ class ARC_VehicleModule : ARC_GlobalModule
 	protected ref ARC_TurretAim m_TurretAim;
 	protected bool m_bTurretLock;
 	protected bool m_bTurretHintShown;
+	protected float m_fReloadCheckAt = -1;	// FALLBACK: momento de conferir se a recarga do jogo agiu
+	protected static const float RELOAD_CHECK_DELAY = 0.4;
 
 	protected ref TraceParam m_CrossTrace = new TraceParam();
 	protected ref array<IEntity> m_aCrossExclude = {};
@@ -56,12 +58,34 @@ class ARC_VehicleModule : ARC_GlobalModule
 		InputManager im = GetGame().GetInputManager();
 		if (im)
 		{
-			// R no posto de artilheiro: recarrega com a reserva do veiculo (mesmo sem esvaziar)
-			if (GetGunnerTurret(player))
+			// R no posto de artilheiro: recarrega com a reserva do veiculo (mesmo sem esvaziar).
+			// 09/12/2026: turret.reloadMode. Em FALLBACK, espera a recarga do jogo agir e so entra se ela
+			// nao tem como (torre sem municao propria compativel), para nao conflitar.
+			string reloadMode = ARC_Runtime.Get().GetConfig().turret.reloadMode;
+			TurretControllerComponent gunner = GetGunnerTurret(player);
+			if (reloadMode != "OFF" && gunner)
 			{
 				im.ActivateContext("ARC_LegGunnerContext");
 				if (im.GetActionTriggered("ARC_LegTurretReload"))
-					TurretReload(player);
+				{
+					if (reloadMode == "ALWAYS")
+						TurretReload(player, false);
+					else
+						m_fReloadCheckAt = ARC_Util.Now() + RELOAD_CHECK_DELAY;
+				}
+
+				if (m_fReloadCheckAt >= 0 && ARC_Util.Now() >= m_fReloadCheckAt)
+				{
+					m_fReloadCheckAt = -1;
+					FallbackReload(player, gunner);
+				}
+
+				if (reloadMode == "FALLBACK" && ARC_Runtime.Get().GetConfig().turret.autoFeed)
+					AutoFeed(player, gunner);
+			}
+			else
+			{
+				m_fReloadCheckAt = -1;
 			}
 
 			int driveState = m_Drive.Update(player, im);
@@ -111,8 +135,94 @@ class ARC_VehicleModule : ARC_GlobalModule
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! R na torre: completa o carregador da arma atual com a municao dos reservas do veiculo
-	protected void TurretReload(IEntity player)
+	//! FALLBACK: a recarga do jogo ja comecou, ou a torre tem municao propria compativel? Entao e dela.
+	protected void FallbackReload(IEntity player, TurretControllerComponent turret)
+	{
+		// So BEFORE_RELOADING e RELOADING contam como recarga do jogo em andamento. No Kurganets-25 do RHS a
+		// torre fica presa em AFTER_RELOADING depois de uma recarga do jogo que nao tinha municao (log de
+		// 09/12/2026, 22:35): tratar esse estado como "o jogo esta cuidando" bloqueava a recarga do mod.
+		ETurretReloadState state = turret.GetReloadingState();
+		if (state == ETurretReloadState.BEFORE_RELOADING || state == ETurretReloadState.RELOADING)
+		{
+			ARC_Log.Debug("VEH", "Turret reload: game reload running (state " + state + "); skipped");
+			return;
+		}
+
+		BaseWeaponManagerComponent weapons = turret.GetWeaponManager();
+		if (!weapons || !weapons.GetCurrentWeapon())
+			return;
+		BaseMagazineComponent mag = weapons.GetCurrentWeapon().GetCurrentMagazine();
+		if (mag)
+		{
+			array<IEntity> own = {};
+			CollectItems(turret.GetOwner(), own);
+			int ownSpares = CountSpares(mag, own);
+			if (ownSpares > 0)
+			{
+				ARC_Log.Debug("VEH", "Turret reload: turret has " + ownSpares + " own spare(s); left to the game");
+				return;
+			}
+		}
+
+		TurretReload(player, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! FALLBACK + turret.autoFeed (09/12/2026): na torre sem municao propria, completa o carregador assim que
+	//! ele zera e ainda ha cartucho na camara. Sem isso a camara esvazia e o canhao nao atira mais (nenhuma API
+	//! do jogo alimenta a camara; DoReloadWeaponWith exige a caixa no inventario da torre).
+	protected int m_iNextFeedCheck;
+	protected void AutoFeed(IEntity player, TurretControllerComponent turret)
+	{
+		int now = System.GetTickCount();
+		if (now < m_iNextFeedCheck)
+			return;
+		m_iNextFeedCheck = now + 100;
+
+		BaseWeaponManagerComponent weapons = turret.GetWeaponManager();
+		if (!weapons)
+			return;
+		BaseWeaponComponent weapon = weapons.GetCurrentWeapon();
+		if (!weapon)
+			return;
+		BaseMagazineComponent mag = weapon.GetCurrentMagazine();
+		if (!mag || mag.GetAmmoCount() > 0)
+			return;
+		BaseMuzzleComponent muzzle = weapon.GetCurrentMuzzle();
+		if (!muzzle || !muzzle.IsChamberingPossible() || !muzzle.IsCurrentBarrelChambered())
+			return;
+		ETurretReloadState state = turret.GetReloadingState();
+		if (state == ETurretReloadState.BEFORE_RELOADING || state == ETurretReloadState.RELOADING)
+			return;
+
+		array<IEntity> own = {};
+		CollectItems(turret.GetOwner(), own);
+		if (CountSpares(mag, own) > 0)
+			return;
+
+		m_iNextFeedCheck = now + 1000;	// sem reserva: nao procura de novo a cada 0,1 s
+		TurretReload(player, true);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected int CountSpares(BaseMagazineComponent mag, array<IEntity> items)
+	{
+		int n;
+		foreach (IEntity item : items)
+		{
+			BaseMagazineComponent spare = BaseMagazineComponent.Cast(item.FindComponent(BaseMagazineComponent));
+			if (spare && spare != mag && spare.GetAmmoCount() > 0 && SameMagazine(mag, spare))
+				n++;
+		}
+		return n;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! R na torre: completa o carregador da arma atual com a municao dos reservas do veiculo.
+	//! quiet (FALLBACK): sem a mensagem de carregador cheio, que seria ruido junto da recarga do jogo.
+	//! 09/12/2026: com o carregador vazio ou o cano sem cartucho na camara, troca o carregador pela recarga
+	//! nativa da torre (DoReloadWeaponWith). So mexer na contagem deixava o canhao do Kurganets-25 sem atirar.
+	protected void TurretReload(IEntity player, bool quiet = false)
 	{
 		TurretControllerComponent turret = GetGunnerTurret(player);
 		if (!turret)
@@ -133,17 +243,31 @@ class ARC_VehicleModule : ARC_GlobalModule
 			return;
 		}
 
-		int need = mag.GetMaxAmmoCount() - mag.GetAmmoCount();
-		if (need <= 0)
-		{
-			Msg(ARC_Loc.T("legacy.reload_full"), 2500);
-			return;
-		}
+		bool chambered = true;
+		BaseMuzzleComponent muzzle = weapon.GetCurrentMuzzle();
+		if (muzzle && muzzle.IsChamberingPossible())
+			chambered = muzzle.IsCurrentBarrelChambered();
 
 		// junta os reservas compativeis guardados no veiculo e na torre
 		array<IEntity> items = {};
 		CollectItems(CompartmentAccessComponent.GetVehicleIn(player), items);
 		CollectItems(turret.GetOwner(), items);
+
+		ARC_Log.Info("VEH", string.Format("Turret reload: ammo=%1/%2 chambered=%3 spares=%4 quiet=%5 state=%6 overridden=%7", mag.GetAmmoCount(), mag.GetMaxAmmoCount(), chambered, CountSpares(mag, items), quiet, turret.GetReloadingState(), turret.GetIsOverridden()));
+
+		if (!chambered)
+		{
+			if (SwapMagazine(turret, mag, items))
+				return;
+		}
+
+		int need = mag.GetMaxAmmoCount() - mag.GetAmmoCount();
+		if (need <= 0)
+		{
+			if (!quiet)
+				Msg(ARC_Loc.T("legacy.reload_full"), 2500);
+			return;
+		}
 
 		int moved;
 		foreach (IEntity item : items)
@@ -172,6 +296,54 @@ class ARC_VehicleModule : ARC_GlobalModule
 
 		mag.SetAmmoCount(mag.GetAmmoCount() + moved);
 		Msg(string.Format(ARC_Loc.T("legacy.reload_done"), moved, mag.GetAmmoCount(), mag.GetMaxAmmoCount()), 3000);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Recarga nativa da torre com o reserva compativel mais cheio. Devolve false se nao houve troca.
+	protected bool SwapMagazine(TurretControllerComponent turret, BaseMagazineComponent mag, array<IEntity> items)
+	{
+		BaseMagazineComponent best;
+		foreach (IEntity item : items)
+		{
+			BaseMagazineComponent spare = BaseMagazineComponent.Cast(item.FindComponent(BaseMagazineComponent));
+			if (!spare || spare == mag || spare.GetAmmoCount() <= 0 || !SameMagazine(mag, spare))
+				continue;
+			if (!best || spare.GetAmmoCount() > best.GetAmmoCount())
+				best = spare;
+		}
+
+		if (!best)
+			return false;
+
+		int count = best.GetAmmoCount();
+		int max = best.GetMaxAmmoCount();
+
+		// DoReloadWeaponWith so aceita carregador que esteja no inventario da propria torre (SCR_AISwitchMagazine).
+		// Torres sem inventario proprio (Kurganets-25 do RHS): troca a caixa da arma pela do casco.
+		bool ok;
+		string how = "none";
+		InventoryStorageManagerComponent turretInv = turret.GetInventoryManager();
+		if (turretInv && turretInv.Contains(best.GetOwner()))
+		{
+			ok = turret.DoReloadWeaponWith(best.GetOwner());
+			how = "DoReloadWeaponWith";
+		}
+		else
+		{
+			IEntity vehicle = turret.GetOwner().GetRootParent();
+			InventoryStorageManagerComponent vehInv = InventoryStorageManagerComponent.Cast(vehicle.FindComponent(InventoryStorageManagerComponent));
+			if (vehInv)
+			{
+				ok = vehInv.TrySwapItemStorages(mag.GetOwner(), best.GetOwner());
+				how = "TrySwapItemStorages";
+			}
+		}
+		ARC_Log.Info("VEH", string.Format("Turret reload: swap via %1 ok=%2 turretInv=%3", how, ok, turretInv != null));
+		if (!ok)
+			return false;
+
+		Msg(string.Format(ARC_Loc.T("legacy.reload_done"), count, count, max), 3000);
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------

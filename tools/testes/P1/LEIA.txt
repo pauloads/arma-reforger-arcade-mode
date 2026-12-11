@@ -1,0 +1,3 @@
+Partida integrada em Everon (30 min): intensidade media, raio 800, centro na posicao atual. jogar.bat
+Aplicar: python tools/testes/aplicar.py P1
+Depois: python tools/testes/aplicar.py --restaurar

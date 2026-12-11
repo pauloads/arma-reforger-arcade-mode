@@ -97,6 +97,21 @@ class ARC_Log
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Sobe o nivel padrao (nunca desce). Usado pelo -arcDebug: as provas dependem das linhas DEBUG.
+	static void RaiseDefault(ARC_ELogLevel level)
+	{
+		if (level > s_eDefault)
+			s_eDefault = level;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Para evitar montar textos caros quando o DEBUG do modulo esta desligado.
+	static bool IsDebug(string module)
+	{
+		return Enabled(module, ARC_ELogLevel.DEBUG);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static void Debug(string module, string msg)
 	{
 		if (Enabled(module, ARC_ELogLevel.DEBUG))

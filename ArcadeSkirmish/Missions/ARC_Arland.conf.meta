@@ -1,0 +1,7 @@
+MetaFileClass {
+ Name "{508C5F5B2E7A91D5}Missions/ARC_Arland.conf"
+ Configurations {
+  CONFResourceClass PC {
+  }
+ }
+}

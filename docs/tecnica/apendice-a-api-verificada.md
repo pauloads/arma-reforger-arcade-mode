@@ -167,6 +167,7 @@ Todas as assinaturas abaixo foram copiadas da documentação local.
 | `SCR_JsonLoadContext` / `SCR_JsonSaveContext` | API atual | compila com aviso de obsoleto ("use JsonLoadContext") | Mantido; trocar só se quebrar |
 | `GameProject.GetLoadedAddons(out array<string>)` (compilador, 06/12/2026) | não verificado | **compila** | LEG-T1 usa; o formato das strings fica registrado no log `Loaded addons` |
 | `string.Join(sep, array)` (compilador) | 2 parâmetros | "Not enough parameters" | Concatenar à mão |
+| Variável local chamada `owned` (compilador, 06/12/2026) | nome comum | "Expected name, not a keyword 'owned'" | `owned` é palavra reservada do Enforce; usar outro nome (`ownSectors`) |
 
 ## 12. Enumerações sem valores na documentação
 
@@ -322,3 +323,47 @@ modded class SCR_ChatPanelManager
 	}
 }
 ```
+
+## 14. Fase 2 — APIs de helicóptero levantadas (sabatina 3, 07/12/2026)
+
+> **Ainda não passaram pelo compilador nem pela prova técnica** (`fase-2/E0`). Vêm do índice vanilla (`tools/vanilla.py`) e da documentação local. A E0 confirma ou corrige cada linha e move as confirmadas para as seções acima; as divergências vão para a seção 11.
+
+| Classe | Assinatura | Fonte | Observação |
+|---|---|---|---|
+| `VehicleHelicopterSimulation` | `SetThrottle(float)`, `EngineStart()`, `EngineStop()`, `EngineIsOn()`, `RotorCount()`, `RotorSetForceScaleState(int, float)`, `RotorSetTorqueScaleState(int, float)`, `RotorGetRadius(int)`, `RotorGetRPM(int)`, `RotorGetState(int)`, `GetAltitudeAGL()` | `generated/Vehicle/VehicleHelicopterSimulation.c` | **Sem** cíclico, pedal ou coletivo por script |
+| `HelicopterControllerComponent` | `GetSimulation()`, `Get/SetCollectiveMode(CollectiveMode)`, `Get/SetAutohoverEnabled(bool)`, `Get/SetPersistentWheelBrake(bool)`, `event OnPrepareControls()` | `generated/Vehicle/HelicopterControllerComponent.c:34-35` | O `SCR_` reaplica o modo do coletivo das configurações a cada chamada (`SCR_HelicopterControllerComponent.c:72-93`) |
+| `BaseVehicleControllerComponent` | `LockPilotControls(bool)`, `ArePilotControlsLocked()`, `ForceStartEngine(ForceStartEngineParams = null)`, `GetPilotCompartmentSlot()`, `CanSwitchSeat()` | doxygen `interfaceHelicopterControllerComponent-members` | — |
+| `CollectiveMode` | `LocalYOffsetAuto, LocalYOffsetManual, Sticky, Direct, LocalY, WorldY` | `generated/Vehicle/CollectiveMode.c` | Qual dá posição direta: E0, P2 |
+| `ActionManager` | `SetActionValue(string, float)`, `GetActionValue(string)` | doxygen `interfaceInputManager-members` | Único uso vanilla: `SCR_CharacterControllerComponent_Test.c:11` (exemplo não usado) |
+| `CharacterControllerComponent` | `static SetMouseControlAircraft(bool)`, `static GetMouseControlAircraft()`, `IsFreeLookEnabled()`, `event OnPrepareControls(IEntity, ActionManager, float, bool)` | `generated/Components/CharacterControllerComponent.c:58-59, 493` | O vanilla reaplica a opção do mouse em `SCR_PlayerController.c:266-282` |
+| `Physics` | `SetVelocity(vector)`, `SetAngularVelocity(vector)`, `GetVelocity()`, `GetAngularVelocity()`, `ApplyForce(vector)`, `ApplyTorque(vector)` | doxygen `EnfusionScriptAPI` | O vanilla usa `SetVelocity` em helicóptero só como pulso a cada 2 s (`SCR_HelicopterCinematicFlyComponent.c:57-60`) |
+| `CompartmentAccessComponent` | `GetInVehicle(IEntity, BaseCompartmentSlot, bool forceTeleport, int doorInfoIndex, ECloseDoorAfterActions, bool performWhenPaused)`, `GetOutVehicle_NoDoor(vector[4], bool, bool, bool = false)`, `IsSwitchingSeatsAnim()` | doxygen; uso em `SCR_CompartmentAccessComponent.c:306` | `MoveInVehicle` passa por RPC com novas tentativas de 1 s: preferir `GetInVehicle` direto |
+| `BaseCompartmentSlot` | `GetCompartmentSection()` | `GameCode/Vehicle/BaseCompartmentSlot.c:65` | Troca vanilla recusa seções diferentes |
+| `CharacterHeadAimingComponent` | `SetLimitAnglesOverride(float down, float up, float left, float right)`, `ResetLimitAnglesOverride()`, `GetLookAngles()` | `generated/Character/CharacterHeadAimingComponent.c:20-24` | Câmera presa: técnica de `ARC_TurretAim.c:218-224` |
+| `SCR_VehicleDamageManagerComponent` | `ProcessCollision(notnull SCR_CollisionDamageContainer)`, `FilterContact(IEntity, IEntity, Contact)` | `SCR_VehicleDamageManagerComponent.c:1332, 1511` | `MIN_IMPULSE_THRESHOLD = 5` (linha 278) |
+| `SCR_CollisionDamageContainer` | `float m_fDamageShare = 1` (público) | `SCR_CollisionDamageContainer.c:11` | Zerar antes do `super` anula o dano da colisão (E4) |
+| `BaseWorld` | `GetSurfaceY(x, z)`, `GetOceanBaseHeight()`, `QueryEntitiesBySphere(...)` | usos em `SCR_TeleportPlayerManualCameraComponent.c:47`, `SCR_AIFindAvailableVehicle.c:69` | Busca de zona de pouso (E4) |
+| `SCR_UISoundEntity` | `static SoundEvent(string)` com `SCR_SoundEvent.*` | `SCR_CampaignFeedbackComponent.c:193` | Avisos sonoros |
+
+## 15. Fase 1.1 — APIs levantadas (sabatina 4, 08/12/2026)
+
+> **Ainda não passaram pelo compilador nem pelas provas S1 e S2** (`fase-1/E10`). Vêm do índice vanilla (`tools/vanilla.py`). A E10 confirma ou corrige cada linha e move as confirmadas para as seções acima; as divergências vão para a seção 11.
+
+| Classe | Assinatura | Fonte | Observação |
+|---|---|---|---|
+| `CharacterControllerComponent` | `SetSightsRange(int index)`, `IsWeaponADS()`, `GetWeaponManagerComponent()` | `generated/Components/CharacterControllerComponent.c:264, 243, 91` | `SetSightsRange` sem uso vanilla (`R-19`, prova S1) |
+| `BaseWeaponManagerComponent` | `GetCurrentWeapon()`, `GetCurrentSights()` | `generated/Weapon/BaseWeaponManagerComponent.c:27, 31` | — |
+| `BaseWeaponComponent` | `GetSights()`, `GetCurrentSightsZeroing()` | `generated/Weapon/BaseWeaponComponent.c:33, 28` | Qual devolve a mira em uso: S1 |
+| `BaseSightsComponent` | `GetCurrentSightsRange()` (x = animação, y = distância), `GetFOV()` | `generated/Weapon/BaseSightsComponent.c:76` | Vetor zero = mira sem degraus |
+| `AIFormationComponent` | `SetFormation(string)`, `GetFormation()` | `generated/AI/AIFormationComponent.c:16-17` | Nomes = `SCR_EAIGroupFormation` (Wedge, Line, Column, StaggeredColumn) |
+| `AIGroupMovementComponent` | `GetMoveHandlerAgentCount(int)`, `SetFormationDefinition(int, string)` | uso em `SCR_AISetGroupFromation.c:47-61` | — |
+| `SCR_AIGroupSettingsComponent` | `AddSetting(...)`, `RemoveSettingsOfTypeAndOrigin(typename, SCR_EAISettingOrigin)`, `GetCurrentSetting(typename)` | `SCR_AISettingsBaseComponent.c:185`; uso em `SCR_AISetGroupFromation.c:31` | Prioridade entre origens: S2 (`R-23`) |
+| `SCR_AIGroupFormationSetting` | `static Create(SCR_EAISettingOrigin, SCR_EAIGroupFormation)` | `SCR_AIGroupFormationSetting.c:20` | — |
+| `SCR_AIGroupUtilityComponent` | `SetCombatMode(EAIGroupCombatMode)`, `GetCombatModeExternal()` | `SCR_AIGroupUtilityComponent.c:140, 147` | FIRE_AT_WILL = 0, HOLD_FIRE = 1, RETURN_FIRE = 2 |
+| `SCR_EntityWaypoint` | `SetEntity(IEntity)` | `SCR_EntityWaypoint.c:64` | Curar: `SCR_CharacterEntityWaypointGroupCommand.c:52-60` |
+| `SCR_CharacterDamageManagerComponent` | `CanBeHealed(bool ignoreHealingDOT = true)` | `SCR_CharacterDamageManagerComponent.c:654` | "Ferido" do comando Curar |
+| `SCR_AIVehicleUsability` | `static IsVehicleFlipped(IEntity)` | `AI/Utils/SCR_AIUtils.c:296` | — |
+| `CompartmentAccessComponent` | `GetOutVehicle(EGetOutType, int, ECloseDoorAfterActions, bool, bool = false)` | `generated/Components/CompartmentAccessComponent.c:33`; uso em `SCR_DisembarkContextAction.c:79` | Desembarque imediato com `EGetOutType.TELEPORT` |
+| `SCR_CharacterIdentityComponent` | `GetFormattedFullName(out string, out string, out string, out string)` | uso em `SCR_AIInfoComponent.c:455` | Nomes da lista (`R-24`) |
+| `WidgetManager` | `Translate(string, ...)` | uso em `SCR_VonDisplay.c:346` | — |
+| Recursos | `AIWaypoint_Heal.et` `{36ED7C150D5BB654}`, `AIWaypoint_UnflipVehicle.et` `{158B09C431AA2D91}` | `tools/rdb_lookup.py` | — |

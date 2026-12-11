@@ -1,0 +1,6 @@
+{
+ "debugging": {
+  "freezeAfterSec": 240.0,
+  "autoStart": true
+ }
+}
