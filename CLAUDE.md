@@ -12,8 +12,10 @@ A single-player arcade skirmish mod for **Arma Reforger 1.9.0.42** (Enfusion eng
   - Phase 2 (assisted helicopter flight, `fase-2/`) runs `E0` (blocking flight spike) → `E1` (control base, `AER` module) → `E2` (camera flight) → `E3` (locks) → `E4` (assisted landing) → `E5` (orbit, autopilot, seat switch) → `E6` (integrated test).
   - Phase 2 was detailed before Phase 1 passed its integrated test (D-50): its `E0` runs on branch `fase-2-e0`, with no merge before Phase 1's P3 passes, and `E1`+ only start after Phase 1 is approved.
   - Phase 1.1 (`fase-1/E10`, D-53) adds the user's post-test requests: new wheel commands (formation, combat mode, heal, vehicle extras, in submenus), the squad roster (INF-06), auto-zeroing (INF-07, global module `ZER`, behind spike S1) and turret fine aim (Shift+Ctrl, LEG-T9). It runs after the Phase 1 wheel retest and P3, before Phase 2 `E1`.
+  - Phase 1.2 (`D-59`, ART-01..04, module `ART` in `ARC_Core`) adds one mortar team per side that fires missions only the player calls (wheel and map). It runs after the E10 test and before Phase 2 `E1`, behind spikes S5 (AI artillery by script) and S6 (map click).
+  - Phase 2.1 (`D-59`, AER-07, AER-12..17) adds third-person aim and aim attraction on aircraft weapons (a narrow exception to spec §1.4, `D-61`), fly-to-map-point, terrain avoidance, combat stabilization and a Battlefield-style stabilized manual mode. It is detailed only after Phase 2 `E0` (which gains the non-blocking measurements P10–P12, `D-62`) and runs after Phase 2 is approved.
   - Phases 3–6 are outlined in `03-roteiro-de-fases.md`.
-- Decisions were settled in four sabatinas (debates between two judge agents): see `04-sabatina-*.md`, `05-sabatina-2-*.md`, `06-sabatina-3-*.md` (Phase 2) and `08-sabatina-4-*.md` (Phase 1.1).
+- Decisions were settled in five sabatinas (debates between two judge agents): see `04-sabatina-*.md`, `05-sabatina-2-*.md`, `06-sabatina-3-*.md` (Phase 2), `08-sabatina-4-*.md` (Phase 1.1) and `10-sabatina-5-*.md` (Phases 1.2 and 2.1).
 - `tools/rdb_lookup.py` resolves resource GUIDs.
 
 No mod code exists yet. Stage E0 creates the addon in `ArcadeSkirmish/` at the repo root. The repo is a git repository with no commits yet.

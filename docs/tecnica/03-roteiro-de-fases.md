@@ -6,10 +6,12 @@ As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada
 |---|---|---|---|---|
 | **1** | M1 — Núcleo jogável | ESC-01 a ESC-05, TRC-01, TRC-03, TRC-04, TRC-05, INF-03, PRG-04 (parcial) | Escaramuça contínua em Everon e Arland, troca de corpo ao morrer, roda de comandos do esquadrão | **Aprovada pelo usuário (08/12/2026, `D-58`):** [`fase-1/`](fase-1/00-visao-geral.md) |
 | **1.1** | Pedidos depois do teste da Fase 1 (`D-53`) | INF-03 (ampliado), INF-06, INF-07, LEG-T9 (mira fina na torre) | Formação, modo de combate, curar e comandos de veículo na roda; lista do esquadrão; zeragem automática; mira fina com Shift+Ctrl | Sabatina 4 feita ([`08`](08-sabatina-4-2026-12-08.md)); etapa detalhada em [`fase-1/E10-fase-1-1.md`](fase-1/E10-fase-1-1.md) |
+| **1.2** | M1.2 — Apoio de morteiro (`D-59`) | ART-01 a ART-04 | Time de morteiro por lado; o jogador pede fogo pela roda e pelo mapa | Sabatina 5 feita ([`10`](10-sabatina-5-2026-12-11.md)); a detalhar depois do teste da E10 |
 | 2 | M2 — Voo assistido | AER-01 a AER-04 | Helicóptero pilotável por iniciante, travas, órbita com troca para a metralhadora da porta, pouso assistido | **Pronto (07/12/2026, sabatina 3):** [`fase-2/`](fase-2/00-visao-geral.md). Exceção ao portão (`D-50`) |
+| 2.1 | M2.1 — Helicóptero de combate (`D-59`) | AER-07, AER-12 a AER-17 | Mira em terceira pessoa e atração nas armas da aeronave, voo até ponto, desvio de terreno, estabilização, voo manual estabilizado | Sabatina 5 feita; a detalhar depois da E0 da Fase 2 |
 | 3 | M3 — Infantaria arcade | INF-01, INF-02, INF-04, INF-05 | Ferimentos simplificados, recolha de munição, marcação de inimigos, IA legível | A detalhar |
 | 4 | M4 — Estrutura de batalha | FRT-01 a FRT-05, REQ-01, REQ-02, SEQ-01 a SEQ-03, TRC-02, TRC-06 | Linha de frente com captura, economia, loja, apoios, troca voluntária | A detalhar |
-| 5 | M5 — Aeronaves completas | AER-05 a AER-10 | Dano simplificado, autorrotação, retícula, despistadores, missões de apoio aéreo, rearme | A detalhar |
+| 5 | M5 — Aeronaves completas | AER-05, AER-06, AER-08 a AER-10 (a AER-07 foi para a Fase 2.1, `D-59`) | Dano simplificado, autorrotação, despistadores, missões de apoio aéreo, rearme | A detalhar |
 | 6 | M6 — Atmosfera e meta | ATM-01 a ATM-03, PRG-01 a PRG-03, AER-11 | Música, rádio, eventos, perfil, modos, dificuldade, inserção por helicóptero | A detalhar |
 
 Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** Exceção registrada: a Fase 2 foi detalhada com o teste integrado da Fase 1 incompleto, a pedido do usuário (`D-50`); a implementação dela segue as condições da `D-50`. O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
@@ -34,6 +36,16 @@ Ver [`fase-1/00-visao-geral.md`](fase-1/00-visao-geral.md). Inclui a etapa **EM*
 
 Etapa `fase-1/E10`, depois do reteste da roda (`D-52`) e do P3 da Fase 1, e antes da E1 da Fase 2. Decisões `D-53` a `D-57`, provas técnicas S1 (zeragem, bloqueante para a INF-07) e S2 (formação). Relatório: [`08-sabatina-4-2026-12-08.md`](08-sabatina-4-2026-12-08.md). Etapa: [`fase-1/E10-fase-1-1.md`](fase-1/E10-fase-1-1.md).
 
+## Fase 1.2 — Apoio de morteiro (ART-01 a ART-04, `D-59`)
+
+Depois do teste da E10 e antes da E1 da Fase 2. A E0 da Fase 2 não depende dela. Relatório: [`10-sabatina-5-2026-12-11.md`](10-sabatina-5-2026-12-11.md).
+
+**Abordagem prevista (`D-60`, `D-66` a `D-68`).** Módulo `ART` (`ARC_FireSupportModule`) no `ARC_Core`, tick de 0,5 s, desligável. O diretor reserva as vagas da guarnição no teto de IA. O time é um grupo de IA com o morteiro registrado (`AddUsableVehicle`) e uma caixa de granadas criada pelo script; a missão de fogo é um `AIWaypoint_ArtillerySupport` com o número de tiros, e o estoque é do módulo. Pedido pela roda (INF, ponto do `ARC_AimPoint`) e pelo mapa vanilla. Y e U saem das alternativas da roda (`D-64`).
+
+**Provas no início:** S5 (IA de artilharia por script: tempo até o 1º tiro, tiros contados, dispersão, sem caixa, fora do alcance, sob fogo, CPU; plano B tiro simulado) e S6 (clique no mapa no mundo do mod). A S5 pode rodar antes, num ramo próprio.
+
+**Critério de saída:** critérios de aceite de ART-01 a ART-04 da especificação funcional.
+
 ## Fase 2 — Voo assistido (AER-01 a AER-04)
 
 > **Detalhada** em [`fase-2/`](fase-2/00-visao-geral.md) (sabatina 3, [`06-sabatina-3-2026-12-07.md`](06-sabatina-3-2026-12-07.md)). O texto abaixo é a abordagem original, mantida como histórico; onde divergir, vale a pasta `fase-2/`.
@@ -46,6 +58,16 @@ Etapa `fase-1/E10`, depois do reteste da roda (`D-52`) e do P3 da Fase 1, e ante
 - **Q1 (voo assistido para a IA):** decidido que não (ver `D-16`). A IA aliada usa o voo vanilla.
 
 **Critério de saída:** critérios de aceite de AER-01 a AER-04 da especificação funcional.
+
+## Fase 2.1 — Helicóptero de combate (AER-07, AER-12 a AER-17, `D-59`)
+
+Detalhada só depois da E0 da Fase 2 (que ganha as medições anexas P10 a P12, `D-62`) e executada depois da Fase 2 aprovada.
+
+**Abordagem prevista (`D-61`, `D-63`, `D-65`).** Tudo no módulo `AER`, seguindo o `flight.scope`. Mira em terceira pessoa na porta e nas armas do piloto (`ARC_AerGunAim`), sem função nova na mira herdada. Retícula de impacto por script (AER-07). Atração da mira estreita, na camada de intenção, só no rumo nas armas fixas. Voo manual estabilizado, voo até ponto e desvio de terreno sobre o mesmo atuador, com árbitro de intenções; terreno a 5 Hz, nada por quadro (`D-47`).
+
+**Prova no início:** S4 (tipo de assento das portas, se a mira herdada liga nelas, erro da previsão de impacto a 200, 400 e 800 m). Em aberto: `QT-15` (chegada do voo até ponto, o que a estabilização em combate acrescenta).
+
+**Critério de saída:** critérios de aceite de AER-07 e AER-12 a AER-17 da especificação funcional.
 
 ## Fase 3 — Infantaria arcade (INF-01, INF-02, INF-04, INF-05)
 

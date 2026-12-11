@@ -46,7 +46,7 @@ Um modo de jogo **single player** para Arma Reforger que entrega uma experiênci
 Os itens abaixo foram **avaliados e descartados**. Não devem ser implementados:
 
 - Marcadores visuais ou sonoros de acerto, som de confirmação de abate e lista de abates na tela.
-- Assistência de mira (atração da mira, ímã de projéteis ou similares), em qualquer dispositivo de entrada. **Não** entra nesta proibição a zeragem automática (INF-07), que só ajusta o degrau da mira e mantém a balística real (decisão do usuário, 08/12/2026).
+- Assistência de mira (atração da mira, ímã de projéteis ou similares), em qualquer dispositivo de entrada. **Não** entra nesta proibição a zeragem automática (INF-07), que só ajusta o degrau da mira e mantém a balística real (decisão do usuário, 08/12/2026). Também **não** entra a atração leve da mira nas armas montadas na aeronave e operadas de um assento dela (AER-13), com chave no menu de assistências (decisão do usuário, 11/12/2026). Essa exceção não vale para armas pessoais (inclusive as de um passageiro atirando de dentro da aeronave), armas a pé, torres de veículos terrestres nem morteiro e artilharia.
 - Mudanças em veículos terrestres (física, reparo, fumaça, câmera, alertas de ameaça).
 - Multiplayer: não é objetivo. O código não deve **impedir** uma adaptação futura, mas não precisa suportá-la.
 
@@ -506,6 +506,40 @@ Esta é a extensão aérea do "dirigir e atirar" que já existe nos veículos te
 - O piloto da IA evita sobrevoar setores inimigos quando houver rota alternativa e avisa se a zona de pouso estiver sob fogo.
 - Custo em PR configurável (padrão gratuito, com recarga de 180 s).
 
+#### AER-12 — Mira em terceira pessoa nas armas da aeronave (P1)
+- Na **metralhadora de porta** e nas **armas do piloto** (foguetes e canhões fixos), o jogador mira e atira também em terceira pessoa, com a câmera do jogo.
+- Metralhadora de porta: a arma segue o ponto para onde a câmera aponta, como a mira de torre dos veículos terrestres.
+- Armas do piloto: uma retícula mostra o ponto previsto de impacto (AER-07).
+- Não usa teclas novas.
+
+**Critério de aceite:** dado o jogador na metralhadora de porta em terceira pessoa com a órbita ativa, quando mira num alvo a 300 m e atira, então os disparos caem a menos de 10 m do ponto mirado.
+
+#### AER-13 — Atração da mira nas armas da aeronave (P1)
+- Exceção à seção 1.4, só para as armas montadas na aeronave e operadas de um assento dela.
+- **Metralhadora de porta:** a mira é atraída levemente para um inimigo perto da retícula.
+- **Armas fixas do piloto:** com o gatilho apertado, a aeronave corrige o rumo em no máximo 2–3° na direção de um inimigo perto da retícula. Nunca mexe no nariz para cima ou para baixo.
+- A atração nunca trava no alvo e cede quando o jogador mexe a mira com força. Só atrai para inimigos.
+- Ligada por padrão; chave no menu de assistências (PRG-04). Desligada no voo padrão do jogo.
+
+#### AER-14 — Voo até um ponto do mapa (P1)
+- O jogador marca um ponto no mapa e o helicóptero voa sozinho até ele, na altitude de cruzeiro escolhida.
+- Qualquer comando de movimento do jogador cancela o voo automático.
+- O comportamento ao chegar (pairar, entrar em órbita ou pousar) será definido no detalhamento (`QT-15`).
+
+#### AER-15 — Desvio de terreno (P1)
+- Em voo assistido, a aeronave olha o terreno à frente e sobe antes de morros, árvores e prédios, mantendo a altura mínima sobre o terreno (AER-01).
+- Vale no voo pela câmera, no voo manual estabilizado (AER-17) e no voo até um ponto (AER-14).
+
+#### AER-16 — Estabilização em combate (P1)
+- Ao atirar, a aeronave fica estável para a mira. O que isso acrescenta à trava de posição (AER-02) será definido no detalhamento (`QT-15`).
+
+#### AER-17 — Voo manual estabilizado, estilo Battlefield (P1)
+- Terceiro modo de voo, ao lado do voo pela câmera (AER-01) e do voo padrão do jogo.
+- **Mouse:** inclina e rola a aeronave. **A/D:** giram a aeronave (pedal). **W/S:** sobem e descem (coletivo).
+- Não há torque para corrigir. Ao soltar o mouse, a aeronave nivela sozinha; com o coletivo neutro, ela paira.
+
+**Critério de aceite:** dado um jogador sem experiência no voo do Reforger, quando decola no voo manual estabilizado, voa 1 km e paira sobre um ponto, então conclui sem acidente em até 3 tentativas.
+
 ---
 
 ### 4.8 Atmosfera e Eventos — `ATM` (P1/P2)
@@ -587,10 +621,51 @@ Menu único para ligar e desligar cada assistência, inclusive durante a partida
 - Dano simplificado de aeronaves (AER-05)
 - Descida controlada automática (AER-06)
 - Retícula de ponto de impacto: armas do piloto / metralhadoras de porta (AER-07)
+- Atração da mira nas armas da aeronave (AER-13)
+- Desvio de terreno (AER-15)
+- Estabilização em combate (AER-16)
+- Voo manual estabilizado (AER-17)
 - Música dinâmica (ATM-01)
 - Legendas do rádio (ATM-02)
 
 As configurações ficam salvas no perfil.
+
+---
+
+### 4.10 Apoio de Morteiro — `ART` (P1)
+
+Vale só na escaramuça. Decisões `D-66` a `D-68`.
+
+#### ART-01 — Time de morteiro no mapa (P1)
+- Cada lado tem **um time de morteiro**: um morteiro da facção (M252 para US, 2B14 para USSR e FIA) com uma guarnição de 2 soldados.
+- O time fica num setor aliado, atrás da linha, e surge fora da vista do jogador.
+- A posição e o alcance do time aliado aparecem no mapa.
+- A guarnição conta no teto de IA e não entra na troca de corpo.
+
+#### ART-02 — Missão de fogo pedida pelo jogador (P1)
+- **Só o jogador** pede fogo, de duas formas:
+  - pela **roda de comandos**, no ponto do centro da mira (até 800 m);
+  - pelo **mapa**, clicando no ponto (até o alcance da arma).
+- Cada missão dispara **6 granadas** reais, atiradas pelo time.
+- Aviso no rádio ao pedir e antes da chegada. A área aparece no mapa. O fogo amigo é possível.
+- Se o alvo estiver a menos de 100 m do jogador, o pedido pede confirmação.
+- Alvo fora do alcance, time destruído ou sem munição: o pedido é recusado com aviso.
+- Inimigos mortos por uma missão pedida pelo jogador pagam **metade** da recompensa de um abate dele.
+
+#### ART-03 — Munição e recriação (P1)
+- O time tem um estoque de **24 granadas** (4 missões). O estoque só volta quando o time é recriado.
+- Time destruído: um novo time surge depois de **3 min**, com **metade do estoque**, e o jogador é avisado.
+
+#### ART-04 — Morteiro inimigo (P2)
+- Chave de configuração, **desligada por padrão**.
+- Ligada: o time inimigo atira por iniciativa própria em posições aliadas que a IA inimiga percebeu, nunca no jogador que ela não viu. Há aviso no rádio antes da chegada.
+
+**Critérios de aceite**
+- Dado o jogador mirando um ponto a 400 m dentro do alcance, quando pede fogo pela roda, então 6 granadas caem perto do ponto e o estoque do time cai de 6.
+- Dado o time de morteiro destruído, quando passam 3 min, então um novo time surge fora da vista do jogador com 12 granadas.
+- Dado `ART` desligado no `config.json`, quando a escaramuça roda, então não há time, nem item na roda, nem erro no log.
+
+> A barragem de morteiro da SEQ-02 (sequência de abates) é **independente** do time de morteiro (decisão do usuário, 11/12/2026).
 
 ---
 
@@ -626,10 +701,12 @@ As configurações ficam salvas no perfil.
 | Marco | Conteúdo | Resultado esperado |
 |---|---|---|
 | **M1 — Núcleo jogável** | ESC-01 a ESC-05, TRC-01, TRC-03 a TRC-05, INF-03, PRG-04 (parcial) | Escaramuça contínua, troca de corpo, comando de esquadrão |
+| **M1.2 — Apoio de morteiro** | ART-01 a ART-04 | Time de morteiro por lado e missões de fogo pedidas pelo jogador |
 | **M2 — Voo assistido** | AER-01 a AER-04 | Helicóptero pilotável por iniciantes, órbita com troca para a metralhadora da porta |
+| **M2.1 — Helicóptero de combate** | AER-07, AER-12 a AER-17 | Mira em terceira pessoa e atração nas armas da aeronave, voo até ponto, desvio de terreno, estabilização, voo manual estabilizado |
 | **M3 — Infantaria arcade** | INF-01, INF-02, INF-04, INF-05 | Combate a pé fluido e legível |
 | **M4 — Estrutura de batalha** | FRT-01 a FRT-05, REQ-01, REQ-02, SEQ-01 a SEQ-03, TRC-02, TRC-06 | Linha de frente, economia e apoios |
-| **M5 — Aeronaves completas** | AER-05 a AER-10 | Dano simplificado, ameaças antiaéreas, missões de apoio aéreo, rearme |
+| **M5 — Aeronaves completas** | AER-05, AER-06, AER-08 a AER-10 | Dano simplificado, ameaças antiaéreas, missões de apoio aéreo, rearme |
 | **M6 — Atmosfera e meta** | ATM-01 a ATM-03, PRG-01 a PRG-03, AER-11 | Música, rádio, eventos, perfil, modos e dificuldade |
 
 Cada marco termina com um teste de jogo de pelo menos 30 minutos e verificação dos critérios de aceite dos requisitos incluídos.

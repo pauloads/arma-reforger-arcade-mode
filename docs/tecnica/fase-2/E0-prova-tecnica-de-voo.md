@@ -64,6 +64,9 @@ Ciclo da tecla: `OFF → A1 → A1H → A2 → A3 → P1 → P2 → S → C → 
 | P7 | Câmera presa no mundo funciona? | Com a câmera presa, o mouse parado e a aeronave girando, a câmera fica no mesmo rumo do mundo (±2°), em primeira e em terceira pessoa; e, com `SetMouseControlAircraft(false)`, o mouse não aparece em `HelicopterCyclic*` | Plano B: câmera vanilla (gira com a aeronave, `CharacterCamera3rdPersonVehicle.c:296-318`) e a direção desejada só na retícula (`QT-06`) |
 | P8 | Helicópteros do jogo base e de mod | A1H (ou A1) e P2 dão o mesmo resultado no **Mi-8** (rotor no sentido oposto) e no UH-60 do AUS; o controlador do UH-60 herda de `SCR_HelicopterControllerComponent` (senão o gancho do helicóptero não pega nele) | Registrar no `R-16` e recusar o modelo com `aer.unsupported` |
 | P9 | Tolerância a toques | `ProcessCollision` chamado no toque de 3–7 m/s, e zerar `collision.m_fDamageShare` antes do `super` (teste rápido no próprio modo) anula o dano | A tolerância vem só da descida limitada (E4) |
+| P10 | (Anexa, `D-62`, para a AER-17 da Fase 2.1) Uma ação própria `ARC_` lê o eixo do mouse com o mouse desligado do cíclico (`SetMouseControlAircraft(false)`, modo C)? | (Informativo) Log do valor lido por quadro com o mouse em movimento | Plano B do voo manual: câmera presa com laço de atitude (`D-65`) |
+| P11 | (Anexa, `D-62`, para a AER-15) Quanto custam 1, 8 e 32 `GetSurfaceY` e um `TraceMove` de 300 m? | (Informativo) Tempo em µs no probe do AER-T0 | Só folga fixa sobre o terreno, sem traçado de obstáculos |
+| P12 | (Anexa, `D-62`, para a AER-12) Em cada assento de porta do UH-1H e do Mi-8: tipo de slot, `slot.GetController()`, `GetAttachedTurret()` e câmera ativa | (Informativo) Uma linha de log por assento (modo S) | Alimenta a prova S4 da Fase 2.1 (`R-31`) |
 
 ## Decisão (o agente preenche depois da prova)
 

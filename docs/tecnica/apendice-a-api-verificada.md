@@ -367,3 +367,27 @@ modded class SCR_ChatPanelManager
 | `SCR_CharacterIdentityComponent` | `GetFormattedFullName(out string, out string, out string, out string)` | uso em `SCR_AIInfoComponent.c:455` | Nomes da lista (`R-24`) |
 | `WidgetManager` | `Translate(string, ...)` | uso em `SCR_VonDisplay.c:346` | — |
 | Recursos | `AIWaypoint_Heal.et` `{36ED7C150D5BB654}`, `AIWaypoint_UnflipVehicle.et` `{158B09C431AA2D91}` | `tools/rdb_lookup.py` | — |
+
+## 16. Fases 1.2 e 2.1 — APIs levantadas (sabatina 5, 11/12/2026)
+
+Vistas na fonte vanilla (`tools/vanilla.py`) pelo juiz A; **nenhuma compilada no mod ainda**. Caminhos relativos a `vanilla/scripts/Game/`.
+
+| Classe | Membros | Fonte | Observação |
+|---|---|---|---|
+| `SCR_AIWaypointArtillerySupport` | `SetTargetShotCount(int, bool invokeEvent = true)`, `SetActive(bool, bool = true)`, `SetAmmoType(SCR_EAIArtilleryAmmoType, bool = true)`, `GetTargetShotCount()`, `IsActive()` | `AI/Group/SCR_AIWaypointArtillerySupport.c:17-56` | Alvo = origem do waypoint (`:118`); `-1` tiros = infinito. Prefab `AIWaypoint_ArtillerySupport.et` `{C524700A27CFECDD}` |
+| `SCR_EAIArtilleryAmmoType` | HIGH_EXPLOSIVE, SMOKE, ILLUMINATION, PRACTICE | — | — |
+| `SCR_AIGroupUtilityComponent` | `AddUsableVehicle(notnull SCR_AIVehicleUsageComponent)` | `SCR_AIGroupUtilityComponent.c:959` | A atividade de artilharia só usa veículos já registrados no grupo |
+| `SCR_AIVehicleUsageComponent` | `static FindOnNearestParent(IEntity, out IEntity)` | `SCR_AIVehicleUsageComponent.c:140` | — |
+| `SCR_AIStaticArtilleryBehavior` | `GetOnArtilleryFired()` `(SCR_AIStaticArtilleryBehavior, AIAgent)`, `GetShotCount()` | `AI/Behavior/SCR_AIStaticArtilleryBehavior.c:57-68` | Procura caixa de granadas por perto (`:4-7`, `R-29`) |
+| `SCR_AIStaticArtilleryActivity` | — | `AI/Behavior/SCR_AIStaticArtilleryActivity.c:155-163, 240-244` | Falha de alcance/munição é silenciosa (`Fail()` completa o waypoint) |
+| `EEntityCatalogType` | `WEAPONS_TRIPOD = 80` | `Configs/EntityCatalog/{US,USSR}/WeaponTripod_EntityCatalog_*.conf` | M252 (US), 2B14 (USSR); FIA sem morteiro |
+| `SCR_MapEntity` | `GetMapInstance()`, `IsOpen()`, `GetOnSelection()` (coordenadas de tela), `GetOnMapClose()`, `ScreenToWorld(int, int, out float, out float)`, `GetMapCursorWorldPosition(out float, out float)` | `Map/SCR_MapEntity.c:104, 225, 950` | Abrir: `OpenMenu(ChimeraMenuPreset.MapMenu)` (`SCR_MapGadgetComponent.c:99`); exige `SCR_MapConfigComponent` no modo de jogo |
+| `SCR_MapRadialUI` | `GetInstance()`, `AddRadialEntry(string, category = null)`, `GetOnEntryPerformedInvoker()` `(SCR_SelectionMenuEntry, float[] worldPos)`, `GetOnMenuInitInvoker()` | `Map/ComponentsUI/SCR_MapRadialUI.c:227-252` | Padrão em `SCR_CampaignFastTravelComponent.c:~160-187` |
+| `HelicopterControllerComponent` | `SetAutohoverEnabled(bool)`, `GetAutohoverEnabled()` | uso em `SCR_BaseGameMode.c:954-956` | — |
+| `BaseVehicleControllerComponent` | `GetWeaponManager()` | `BaseVehicleControllerComponent.c:27` | Armas do piloto |
+| `BaseWeaponManagerComponent` | `GetCurrentMuzzleTransform(out vector[4])` | `generated/Weapon/BaseWeaponManagerComponent.c:64` | Já usado em `ARC_TurretAim.c:415-417` |
+| `BaseWeaponComponent` | `GetInitialProjectileSpeed()` | `BaseWeaponComponent.c:46` | Previsão de impacto (`R-32`) |
+| `SCR_TerrainHelper` | `GetTerrainY(vector, world = null, noUnderwater = false, TraceParam trace = null)` | `Helpers/SCR_TerrainHelper.c:12-44` | Só traça quando recebe `trace` |
+| `CharacterCameraHandlerComponent` | câmera `CHARACTERCAMERA_3RD_TURRET`, `CheckIsInTurret` | `CharacterCameraHandlerComponent.c:~150-243` | Aceita torre anexada a assento comum (`GetAttachedTurret()`, `ExtBaseCompartmentSlot.c:75`) |
+
+**Divergência:** `SCR_HelicopterCollimatorSightComponent` não calcula balística; só desdobra a mira e muda a elevação da retícula.
