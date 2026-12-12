@@ -33,7 +33,7 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 | `08-sabatina-4-2026-12-08.md` | Relatório da sabatina 4 (juízes Opus): Fase 1.1 (comandos novos, lista do esquadrão, zeragem automática, mira fina na torre); decisões D-53 a D-57 |
 | `fase-2/00-visao-geral.md`, `fase-2/E0-…` … `fase-2/E6-…` | Fase 2: prova técnica de voo (E0, bloqueante), base de controle e módulo `AER`, voo pela câmera, travas, pouso assistido, órbita e troca de assento, teste integrado |
 | `fase-1/00-visao-geral.md` | Escopo da Fase 1, etapas E0–E9, matriz de rastreabilidade, teste final |
-| `fase-1/E0-fundacao.md`, `fase-1/EM-migracao-cld-ris.md`, `fase-1/E1-…` … `fase-1/E9-teste-integrado.md`, `fase-1/E10-fase-1-1.md` | Uma etapa por arquivo, com tarefas numeradas, código esperado e testes. A EM (migração do `CLD_RIS`) roda entre a E0 e a E1. A E10 é a Fase 1.1 (`D-53`) |
+| `fase-1/E0-fundacao.md`, `fase-1/EM-migracao-cld-ris.md`, `fase-1/E1-…` … `fase-1/E9-teste-integrado.md`, `fase-1/E10-fase-1-1.md`, `fase-1/E11-fase-1-2.md` | Uma etapa por arquivo, com tarefas numeradas, código esperado e testes. A EM (migração do `CLD_RIS`) roda entre a E0 e a E1. A E10 é a Fase 1.1 (`D-53`); a E11, a Fase 1.2 (morteiro, `D-59`) |
 | `apendice-a-api-verificada.md` | Referência de API (1.9) e trechos de código provados |
 | `../../tools/rdb_lookup.py` | Ferramenta para descobrir o `{GUID}caminho` de qualquer prefab, vanilla ou de mod |
 

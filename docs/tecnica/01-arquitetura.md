@@ -189,6 +189,7 @@ NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING �
 | TRC (troca) | 0,25 s | Detectar morte e atualizar a lista de elegíveis |
 | INF (comandos) | 0,1 s | Responde a teclas, que já chegam por `ARC_Input` |
 | PRG (assistências) | 2,0 s | Só verifica se há algo a salvar |
+| ART (morteiro, Fase 1.2) | 0,5 s | Missões, aviso de chegada e recriação. O desenho no mapa é UI (por quadro, só com o mapa aberto) |
 | VEH, SHP, HUD (globais) | todo quadro | Port fiel do `CLD_RIS`, que roda por quadro (`D-40`) |
 | AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Sem sessão, o tick retorna sem custo |
 
@@ -225,7 +226,7 @@ class ARC_Module
 
 ### 5.2 Registro e dependências
 
-- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG` (a Fase 4 acrescenta `FRT`, `REQ`, `SEQ`; a Fase 6, `ATM`; o `AER` da Fase 2 é global, seção 5.4) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
+- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG`, `ART` (o `ART` é da Fase 1.2, `D-60`; a Fase 4 acrescenta `FRT`, `REQ`, `SEQ`; a Fase 6, `ATM`; o `AER` da Fase 2 é global, seção 5.4) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
 - Para cada módulo ligado, verifica as dependências. Se faltar uma: `ARC_Log.Error("CORE", "Module X disabled: missing dependency Y")`, `core.GetNotify().Show(ARC_Loc.T("core.module_missing_dep"))` e o módulo é descartado (RNF-05: mensagem clara, sem erro).
 - Dependências da Fase 1: `TRC` depende de `ESC` (precisa de esquadrões aliados e do ponto de surgimento aliado); `INF` não tem dependência; `PRG` não tem dependência.
 
@@ -380,7 +381,7 @@ Gravação: `SCR_JsonSaveContext ctx = new SCR_JsonSaveContext(); ctx.WriteValue
 |---|---|---|---|---|---|
 | `ARC_OpenSetup` | Clique | F10 | F11 | Num0 | Abre a configuração da escaramuça (ESC-01) |
 | `ARC_OpenAssists` | Clique | F11 | F12 | Num5 | Abre o menu de assistências (PRG-04) |
-| `ARC_CommandWheel` | Clique | T | Y | U | Abre a roda de comandos (INF-03) |
+| `ARC_CommandWheel` | Clique | T | — | — | Abre a roda de comandos (INF-03). Y e U ficam para a Fase 2 (`D-64`, `QT-05`) |
 
 Dentro do `ARC_PanelMenu`, a navegação usa o cursor (cliques em botões) e as teclas do contexto `ARC_MenuContext`: setas, Enter (confirmar), Backspace (voltar ou fechar) e Espaço (ação rápida da página). Esc é do menu de pausa vanilla e não deve ser usado.
 

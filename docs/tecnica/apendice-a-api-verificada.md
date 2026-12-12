@@ -391,5 +391,12 @@ Vistas na fonte vanilla (`tools/vanilla.py`) pelo juiz A; **nenhuma compilada no
 | `BaseWeaponComponent` | `GetInitialProjectileSpeed()` | `BaseWeaponComponent.c:46` | Previsão de impacto (`R-32`) |
 | `SCR_TerrainHelper` | `GetTerrainY(vector, world = null, noUnderwater = false, TraceParam trace = null)` | `Helpers/SCR_TerrainHelper.c:12-44` | Só traça quando recebe `trace` |
 | `CharacterCameraHandlerComponent` | câmera `CHARACTERCAMERA_3RD_TURRET`, `CheckIsInTurret` | `CharacterCameraHandlerComponent.c:~150-243` | Aceita torre anexada a assento comum (`GetAttachedTurret()`, `ExtBaseCompartmentSlot.c:75`) |
+| `SCR_AIStaticArtilleryVehicleUsageComponent` | `GetAmmoResourceName(SCR_EAIArtilleryAmmoType)` | `AI/Components/SCR_AIStaticArtilleryVehicleUsageComponent.c:40` | Granada que a IA busca na caixa (E11) |
+| `SCR_ArsenalInventoryStorageManagerComponent` | `IsPrefabInArsenalStorage(ResourceName)` | `SCR_ArsenalInventoryStorageManagerComponent.c:22` | Critério da IA para achar a caixa (`SCR_AIFindArsenalWithPrefab.c`) |
+| `SCR_MuzzleEffectComponent` | `GetOnWeaponFired()` `(IEntity effectEntity, BaseMuzzleComponent muzzle, IEntity projectileEntity)` | `SCR_MuzzleEffectComponent.c:13`; uso em `SCR_TutorialStageMortars_FireShell.c:26-43` | Contagem de tiros do morteiro (E11) |
+| `SCR_MapEntity` | `GetOnMapOpen()`, `GetOnMapClose()`, `WorldToScreen(float, float, out int, out int, bool withPan = false)` | `Map/SCR_MapEntity.c:88, 92, 904` | `GetOnSelection` entrega coordenadas de tela escaladas (`:848`) |
+| `CanvasWidget`, `PolygonDrawCommand`, `LineDrawCommand` | `SetDrawCommands(...)`; `m_Vertices`, `m_iColor`, `m_fWidth`, `m_bShouldEnclose` | doxygen `EnfusionScriptAPI`; uso em `SCR_MapDescriptorManualCameraComponent.c:95` | Criação por código: `GameLibWidgetType.CanvasWidgetTypeID` |
+| `BaseTarget` | `GetLastSeenPosition()`, `GetTimeSinceSeen()` | `BaseTarget.c:22, 34` | ART-04 |
+| Recursos | `AIWaypoint_ArtillerySupport.et` `{C524700A27CFECDD}`, `Mortar_2B14.et` `{D1FFE458E8AC4BDB}`, `Mortar_M252.et` `{8094D99689ABE241}`, `AmmoBoxArsenal_Mortar_US/USSR/FIA.et` `{E1FD1ACDA98123AE}`/`{2351FA1249150AE6}`/`{BE4DAABB924C83AF}` | `tools/rdb_lookup.py` (11/12/2026) | — |
 
 **Divergência:** `SCR_HelicopterCollimatorSightComponent` não calcula balística; só desdobra a mira e muda a elevação da retícula.
