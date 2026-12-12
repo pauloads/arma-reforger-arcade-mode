@@ -41,7 +41,7 @@ Inicie uma escaramuça em Everon. F6 → Aéreos → "UH-1H armado".
 | 5 | Voar 2 min | Nota de suavidade (1 a 5) | E2-4 |
 | 6 | Em cruzeiro, descer até < 15 m | "ALTITUDE BAIXA" piscando, com som; a aeronave não desce mais | E2-5 |
 | 7 | Segurar Alt e olhar para o lado; soltar | O rumo não muda; ao soltar, volta à direção anterior | E2-6 |
-| 8 | F11 → desligar "Voo pela câmera" em voo; religar | Volta ao voo vanilla na hora (mouse no cíclico, autohover); religar sem tranco | E2-7 |
+| 8 | F11 → desligar "Voo pela câmera" em voo; religar | Volta ao voo vanilla na hora (o mouse mexe o cíclico normalmente; autohover); religar sem tranco | E2-7 |
 | 9 | Repetir 4 e 7 em terceira pessoa (V) | Igual | E2-8 |
 | 10 | Abrir a roda (T) em voo e mexer o mouse | A aeronave não vira | E2-10 |
 | 11 | A 80 m, toque em H; olhar para baixo 10 s | "ALTITUDE TRAVADA"; a altitude varia ≤ 5 m | E3-1 |

@@ -10,6 +10,7 @@ class ARC_FlightIntent
 	float m_fLatIn;           // -1..1 (D - A)
 	float m_fClimbIn;         // -1..1 (Shift - Ctrl)
 	float m_fPlayerCyclic;    // maior |valor| das acoes vanilla de ciclico (E4: o jogador mexe no manche?)
+	float m_fMouseMove;       // |movimento bruto do mouse| (ARC_AerMouseX/Y): nao inclui o que o mod escreve
 	bool m_bFreeLook;
 	bool m_bFrozen;           // menu ou roda aberta: sem comandos de movimento, direcao parada
 	float m_fAimYaw;          // graus, mundo
@@ -61,6 +62,7 @@ class ARC_FlightIntent
 		if (frozen)
 		{
 			m_fPlayerCyclic = 0;
+			m_fMouseMove = 0;
 			m_fFwdIn = 0;
 			m_fLatIn = 0;
 			m_fClimbIn = 0;
@@ -71,6 +73,7 @@ class ARC_FlightIntent
 		m_fLatIn = Math.Clamp(im.GetActionValue("ARC_AerRight") - im.GetActionValue("ARC_AerLeft"), -1, 1);
 		m_fClimbIn = Math.Clamp(im.GetActionValue("ARC_AerUp") - im.GetActionValue("ARC_AerDown"), -1, 1);
 		m_fPlayerCyclic = 0;
+		m_fMouseMove = Math.AbsFloat(im.GetActionValue("ARC_AerMouseX")) + Math.AbsFloat(im.GetActionValue("ARC_AerMouseY"));
 		foreach (string a : ARC_StickActuator.HeliActions())
 		{
 			if (a.Contains("Cyclic"))

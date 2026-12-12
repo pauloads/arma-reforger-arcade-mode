@@ -86,6 +86,7 @@ class ARC_FlightGuidance
 	protected static const float FLOOR_MIN_MS = 5;
 	protected static const float PITCH_DEADZONE = 3;
 	protected static const float TOUCH_AGL = 0.5;
+	protected float m_fGroundAglMax = 1.5;   // copia de flight.groundAglMaxM (atualizada a cada Step)
 
 	//------------------------------------------------------------------------------------------------
 	//! Ao assumir em voo: velocidade desejada = atual; altitude guardada = atual (sem tranco).
@@ -101,7 +102,7 @@ class ARC_FlightGuidance
 		// parada no chao: calibra a AGL de repouso (a origem fica acima dos esquis/rodas). Pairar parado perto do
 		// chao (efeito solo) nao conta: exige motor desligado ou AGL muito baixa.
 		m_fGroundAgl = DEFAULT_GROUND_AGL;
-		m_bGrounded = tm.m_fAgl < 3 && tm.m_vVel.Length() < 0.3 && (!tm.m_bEngineOn || tm.m_fAgl < 1.5);
+		m_bGrounded = IsStillOnGround(tm, m_fGroundAglMax);
 		if (m_bGrounded)
 			m_fGroundAgl = tm.m_fAgl;
 		m_fTouchTimer = 0;
@@ -230,6 +231,7 @@ class ARC_FlightGuidance
 	//! 'autopilot' = jogador fora do assento do piloto (so ORBIT, HOVER e LEVEL valem).
 	void Step(ARC_FlightIntent it, ARC_HeliTelemetry tm, ARC_CfgFlight cfg, ARC_Assists assists, bool autopilot, float dt, ARC_HeliTarget t)
 	{
+		m_fGroundAglMax = cfg.groundAglMaxM;
 		StepInner(it, tm, cfg, assists, autopilot, dt, t);
 		m_iLastAxes = t.m_iAxes;   // em toda saida (a leitura do ciclico do jogador depende dela)
 	}
@@ -378,6 +380,8 @@ class ARC_FlightGuidance
 
 		// --- pouso assistido (E4) ---
 		bool landing = UpdateLanding(it, tm, cfg, assists, flightCamera, dt);
+		if (!landing)
+			m_bLandBrake = false;
 		if (landing)
 		{
 			float maxDescent = ApplyLanding(it, tm, cfg, flightCamera, t);
@@ -412,6 +416,9 @@ class ARC_FlightGuidance
 		float playerCyclic = Math.Max(Math.AbsFloat(it.m_fFwdIn), Math.AbsFloat(it.m_fLatIn));
 		if (!(m_iLastAxes & ARC_EHeliAxis.CYCLIC))
 			playerCyclic = Math.Max(playerCyclic, it.m_fPlayerCyclic);
+		// sem a camera, o mouse vai ao ciclico vanilla: o movimento bruto (acao propria) devolve o ciclico ao jogador
+		if (!flightCamera && it.m_fMouseMove > cfg.mouseTakeover)
+			playerCyclic = 1;
 		if (playerCyclic < 0.05)
 			m_fCyclicIdle += dt;
 		else
@@ -575,10 +582,22 @@ class ARC_FlightGuidance
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Parada no chao: motor desligado (abaixo de 3 m) ou muito perto do chao (abaixo de groundAglMax), sem
+	//! velocidade. Pairar em efeito solo acima de groundAglMax nao conta.
+	static bool IsStillOnGround(ARC_HeliTelemetry tm, float groundAglMax)
+	{
+		if (tm.m_vVel.Length() >= 0.3 || Math.AbsFloat(tm.m_fVSpeed) > 0.2)
+			return false;
+		if (!tm.m_bEngineOn)
+			return tm.m_fAgl < 3;
+		return tm.m_fAgl < groundAglMax;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected bool CheckTouch(ARC_HeliTelemetry tm, float dt)
 	{
 		// perto da AGL de repouso conhecida, ou parada abaixo de 3 m (a AGL de repouso ainda nao calibrada)
-		bool still = tm.m_fAgl < 3 && tm.m_vVel.Length() < 0.3;
+		bool still = IsStillOnGround(tm, m_fGroundAglMax);
 		if ((tm.m_fAgl < m_fGroundAgl + TOUCH_AGL || still) && tm.m_fVSpeed >= -0.3)
 			m_fTouchTimer += dt;
 		else

@@ -352,4 +352,12 @@ Segunda revisão (só das correções): 12 pontos, 11 corrigidos.
 - O freio do toque fica quando a sessão é solta com a aeronave pousada.
 - O histórico do alarme é zerado na troca de estado.
 
-Limitação conhecida, sem correção: com `flightCamera` desligado e o mod segurando o cíclico na final do pouso, o jogador só retoma o cíclico pelas teclas W/A/S/D, não pelo mouse ou manche vanilla. As ações vanilla mostram o que o próprio mod escreveu.
+A limitação da segunda revisão foi corrigida: com `flightCamera` desligado, o mouse devolve o cíclico ao jogador na final do pouso. A leitura é do movimento bruto pelas ações próprias `ARC_AerMouseX` e `ARC_AerMouseY` (`mouse:x_rel` e `mouse:y_rel`, mesma técnica do `ARC_DebugMouseX` da E0), que não incluem o que o mod escreve. O limiar está em `flight.mouseTakeover`.
+
+Terceira revisão (correções e mouse): 6 pontos, 5 corrigidos.
+- O freio deixado por uma sessão pousada volta ao valor original na decolagem da sessão seguinte, na mesma aeronave.
+- "Parado no chão" vale só com motor desligado (abaixo de 3 m) ou abaixo de `flight.groundAglMaxM` (1,5 m; a E0 mede a AGL de repouso real), sem velocidade, no `Engage` e no toque. Pairar em efeito solo não vira toque.
+- O freio do coletivo do pouso sem câmera é zerado ao sair do pouso.
+- O limiar do mouse foi para o config.
+
+O ponto não corrigido é cosmético: cancelar uma troca de assento pendente na soltura só para de registrar a troca no log. Risco a conferir no jogo: as ações de mouse do contexto de voo não podem tirar o mouse do vanilla (passo 8 do roteiro).

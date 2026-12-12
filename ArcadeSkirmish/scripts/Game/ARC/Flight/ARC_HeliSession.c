@@ -21,6 +21,8 @@ class ARC_HeliSession : ARC_VehicleControlBase
 	protected ARC_HeliActuator m_Actuator;
 	protected string m_sReleaseReason = "exit";
 	protected bool m_bKeepBrake;          // soltura com a aeronave pousada: o freio do toque fica
+	protected static IEntity s_KeptBrakeVehicle;   // aeronave que ficou com o freio do toque (valor original abaixo)
+	protected static bool s_bKeptBrakeOrig;
 
 	//------------------------------------------------------------------------------------------------
 	HelicopterControllerComponent GetController() { return m_Ctrl; }
@@ -43,6 +45,13 @@ class ARC_HeliSession : ARC_VehicleControlBase
 		m_Tm.Reset();
 		Disengage();
 		m_sReleaseReason = "exit";
+		// freio deixado por uma sessao anterior pousada: volta ao valor original na decolagem
+		if (vehicle == s_KeptBrakeVehicle && m_Ctrl)
+		{
+			m_bBrakeSaved = true;
+			m_bBrakeOrig = s_bKeptBrakeOrig;
+		}
+		s_KeptBrakeVehicle = null;
 		string scope = ARC_Runtime.Get().GetConfig().flight.scope;
 		ARC_Log.Info("AER", string.Format("Session acquired: %1 scope=%2", PrefabName(vehicle), scope));
 	}
@@ -207,6 +216,11 @@ class ARC_HeliSession : ARC_VehicleControlBase
 		{
 			if (m_bBrakeSaved && !m_bKeepBrake)
 				m_Ctrl.SetPersistentWheelBrake(m_bBrakeOrig);
+			else if (m_bBrakeSaved && m_bKeepBrake)
+			{
+				s_KeptBrakeVehicle = vehicle;
+				s_bKeptBrakeOrig = m_bBrakeOrig;
+			}
 			if (wasEngaged)
 			{
 				IEntity player = SCR_PlayerController.GetLocalControlledEntity();

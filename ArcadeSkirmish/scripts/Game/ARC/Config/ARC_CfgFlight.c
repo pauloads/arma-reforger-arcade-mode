@@ -133,6 +133,8 @@ class ARC_CfgFlight
 	float autoLandRadiusM = 100;
 	float touchToleranceMs = 5;
 	int landTracesPerTick = 24;
+	float groundAglMaxM = 1.5;             // AGL maxima da aeronave parada no chao (motor ligado); a E0 mede a real
+	float mouseTakeover = 2;               // movimento bruto do mouse que devolve o ciclico ao jogador (pouso sem camera)
 
 	ref ARC_CfgFlightPid pid = new ARC_CfgFlightPid();
 	ref ARC_CfgFlightPhysics physics = new ARC_CfgFlightPhysics();
@@ -193,6 +195,8 @@ class ARC_CfgFlight
 		autoLandRadiusM = ARC_CfgCheck.ClampF(autoLandRadiusM, 30, 300, "flight.autoLandRadiusM");
 		touchToleranceMs = ARC_CfgCheck.ClampF(touchToleranceMs, 0, 10, "flight.touchToleranceMs");
 		landTracesPerTick = ARC_CfgCheck.ClampI(landTracesPerTick, 4, 64, "flight.landTracesPerTick");
+		groundAglMaxM = ARC_CfgCheck.ClampF(groundAglMaxM, 0.3, 4, "flight.groundAglMaxM");
+		mouseTakeover = ARC_CfgCheck.ClampF(mouseTakeover, 0.1, 100, "flight.mouseTakeover");
 		if (!pid)
 			pid = new ARC_CfgFlightPid();
 		if (!physics)
