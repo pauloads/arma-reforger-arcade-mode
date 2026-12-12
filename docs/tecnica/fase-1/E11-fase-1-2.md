@@ -506,3 +506,14 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
   - a granada simulada (DEBUG) fica parada no ar; não é necessária enquanto o tiro real funcionar;
   - a prova S6 (mapa);
   - os passos 92–110.
+
+## Fechamento (11/12/2026)
+
+**Etapa fechada pelo usuário** com o teste do pedido pela roda: a prova S5 foi aprovada e o "Fogo pelo mapa" foi corrigido para abrir pelo item mapa. O usuário considerou esse teste suficiente.
+
+**Pendentes (o usuário pediu para lembrar só quando ele perguntar):**
+- passos 92–100 do roteiro: alcance DEBUG, guarnição sob fogo, alvo perto (confirmação em 5 s), recusas, time perdido e recriação, troca de corpo, roda sem liderar, roda principal com 12 entradas;
+- prova S6 e passos 101–105: o M fecha o mapa aberto pela roda, desenho dos círculos, entrada "Pedir morteiro aqui" no menu do botão direito;
+- passo 106 (morteiro inimigo, opcional);
+- passos 107–110: pendentes da E10 (formação S2, modo de combate, curar, veículo, lista do esquadrão, escotilha com Ctrl, zeragem do AK-74 a 100 m);
+- granada simulada (DEBUG): fica parada no ar; só importa se o tiro real voltar a falhar.
