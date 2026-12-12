@@ -46,4 +46,11 @@ Escaramuça em Everon, intensidade média. Roteiro: comprar o UH-1H armado, emba
 
 ## Registro de implementação
 
-(vazio)
+**Parte de código feita em 11/12/2026:**
+- `ARC_Version.CURRENT_PHASE = 2`;
+- nota `assist.flight_skirmish_only` na F11 com `flight.scope = SKIRMISH` fora da escaramuça em andamento;
+- medida de tempo do quadro do `AER` a cada 60 s com `logging.aer = "DEBUG"` (linha `Perf frames=… totalMs=… avg=…`).
+
+O relógio de script só tem milissegundos. A média vem da soma em muitos quadros e só é confiável como ordem de grandeza.
+
+Os critérios de aceite, o desempenho, a regressão e o teste de 30 min dependem do usuário (`fase-2/roteiro-gameplay.md`).

@@ -7,7 +7,8 @@
 // de rodas e so esterçam com alguem no banco do motorista (m_bSkidSteerRequirePilot). Sem motorista, o
 // esterçamento por derrapagem e reproduzido aqui (ApplySkidSteer). Veiculos vanilla nao mudam.
 
-class ARC_Drive
+// Fase 2 (AER-T1, D-40): herda de ARC_VehicleControlBase; troca mecanica, sem mudanca de comportamento.
+class ARC_Drive : ARC_VehicleControlBase
 {
 	// Port: as constantes de ajuste vem do ARC_Config (EM secao 4), com os mesmos valores padrao.
 	void ARC_Drive()
@@ -32,8 +33,6 @@ class ARC_Drive
 	static const int STATE_ON = 1;
 	static const int STATE_STARTED = 2;	// acabou de entrar no modo (para mostrar a dica)
 
-	protected IEntity m_Vehicle;
-	protected bool m_bActive;
 	protected int m_iGear = 2;
 	protected int m_iNextShift;
 
@@ -48,17 +47,14 @@ class ARC_Drive
 		}
 
 		int state = STATE_ON;
-		if (vehicle != m_Vehicle || !m_bActive)
+		if (Acquire(vehicle))
 		{
-			Release();
-			m_Vehicle = vehicle;
 			m_iGear = 2;
 			state = STATE_STARTED;
 			m_bSkidSteer = m_tRhsTank && vehicle.IsInherited(m_tRhsTank);
 			LogStart(vehicle);
 		}
 
-		m_bActive = true;
 		im.ActivateContext("ARC_LegDriveContext");
 
 		float throttleIn = im.GetActionValue("ARC_LegDrvFwd") - im.GetActionValue("ARC_LegDrvBack");
@@ -74,12 +70,6 @@ class ARC_Drive
 
 		Apply(vehicle, throttleIn, steer);
 		return state;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	bool IsActive()
-	{
-		return m_bActive;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -304,11 +294,11 @@ class ARC_Drive
 
 	//------------------------------------------------------------------------------------------------
 	//! Saiu do modo: solta o acelerador e puxa o freio de mao
-	void Release()
+	override protected void OnRelease(IEntity vehicle)
 	{
-		if (m_bActive && m_Vehicle)
+		if (vehicle)
 		{
-			BaseVehicleControllerComponent controller = BaseVehicleControllerComponent.Cast(m_Vehicle.FindComponent(BaseVehicleControllerComponent));
+			BaseVehicleControllerComponent controller = BaseVehicleControllerComponent.Cast(vehicle.FindComponent(BaseVehicleControllerComponent));
 			CarControllerComponent car = CarControllerComponent.Cast(controller);
 			TrackedControllerComponent tracked = TrackedControllerComponent.Cast(controller);
 
@@ -337,8 +327,6 @@ class ARC_Drive
 			}
 		}
 
-		m_bActive = false;
-		m_Vehicle = null;
 		m_bSkidSteer = false;
 		m_aBaseLatFriction = null;
 		m_fLatScale = 1;

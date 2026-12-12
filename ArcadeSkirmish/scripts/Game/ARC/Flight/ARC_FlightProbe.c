@@ -79,6 +79,13 @@ class ARC_FlightProbe
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Com um modo ligado, o ARC_FlightModule solta a sessao (os dois nao escrevem ao mesmo tempo).
+	static bool IsActive()
+	{
+		return s_eMode != ARC_EProbeMode.OFF && Enabled();
+	}
+
+	//------------------------------------------------------------------------------------------------
 	static string ModeName(ARC_EProbeMode m)
 	{
 		return typename.EnumToString(ARC_EProbeMode, m);

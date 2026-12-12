@@ -135,4 +135,12 @@ Com `log.aer = "DEBUG"`, o módulo grava a 4 Hz `[ARC][AER] Tune mode=<m> yawErr
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** junto com a E1 (ver o registro da E1, com a tabela de campos do `flight` que recebem as decisões da E0, `D-70`). Compila. Testes pendentes com o usuário (`fase-2/roteiro-gameplay.md`).
+
+### Desvios
+
+1. **A curva coordenada é calculada no atuador, não no guia.** Ela usa `phi = atan(V·r/g)` com a taxa de curva pedida, para o manche e para a física. O `ARC_HeliTarget` não ganhou campo novo.
+2. **A escala do mouse da mira virtual começa em 0,1 grau por unidade**, como o `ARC_TurretAim`. Ela é aprendida durante o olhar livre, quando a câmera fica solta, com o mesmo método do `ARC_TurretAim.Learn`. A mira lê o maior valor entre `CharacterAim*` e `Freelook*`. A E0 (modo C) diz qual dos dois o mouse alimenta no piloto.
+3. **O som de aviso é `SCR_SoundEvent.ACTION_FAILED`** (`SOUND_HUD_ACTION_CANTPERFORM`), no máximo um a cada 2 s.
+4. **O piso de cruzeiro usa um ganho fixo de 1 (m/s por m).** Os documentos citam `Pfloor` sem valor.
+5. **Os ganhos padrão dos PIDs são estimativas.** O ajuste fino é pelo log `Tune` (`logging.aer = "DEBUG"`), no primeiro teste (AER-01-T7).

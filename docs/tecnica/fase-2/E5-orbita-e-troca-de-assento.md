@@ -100,4 +100,13 @@ Ao voltar ao assento do piloto, a sessão continua no mesmo modo, sem tranco: o 
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** junto com a E1 (ver o registro da E1, com a tabela de campos do `flight` que recebem as decisões da E0, `D-70`). Compila. Testes pendentes com o usuário (`fase-2/roteiro-gameplay.md`).
+
+### Desvios
+
+1. **Lado do assento.** A posição sai de `vehicle.CoordToLocal(slot.GetOwner().GetOrigin())`. Quando o dono do assento é a própria aeronave, sai de `slot.GetPosition()`, que é tratado como posição no mundo se estiver a menos de 30 m da aeronave. A API não documenta o referencial.
+2. **O método `VANILLA` de troca usa a mesma chamada da `SCR_SwitchSeatAction`** (`SCR_GetInUserAction.c:47`: `GetInVehicle` sem teletransporte e `RETURN_TO_PREVIOUS_STATE`). Os assentos de outra seção são pulados, como em `SCR_SwitchSeatUserAction.c:39`.
+3. **Com `autopilotActuator = AUTOHOVER` (plano C1), o piloto automático só liga o autohover do jogo.** A órbita fora do piloto não é mantida.
+4. **O piloto automático mantém o motor ligado com `ForceStartEngine()` e `SetThrottle(1)`.** Isso vale para o caso de a P6 mostrar que o motor desliga sem piloto.
+5. **O alarme não usa a queda de altura durante o pouso automático** (correção da revisão).
+6. **O sentido horário foi conferido no papel:** ao norte do centro, a aeronave anda para leste. O primeiro teste confirma.

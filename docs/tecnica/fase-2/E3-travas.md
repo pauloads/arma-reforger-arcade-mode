@@ -66,4 +66,12 @@ Na linha de estado da retícula: `aer.lock_alt` (`ALT ▣`) ou `aer.lock_hover` 
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** junto com a E1 (ver o registro da E1, com a tabela de campos do `flight` que recebem as decisões da E0, `D-70`). Compila. Testes pendentes com o usuário (`fase-2/roteiro-gameplay.md`).
+
+### Desvios
+
+1. **A trava longa (pairar) também cancela a órbita e o pouso automático.** Segurar H é o gesto de "parar aqui".
+2. **Sem a câmera (`flightCamera` desligado):**
+   - a trava de altitude assume só o coletivo;
+   - a de pairar assume o cíclico e o coletivo, com o pedal do jogador.
+   Isso segue a máscara de eixos do atuador. Com o atuador de física, a máscara parcial não existe: a física assume tudo, uma limitação conhecida do plano B.

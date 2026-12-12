@@ -1,0 +1,172 @@
+//------------------------------------------------------------------------------------------------
+// ArcadeSkirmish - ARC_FlightIntent.c
+// Requisitos: AER-01-T1 (fase-2/E2), D-46
+// O que o jogador quer, lido uma vez por quadro. Movimento so das acoes proprias ARC_Aer* (teclado; as acoes
+// vanilla do helicoptero somam o mouse, QT-05). A mira virtual fica no mundo: o mouse a move, a aeronave nao.
+//------------------------------------------------------------------------------------------------
+class ARC_FlightIntent
+{
+	float m_fFwdIn;           // -1..1 (W - S)
+	float m_fLatIn;           // -1..1 (D - A)
+	float m_fClimbIn;         // -1..1 (Shift - Ctrl)
+	float m_fPlayerCyclic;    // maior |valor| das acoes vanilla de ciclico (E4: o jogador mexe no manche?)
+	bool m_bFreeLook;
+	bool m_bFrozen;           // menu ou roda aberta: sem comandos de movimento, direcao parada
+	float m_fAimYaw;          // graus, mundo
+	float m_fAimPitch;        // graus, mundo (+ cima)
+	float m_fFrozenYaw;       // olhar livre: direcao guardada
+	float m_fFrozenPitch;
+	protected bool m_bWasFreeLook;
+	protected bool m_bAimInit;
+	protected float m_fScaleX = 0.1;   // graus por unidade de mouse (aprendida como ARC_TurretAim.Learn)
+	protected float m_fScaleY = 0.1;
+	protected vector m_vLastLook;
+	protected bool m_bHaveLastLook;
+
+	protected static const float AIM_PITCH_LIMIT = 60;
+
+	//------------------------------------------------------------------------------------------------
+	void Reset()
+	{
+		m_bAimInit = false;
+		m_bWasFreeLook = false;
+		m_bHaveLastLook = false;
+		m_fFwdIn = 0;
+		m_fLatIn = 0;
+		m_fClimbIn = 0;
+		m_fPlayerCyclic = 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Mira inicial = para onde a camera olha agora (sem tranco ao assumir).
+	void InitAimFromCamera()
+	{
+		vector cam[4];
+		GetGame().GetWorld().GetCurrentCamera(cam);
+		vector ang = cam[2].VectorToAngles();
+		m_fAimYaw = ARC_FlightMath.Heading(ARC_FlightMath.Flat(cam[2]));
+		m_fAimPitch = Math.Clamp(ARC_FlightMath.Wrap180(ang[1]), -AIM_PITCH_LIMIT, AIM_PITCH_LIMIT);
+		m_fFrozenYaw = m_fAimYaw;
+		m_fFrozenPitch = m_fAimPitch;
+		m_bAimInit = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Le as acoes. 'lockedCamera' = a camera esta presa pela sessao (a mira anda pelo mouse).
+	void Read(InputManager im, IEntity player, bool frozen, bool lockedCamera, float sensitivity)
+	{
+		m_bFrozen = frozen;
+		if (!m_bAimInit)
+			InitAimFromCamera();
+		if (frozen)
+		{
+			m_fPlayerCyclic = 0;
+			m_fFwdIn = 0;
+			m_fLatIn = 0;
+			m_fClimbIn = 0;
+			m_bHaveLastLook = false;
+			return;
+		}
+		m_fFwdIn = Math.Clamp(im.GetActionValue("ARC_AerFwd") - im.GetActionValue("ARC_AerBack"), -1, 1);
+		m_fLatIn = Math.Clamp(im.GetActionValue("ARC_AerRight") - im.GetActionValue("ARC_AerLeft"), -1, 1);
+		m_fClimbIn = Math.Clamp(im.GetActionValue("ARC_AerUp") - im.GetActionValue("ARC_AerDown"), -1, 1);
+		m_fPlayerCyclic = 0;
+		foreach (string a : ARC_StickActuator.HeliActions())
+		{
+			if (a.Contains("Cyclic"))
+				m_fPlayerCyclic = Math.Max(m_fPlayerCyclic, Math.AbsFloat(im.GetActionValue(a)));
+		}
+
+		CharacterControllerComponent charCtrl;
+		ChimeraCharacter ch = ChimeraCharacter.Cast(player);
+		if (ch)
+			charCtrl = ch.GetCharacterController();
+		m_bFreeLook = charCtrl && charCtrl.IsFreeLookEnabled();
+
+		float dx = Math.Max(im.GetActionValue("CharacterAimRight"), im.GetActionValue("FreelookRight"))
+			- Math.Max(im.GetActionValue("CharacterAimLeft"), im.GetActionValue("FreelookLeft"));
+		float dy = Math.Max(im.GetActionValue("CharacterAimUp"), im.GetActionValue("FreelookUp"))
+			- Math.Max(im.GetActionValue("CharacterAimDown"), im.GetActionValue("FreelookDown"));
+
+		if (m_bFreeLook)
+		{
+			// olhar livre: a direcao desejada fica guardada; a camera solta ensina a escala do mouse
+			if (!m_bWasFreeLook)
+			{
+				m_fFrozenYaw = m_fAimYaw;
+				m_fFrozenPitch = m_fAimPitch;
+			}
+			Learn(player, dx, dy);
+		}
+		else
+		{
+			bool restored = m_bWasFreeLook && lockedCamera;   // com a camera vanilla, a mira e a propria camera
+			if (restored)
+			{
+				m_fAimYaw = m_fFrozenYaw;
+				m_fAimPitch = m_fFrozenPitch;
+			}
+			m_bHaveLastLook = false;
+			if (lockedCamera || restored)
+			{
+				m_fAimYaw = ARC_FlightMath.Wrap180(m_fAimYaw + dx * m_fScaleX * sensitivity);
+				m_fAimPitch = Math.Clamp(m_fAimPitch + dy * m_fScaleY * sensitivity, -AIM_PITCH_LIMIT, AIM_PITCH_LIMIT);
+			}
+			else
+			{
+				// camera vanilla (plano B da P7): a mira e a propria camera
+				vector cam[4];
+				GetGame().GetWorld().GetCurrentCamera(cam);
+				m_fAimYaw = ARC_FlightMath.Heading(ARC_FlightMath.Flat(cam[2]));
+				m_fAimPitch = Math.Clamp(ARC_FlightMath.Wrap180(cam[2].VectorToAngles()[1]), -AIM_PITCH_LIMIT, AIM_PITCH_LIMIT);
+			}
+		}
+		m_bWasFreeLook = m_bFreeLook;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Escala graus/unidade a partir do olhar livre (mesma tecnica de ARC_TurretAim.Learn).
+	protected void Learn(IEntity player, float dx, float dy)
+	{
+		CharacterHeadAimingComponent head = CharacterHeadAimingComponent.Cast(player.FindComponent(CharacterHeadAimingComponent));
+		if (!head)
+			return;
+		vector look = head.GetLookAngles();
+		if (m_bHaveLastLook)
+		{
+			float dYaw = ARC_FlightMath.Wrap180(look[0] - m_vLastLook[0]);
+			float dPitch = ARC_FlightMath.Wrap180(look[1] - m_vLastLook[1]);
+			if (Math.AbsFloat(dx) > 0.5 && Math.AbsFloat(dYaw) > 0.05 && Math.AbsFloat(dYaw) < 30 && dYaw / dx > 0)
+				m_fScaleX = Math.Lerp(m_fScaleX, dYaw / dx, 0.1);
+			if (Math.AbsFloat(dy) > 0.5 && Math.AbsFloat(dPitch) > 0.05 && Math.AbsFloat(dPitch) < 30 && dPitch / dy > 0)
+				m_fScaleY = Math.Lerp(m_fScaleY, dPitch / dy, 0.1);
+		}
+		m_vLastLook = look;
+		m_bHaveLastLook = true;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Direcao usada pelo guia: a guardada durante o olhar livre.
+	float GuideYaw()
+	{
+		if (m_bFreeLook)
+			return m_fFrozenYaw;
+		return m_fAimYaw;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	float GuidePitch()
+	{
+		if (m_bFreeLook)
+			return m_fFrozenPitch;
+		return m_fAimPitch;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static vector DirOf(float yaw, float pitch)
+	{
+		float cp = Math.Cos(pitch * Math.DEG2RAD);
+		vector h = ARC_FlightMath.HeadingDir(yaw);
+		return Vector(h[0] * cp, Math.Sin(pitch * Math.DEG2RAD), h[2] * cp);
+	}
+}

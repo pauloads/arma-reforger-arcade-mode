@@ -97,6 +97,9 @@ class ARC_Runtime
 		// E10 (INF-07-T1, D-57): o ZER nao e herdado; existe mesmo com o CLD_RIS carregado. Ultimo da ordem.
 		if (m_Config.modules.zer)
 			m_aGlobal.Insert(new ARC_ZeroModule());
+		// Fase 2 (AER-T2, D-48): voo assistido, ultimo da ordem; nao cede ao CLD_RIS (D-43).
+		if (m_Config.modules.aer)
+			m_aGlobal.Insert(new ARC_FlightModule());
 		foreach (ARC_GlobalModule g : m_aGlobal)
 		{
 			g.Init(this);

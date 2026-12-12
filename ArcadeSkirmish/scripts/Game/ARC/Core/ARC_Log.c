@@ -33,6 +33,7 @@ class ARC_Log
 		SetModule("SHP", cfg.shp);
 		SetModule("HUD", cfg.hud);
 		SetModule("LEG", cfg.leg);
+		SetModule("AER", cfg.aer);
 	}
 
 	//------------------------------------------------------------------------------------------------

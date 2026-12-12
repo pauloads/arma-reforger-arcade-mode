@@ -5,5 +5,5 @@
 //------------------------------------------------------------------------------------------------
 class ARC_Version
 {
-	static const int CURRENT_PHASE = 1;
+	static const int CURRENT_PHASE = 2;   // Fase 2 (PRG-04-T4): voo assistido
 }

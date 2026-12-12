@@ -182,6 +182,30 @@ class ARC_LocTable
 		ARC_Loc.Add("zero.no_range", "— m", "— m");
 		ARC_Loc.Add("assist.squad_roster", "Lista do esquadrão", "Squad roster");
 		ARC_Loc.Add("assist.auto_zero", "Zeragem automática da mira", "Automatic sight zeroing");
+		// --- Fase 2 (AER-01..04) ---
+		ARC_Loc.Add("aer.session_on", "Voo assistido ligado", "Assisted flight on");
+		ARC_Loc.Add("aer.session_off", "Voo assistido desligado", "Assisted flight off");
+		ARC_Loc.Add("aer.unsupported", "Este helicóptero não é compatível com o voo assistido", "This helicopter does not support assisted flight");
+		ARC_Loc.Add("aer.mode_manual", "Voo pela câmera", "Camera flight");
+		ARC_Loc.Add("aer.low_alt", "ALTITUDE BAIXA", "LOW ALTITUDE");
+		ARC_Loc.Add("aer.no_power", "Sem potência", "No power");
+		ARC_Loc.Add("aer.hud_line", "%1 / %2 km/h · %3 m", "%1 / %2 km/h · %3 m");
+		ARC_Loc.Add("aer.lock_alt", "ALTITUDE TRAVADA", "ALTITUDE LOCK");
+		ARC_Loc.Add("aer.lock_hover", "PAIRAR TRAVADO", "HOVER LOCK");
+		ARC_Loc.Add("aer.unlocked", "Trava solta", "Lock released");
+		ARC_Loc.Add("aer.gpi", "%1 m · %2 m/s", "%1 m · %2 m/s");
+		ARC_Loc.Add("aer.slope", "TERRENO INCLINADO", "SLOPE TOO STEEP");
+		ARC_Loc.Add("aer.water", "ÁGUA", "WATER");
+		ARC_Loc.Add("aer.mode_landing", "POUSO ASSISTIDO", "ASSISTED LANDING");
+		ARC_Loc.Add("aer.mode_autoland", "POUSO AUTOMÁTICO", "AUTO LANDING");
+		ARC_Loc.Add("aer.no_lz", "Nenhum lugar plano e livre por perto", "No clear flat spot nearby");
+		ARC_Loc.Add("aer.landed", "Pousado", "Landed");
+		ARC_Loc.Add("aer.mode_orbit", "ÓRBITA %1 m · %2 m", "ORBIT %1 m · %2 m");
+		ARC_Loc.Add("aer.mode_level", "PILOTO AUTOMÁTICO", "AUTOPILOT");
+		ARC_Loc.Add("aer.orbit_no_point", "Nenhum ponto para orbitar", "No point to orbit");
+		ARC_Loc.Add("aer.no_autopilot", "Piloto automático desligado nas assistências", "Autopilot is off in assists");
+		ARC_Loc.Add("aer.critical", "DANO CRÍTICO! Aperte %1 para voltar aos controles", "CRITICAL DAMAGE! Press %1 to take the controls");
+		ARC_Loc.Add("assist.flight_skirmish_only", "Vale só na escaramuça", "Skirmish only");
 		// --- EM (D-44) ---
 		ARC_Loc.Add("legacy.welcome", "Loja ativa! Aperte F6 para abrir a loja.", "Shop active! Press F6 to open the shop.");
 		ARC_Loc.Add("legacy.drive_start", "Banco do motorista vazio: dirija daqui com W/A/S/D (S freia e dá ré).", "Driver seat empty: drive from here with W/A/S/D (S brakes and reverses).");

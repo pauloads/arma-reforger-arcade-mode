@@ -88,8 +88,10 @@ class ARC_AssistsPage : ARC_Page
 		{
 			float y = y0 + TOP + i * ROW_H;
 			bool future = ItemPhase(i) > ARC_Version.CURRENT_PHASE;
+			// Fase 2 (PRG-04-T4): com flight.scope = SKIRMISH, os itens de voo avisam fora da escaramuca
+			bool skirmishOnly = !future && i >= 3 && i <= 6 && !(ARC_Core.Get() && ARC_Core.Get().IsRunning()) && ARC_Runtime.Get().GetConfig().flight.scope == "SKIRMISH";
 			float labelY = y + 6;
-			if (future)
+			if (future || skirmishOnly)
 				labelY = y;
 			TextWidget label = ARC_UiKit.MakeText(m_wRoot, 3, 0, 0, 0, 0, x0 + 24, labelY, 20, PANEL_W - 200, 24);
 			if (label)
@@ -101,6 +103,15 @@ class ARC_AssistsPage : ARC_Page
 				{
 					note.SetColor(Color.FromInt(ARC_UiKit.COLOR_TEXT_DIM));
 					note.SetText(string.Format(ARC_Loc.T("assist.coming_phase"), ItemPhase(i)));
+				}
+			}
+			else if (skirmishOnly)
+			{
+				TextWidget soNote = ARC_UiKit.MakeText(m_wRoot, 3, 0, 0, 0, 0, x0 + 24, y + 22, 14, PANEL_W - 200, 18);
+				if (soNote)
+				{
+					soNote.SetColor(Color.FromInt(ARC_UiKit.COLOR_TEXT_DIM));
+					soNote.SetText(ARC_Loc.T("assist.flight_skirmish_only"));
 				}
 			}
 			ARC_UiButton b = ARC_UiKit.MakeButton(m_wRoot, 4, x0 + PANEL_W - 164, y + 4, 140, 32, "", "t" + i.ToString(), this);

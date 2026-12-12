@@ -267,4 +267,89 @@ Também: `modules.aer = true` e `log.aer = ""`.
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** no ramo `fase-2-e0`, junto com as etapas E2 a E5 e a parte de código da E6, **antes de a prova E0 ser jogada** (`D-70`). Compila ("RESULTADO: OK"); o `.rdb` foi regenerado (ações novas). Duas revisões adversariais (subagentes) foram feitas; os achados reais foram corrigidos (lista no fim).
+
+**Como a E0 entra sem bloquear (`D-70`).** Cada escolha da tabela "Decisão" da E0 virou um campo de `flight` no `config.json`. Os padrões são as opções preferidas dos documentos. Quando a prova for jogada, o agente só troca os padrões (e o código morto do plano não escolhido pode sair):
+
+| Campo | Padrão | Pergunta da E0 | Alternativas |
+|---|---|---|---|
+| `actuator` | `STICK` | P1, P3 | `PHYSICS` (R-18) |
+| `writePoint` | `HELI` | P1 | `CHAR` |
+| `collectiveMode` | `""` (o do jogador) | P2 | um valor de `CollectiveMode` |
+| `lockPilotControls` | `false` | P1b, P3 | `true` |
+| `rotorForceScale` | `1` | P3, P4 (variante d) | `2` |
+| `autopilotActuator` | `PHYSICS` | P4 | `AUTOHOVER` (plano C1, `QT-07`) |
+| `emptyAutohover` | `true` | P6 | `false` |
+| `cameraLock` | `true` | P7 | `false` (câmera vanilla + retícula) |
+| `seatSwitch` | `DIRECT` | P5 | `OUT_IN`, `VANILLA` |
+| `touchHook` | `true` | P9 | `false` |
+
+**Arquivos novos:**
+- `Vehicle/ARC_VehicleControlBase.c` (AER-T1).
+- `Config/ARC_CfgFlight.c`: `ARC_CfgFlight`, `ARC_CfgFlightPid`, `ARC_CfgPid`, `ARC_CfgFlightPhysics` (AER-T6).
+- `Flight/ARC_FlightModule.c` (AER-T2): estados, teclas, órbita, troca de assento, pouso automático, alarme, HUD, log `Tune` e medida de tempo.
+- `Flight/ARC_HeliSession.c` (AER-T3).
+- `Flight/ARC_HeliTelemetry.c` (AER-T4), com `ARC_FlightMath`.
+- `Flight/ARC_Pid.c` e `Flight/ARC_HeliActuator.c` (AER-T5): `ARC_HeliTarget`, `ARC_EHeliAxis`, `ARC_StickActuator`, `ARC_PhysicsActuator`.
+- `Flight/ARC_FlightIntent.c`, `ARC_FlightGuidance.c`, `ARC_FlightHud.c` (E2 a E5), `ARC_LandingZoneFinder.c` (E4), `ARC_SeatSwitcher.c` (E5).
+
+**Arquivos alterados:**
+- `Legacy/ARC_Drive.c`: herda da base; troca mecânica. A revisão confirmou o mesmo comportamento.
+- `Core/ARC_Hooks.c`: os três `modded` chamam o `ARC_FlightModule` (`StaticPrepareControls`, `StaticCharPrepare`, `StaticBeforeCollision`).
+- `Core/ARC_Runtime.c`: cria o `AER` por último, com `modules.aer`, mesmo com o CLD_RIS carregado.
+- `Config/ARC_Config.c`, `Core/ARC_Log.c`: `modules.aer`, `logging.aer`, bloco `flight`.
+- `Core/ARC_LocTable.c`: chaves `aer.*` e `assist.flight_skirmish_only`.
+- `Core/ARC_Version.c`: `CURRENT_PHASE = 2` (PRG-04-T4).
+- `UI/ARC_AssistsPage.c`: nota "Vale só na escaramuça".
+- `Configs/System/chimeraInputCommon.conf`: as 16 ações `ARC_Aer*`, mais os contextos `ARC_FlightContext` (piloto) e `ARC_FlightAutoContext` (fora do piloto).
+- `Flight/ARC_FlightProbe.c`: `IsActive()`.
+
+### Desvios
+
+1. **A sonda da E0 não foi apagada.** Ela continua só com `debugging.enabled`. Com um modo da sonda ligado, a sessão é solta (motivo `probe`), para os dois não escreverem ao mesmo tempo. Sai depois da decisão da E0.
+2. **Os ângulos da telemetria saem dos eixos da matriz, não de `Math3D.MatrixToAngles`.** A taxa de curva vem da derivada do rumo. Assim a ordem e os sinais da convenção de Euler do motor não importam (mesma linha do desvio 5 da E0). O sinal do pedal continua vindo da telemetria (Mi-8).
+3. **As teclas alternativas `Num*`, `Num/` e `Num.` não foram criadas.** Os nomes dessas teclas não aparecem no `chimeraInputCommon.conf` vanilla, e não se usa nome não verificado. Valem H, G e I.
+4. **Há um contexto `ARC_FlightAutoContext` fora do piloto.** Ele só tem as teclas de órbita, assento e pouso automático. W/A/S/D/Shift ficam com a torre herdada na porta (E5, teste 3).
+5. **Conflito de documento.** O `01-arquitetura.md` (perto da linha 404) diz que o movimento vem das ações vanilla do helicóptero. A E1, a E2 e a `QT-05` dizem ações próprias `ARC_Aer*`. Foram usadas as ações próprias, porque as vanilla somam o mouse. O documento de arquitetura está defasado nesse ponto.
+6. **Campos a mais no `flight`:**
+   - os da tabela acima;
+   - `headingGain` (1,5/s), o ganho do erro de rumo para a taxa pedida, que os documentos citam como `Kpsi` sem valor.
+   Faixas do `orbit*`, que os documentos não davam: raio 50–3000 m, altura 20–2000 m, passos 5–500 m e 5–200 m.
+7. **`ApplyCollectiveMode` só fixa o modo quando `collectiveMode` não é vazio.** Sem a P2 respondida, vale o modo do jogador (`LocalYOffsetAuto` por padrão no teclado). A malha de velocidade vertical tem integral, o que funciona com coletivo de posição ou de taxa.
+
+### Correções das revisões adversariais
+
+Primeira revisão, 17 achados; os reais foram corrigidos:
+
+1. O piloto automático decolava de novo depois de um pouso automático com o jogador na porta. Agora `m_bGrounded` encerra o piloto automático e a sessão é solta.
+2. O `Release` era chamado no meio do tick. Agora vira um pedido, aplicado pelo `DoTick` fora do passo, e o `OnAcquire` desengata o atuador antigo.
+3. Ao soltar o olhar livre, a mira não voltava à direção guardada.
+4. No pouso sem a câmera, o mod prendia o coletivo na descida atual. Agora só freia acima do limite.
+5. A leitura do cíclico do jogador incluía o que o próprio mod escrevia.
+6. A média de tempo usava divisão inteira.
+7. O toque usava AGL fixa de 0,5 m. Agora a AGL de repouso é calibrada ao assumir parado no chão.
+8. O texto `aer.no_power` nunca aparecia.
+9. O alarme disparava falso no pouso automático.
+10. O limite da cabeça era reaplicado durante a troca de assento.
+11. O aviso de incompatível aparecia a passageiros.
+12. O `Release` rodava a cada quadro fora do alcance.
+13. O freio de rodas não voltava na decolagem.
+14. O contexto do piloto automático não era ativado.
+15. A nota da F11 testava só a existência do `ARC_Core`.
+16. A integral do PID de altitude não era zerada.
+
+Ficou como está: o pouso pela câmera continua descendo se a câmera subir depois de entrar. Essa condição vale só na entrada, como diz a E2.
+
+Segunda revisão (só das correções): 12 pontos, 11 corrigidos.
+- "No chão" deixa de valer em qualquer comando que tire a aeronave do chão (H, G, J).
+- Pairar parado em efeito solo não conta como "no chão": exige motor desligado ou AGL abaixo de 1,5 m.
+- A AGL de repouso volta ao padrão a cada sessão e também é calibrada no toque. O toque vale ainda com a aeronave parada abaixo de 3 m.
+- A máscara de eixos do quadro anterior é gravada em toda saída do guia.
+- A leitura do cíclico do jogador é zerada com menu aberto.
+- O retorno do olhar livre só vale com a câmera presa.
+- O freio do coletivo no pouso sem câmera ficou com histerese.
+- A soltura cancela a troca de assento pendente e a tecla H.
+- O freio do toque fica quando a sessão é solta com a aeronave pousada.
+- O histórico do alarme é zerado na troca de estado.
+
+Limitação conhecida, sem correção: com `flightCamera` desligado e o mod segurando o cíclico na final do pouso, o jogador só retoma o cíclico pelas teclas W/A/S/D, não pelo mouse ou manche vanilla. As ações vanilla mostram o que o próprio mod escreveu.

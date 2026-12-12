@@ -80,4 +80,12 @@ Marcador no mundo no ponto escolhido durante o `AUTOLAND`.
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** junto com a E1 (ver o registro da E1, com a tabela de campos do `flight` que recebem as decisões da E0, `D-70`). Compila. Testes pendentes com o usuário (`fase-2/roteiro-gameplay.md`).
+
+### Desvios
+
+1. **O toque usa a AGL de repouso calibrada.** A sessão mede a AGL ao assumir com a aeronave parada no chão, porque a origem fica acima dos esquis e das rodas. O toque vale abaixo dessa AGL + 0,5 m.
+2. **Depois do toque, a aeronave "fica no chão".** O alvo é -1 m/s e a atitude fica limitada a 3°, até Shift ou até subir 2 m. O freio de rodas volta ao valor guardado na decolagem.
+3. **Sem a câmera, o pouso assistido só freia o coletivo quando a descida passa do limite** (correção da revisão). A E4 dizia "entra pelo coletivo"; prender o coletivo do jogador o impedia de parar a descida.
+4. **A tolerância ao toque mede a velocidade do contato pela telemetria do último quadro.** É a velocidade relativa ao outro corpo quando ele é dinâmico. Os campos de velocidade do `SCR_CollisionDamageContainer` são protegidos.
+5. **A busca do lugar de pouso conta cada candidato da fase 1 como 4 consultas no orçamento `landTracesPerTick`.** A fase 2 confere no máximo 3 candidatos; os candidatos saem em ordem de anel (distância).

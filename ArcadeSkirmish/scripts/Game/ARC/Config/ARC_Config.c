@@ -16,6 +16,7 @@ class ARC_CfgModules
 	bool hud = true;
 	bool zer = true;           // E10 (INF-07, D-57): zeragem automatica, global
 	bool art = true;           // E11 (ART-01..04, D-60): apoio de morteiro, so na escaramuca
+	bool aer = true;           // Fase 2 (AER-01..04, D-48): voo assistido, global
 }
 
 //------------------------------------------------------------------------------------------------
@@ -31,6 +32,7 @@ class ARC_CfgLog
 	string shp = "";
 	string hud = "";
 	string leg = "";
+	string aer = "";          // Fase 2 (AER-T6); DEBUG liga o log Tune e a medida de tempo
 
 	//------------------------------------------------------------------------------------------------
 	void Validate()
@@ -45,6 +47,7 @@ class ARC_CfgLog
 		shp = ARC_CfgCheck.ValidLogLevel(shp, true, "logging.shp");
 		hud = ARC_CfgCheck.ValidLogLevel(hud, true, "logging.hud");
 		leg = ARC_CfgCheck.ValidLogLevel(leg, true, "logging.leg");
+		aer = ARC_CfgCheck.ValidLogLevel(aer, true, "logging.aer");
 	}
 }
 
@@ -550,6 +553,7 @@ class ARC_Config
 	ref ARC_CfgShop shop = new ARC_CfgShop();
 	ref ARC_CfgZero zero = new ARC_CfgZero();
 	ref ARC_CfgArt art = new ARC_CfgArt();     // E11
+	ref ARC_CfgFlight flight = new ARC_CfgFlight();   // Fase 2 (AER-T6)
 
 	static const string PATH = "$profile:ArcadeSkirmish/config.json";
 
@@ -609,6 +613,8 @@ class ARC_Config
 			shop = new ARC_CfgShop();
 		if (!art)
 			art = new ARC_CfgArt();
+		if (!flight)
+			flight = new ARC_CfgFlight();
 
 		logging.Validate();
 		debugging.Validate();
@@ -628,6 +634,7 @@ class ARC_Config
 		shop.Validate();
 		zero.Validate();
 		art.Validate();
+		flight.Validate();
 	}
 
 	//------------------------------------------------------------------------------------------------
