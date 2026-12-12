@@ -789,6 +789,8 @@ class ARC_FlightModule : ARC_GlobalModule
 		ARC_HeliActuator act = m_Session.GetActuator();
 		if (act)
 			outStr = act.DescribeOut();
+		string aimStr = string.Format(" aim=%1/%2 mouse=%3,%4 free=%5 lockedCam=%6", Math.Round(m_Intent.m_fAimYaw), Math.Round(m_Intent.m_fAimPitch),
+			Math.Round(m_Intent.m_fLogMouseX * 100) / 100, Math.Round(m_Intent.m_fLogMouseY * 100) / 100, m_Intent.m_bFreeLook, m_Intent.m_bLogLockedCam);
 		ARC_Log.Debug("AER", string.Format("Tune mode=%1 state=%2 yawErr=%3 yawRate=%4/%5 pitch=%6/%7 roll=%8/%9",
 			typename.EnumToString(ARC_EFlightMode, mode), typename.EnumToString(ARC_EFlightState, m_eState),
 			Math.Round(ARC_FlightMath.Wrap180(m_Target.m_fYaw - tm.m_fYaw)), Math.Round(m_Target.m_fYawRate), Math.Round(tm.m_fYawRate),
@@ -796,7 +798,9 @@ class ARC_FlightModule : ARC_GlobalModule
 			+ string.Format(" fwd=%1/%2 lat=%3/%4 vs=%5/%6 agl=%7 axes=%8 out=%9",
 			Math.Round(vector.Dot(m_Target.m_vHorizVel, tm.m_vFwdFlat) * 10) / 10, Math.Round(tm.m_fFwdSpeed * 10) / 10,
 			Math.Round(vector.Dot(m_Target.m_vHorizVel, tm.m_vRightFlat) * 10) / 10, Math.Round(tm.m_fLatSpeed * 10) / 10,
-			Math.Round(m_Target.m_fVSpeed * 10) / 10, Math.Round(tm.m_fVSpeed * 10) / 10, Math.Round(tm.m_fAgl * 10) / 10, m_Target.m_iAxes, outStr));
+			Math.Round(m_Target.m_fVSpeed * 10) / 10, Math.Round(tm.m_fVSpeed * 10) / 10, Math.Round(tm.m_fAgl * 10) / 10, m_Target.m_iAxes, outStr) + aimStr);
+		m_Intent.m_fLogMouseX = 0;
+		m_Intent.m_fLogMouseY = 0;
 	}
 
 	//------------------------------------------------------------------------------------------------

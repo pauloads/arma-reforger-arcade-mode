@@ -11,6 +11,9 @@ class ARC_FlightIntent
 	float m_fClimbIn;         // -1..1 (Shift - Ctrl)
 	float m_fPlayerCyclic;    // maior |valor| das acoes vanilla de ciclico (E4: o jogador mexe no manche?)
 	float m_fMouseMove;       // |movimento bruto do mouse| (ARC_AerMouseX/Y): nao inclui o que o mod escreve
+	float m_fLogMouseX;       // soma do movimento usado na mira desde o ultimo log Tune (calibracao)
+	float m_fLogMouseY;
+	bool m_bLogLockedCam;     // ultimo 'lockedCamera' lido (log Tune: qual ramo da mira rodou)
 	bool m_bFreeLook;
 	bool m_bFrozen;           // menu ou roda aberta: sem comandos de movimento, direcao parada
 	float m_fAimYaw;          // graus, mundo
@@ -90,6 +93,17 @@ class ARC_FlightIntent
 			- Math.Max(im.GetActionValue("CharacterAimLeft"), im.GetActionValue("FreelookLeft"));
 		float dy = Math.Max(im.GetActionValue("CharacterAimUp"), im.GetActionValue("FreelookUp"))
 			- Math.Max(im.GetActionValue("CharacterAimDown"), im.GetActionValue("FreelookDown"));
+
+		// no assento do piloto as acoes de mira do personagem nao chegam (teste de 12/12: a mira ficava parada).
+		// Sem elas, a mira usa o movimento bruto (ARC_AerMouseX/Y, mesma entrada mouse:x_rel/y_rel).
+		if (Math.AbsFloat(dx) < 0.0001 && Math.AbsFloat(dy) < 0.0001)
+		{
+			dx = im.GetActionValue("ARC_AerMouseX");
+			dy = -im.GetActionValue("ARC_AerMouseY");   // y_rel+ = mouse para baixo (CharacterAimDown)
+		}
+		m_bLogLockedCam = lockedCamera;
+		m_fLogMouseX += dx;
+		m_fLogMouseY += dy;
 
 		if (m_bFreeLook)
 		{
