@@ -474,3 +474,8 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
   - Pedido do usuário: o local deve ser de preferência plano. O ponto é aceito na hora com desnível de até 0,8 m em 8 m. Se nenhum servir, vale o mais plano até 1,5 m.
 - **O atirador nasce já sentado no morteiro** (`MoveInVehicle(TURRET)`, padrão de `SCR_EditableCharacterComponent.c:448`). Assim a missão não depende de a guarnição achar caminho até a peça.
 - **Diagnóstico da prova S5:** a cada 5 s de missão, um log `mission N diag` mostra o waypoint atual, a ação do grupo e de cada soldado, quem está no morteiro e se o grupo reconhece o morteiro como utilizável.
+- **Segundo teste (11/12/2026): ainda 0 tiros.** O atirador nasceu sentado e a ação vanilla `SCR_AIStaticArtilleryBehavior` rodou. Na missão 1 ela durou ~30 s; na missão 2, depois de ~10 s o atirador saiu do morteiro e a ação acabou.
+  - A árvore `StaticArtilleryBehavior.bt` (extraída do `.pak`) segue esta ordem: entra, mira, sai, procura a granada no próprio inventário e, se não acha, vai até uma caixa a até 20 m e pega a granada (`SCR_AITakeItemFromArsenal`).
+  - Esse nó falha quando a caixa cobra suprimentos e não tem nenhum, que é a causa provável.
+  - **Correção:** `StockCrew` completa o inventário de cada soldado vivo da guarnição até as N granadas da missão, antes do waypoint. O log da caixa passa a mostrar `usesSupplies`.
+- **Granada simulada (DEBUG):** a granada criada no ar ficou parada, sem cair nem explodir. O mecanismo do plano B, do jeito que foi escrito, não funciona. Só é revisto se o tiro real continuar falhando.

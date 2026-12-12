@@ -265,7 +265,9 @@ class ARC_FireSupportModule : ARC_Module
 				if (i > 0)
 					ARC_Log.Warn("ART", "Mortar box for " + t.m_sFaction + " lacks the shell; using " + boxRes);
 				t.m_sBoxPrefab = boxRes;
-				ARC_Log.Debug("ART", string.Format("box %1 arsenal=%2 hasShell=%3 shell=%4", boxRes, arsenal != null, hasShell, t.m_sShellPrefab));
+				SCR_ArsenalComponent arsComp = SCR_ArsenalComponent.FindArsenalComponent(box);
+				bool supplies = arsComp && arsComp.IsArsenalUsingSupplies();
+				ARC_Log.Debug("ART", string.Format("box %1 arsenal=%2 hasShell=%3 usesSupplies=%4 shell=%5", boxRes, arsenal != null, hasShell, supplies, t.m_sShellPrefab));
 				return box;
 			}
 			ARC_Log.Debug("ART", string.Format("box %1 rejected (arsenal=%2, shell %3 not in storage)", boxRes, arsenal != null, t.m_sShellPrefab));
@@ -422,6 +424,34 @@ class ARC_FireSupportModule : ARC_Module
 			Math.Round(m_Core.GetGrid().DistanceToFront(pos)), t.m_iAmmo, members.Count(), t.m_bRespawn));
 		if (t.m_bPlayerSide && t.m_bRespawn)
 			m_Core.GetNotify().Show(string.Format(ARC_Loc.T("art.team_back"), t.m_iAmmo));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Granadas da missao direto no inventario da guarnicao (teste de 11/12/2026: a IA saia do morteiro e a acao
+	//! falhava sem disparar). A arvore StaticArtilleryBehavior.bt usa primeiro o que o soldado carrega
+	//! (SCR_AIFindItemInInventory) e so depois vai a caixa; SCR_AITakeItemFromArsenal falha sem suprimentos na caixa.
+	//! O estoque continua sendo o do modulo: so contam os tiros disparados.
+	protected void StockCrew(ARC_MortarTeam t, int n)
+	{
+		if (t.m_sShellPrefab.IsEmpty())
+			return;
+		foreach (IEntity c : t.m_Crew.m_aMembers)
+		{
+			if (!c || !ARC_Util.IsAlive(c))
+				continue;
+			InventoryStorageManagerComponent inv = InventoryStorageManagerComponent.Cast(c.FindComponent(InventoryStorageManagerComponent));
+			if (!inv)
+				continue;
+			int have = inv.GetDepositItemCountByResource(c, t.m_sShellPrefab);
+			int added = 0;
+			for (int i = have; i < n; i++)
+			{
+				if (!inv.TrySpawnPrefabToStorage(t.m_sShellPrefab, null, -1, EStoragePurpose.PURPOSE_DEPOSIT, null, 1))
+					break;
+				added++;
+			}
+			ARC_Log.Debug("ART", string.Format("crew shells had=%1 added=%2 now=%3", have, added, inv.GetDepositItemCountByResource(c, t.m_sShellPrefab)));
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -730,6 +760,7 @@ class ARC_FireSupportModule : ARC_Module
 	{
 		if (!t.m_Crew || !t.m_Crew.m_Group || !t.m_Mortar)
 			return false;
+		StockCrew(t, n);
 		AIWaypoint wp = ARC_WaypointUtil.Create(ARC_Resources.WP_ARTILLERY, target, 10, false);
 		SCR_AIWaypointArtillerySupport aw = SCR_AIWaypointArtillerySupport.Cast(wp);
 		if (!aw)
