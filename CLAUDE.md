@@ -78,6 +78,8 @@ Only use a class, method or enum you have seen in one of these:
 3. The local doxygen docs above, which come from the `stable 1.8/1.9` docs branch.
 4. The user's own addon **CLD_RIS** at `C:\Users\Paulo\Documents\My Games\ArmaReforgerWorkbench\addons\CLD_RIS`. It is the source of the stage EM port and the only code known to compile on this game version. Never edit it. Cite file and line when you copy from it.
 
+**Mirror how the game does it.** Before implementing any interaction with the game (opening the map or a menu, giving items, AI behaviors, arsenals and supplies, gadgets), find the vanilla code that does the same thing and follow that path, citing file and line. For AI behaviors, also read the `.bt` tree inside the `.pak`. Example (E11): opening the map with `MenuManager.OpenMenu` instead of through the map gadget meant M did not close it, and an arsenal box that charges supplies left the AI with NO_AMMO.
+
 The compiler has the final word. If it rejects a documented signature, adjust the call and add a row to the appendix's divergences section.
 
 ## Architecture (big picture)
