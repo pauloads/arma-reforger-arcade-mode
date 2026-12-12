@@ -137,6 +137,7 @@ class ARC_Runtime
 			m_aGlobalAccum[i] = acc;
 		}
 		ARC_Core.StaticTick(dt);
+		ARC_FlightProbe.Tick(dt);   // fase-2/E0 (AER-T0): so age com debugging.enabled e um modo ligado
 	}
 
 	//------------------------------------------------------------------------------------------------

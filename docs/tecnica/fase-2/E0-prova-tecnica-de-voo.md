@@ -112,4 +112,22 @@ Devolver: as anotações de cada passo. O agente lê o log sozinho.
 
 ## Registro de implementação
 
-(vazio)
+**Implementado em 11/12/2026** no ramo `fase-2-e0`, criado a partir do `fase-1-e1-e10` com a E11 fechada. A Fase 1 já foi aprovada (`D-58`), então a condição de merge da `D-50` está cumprida. Compila ("RESULTADO: OK"); o `.rdb` foi regenerado por causa das ações novas.
+
+**Arquivos:**
+- `Flight/ARC_FlightProbe.c` (novo): modos, telemetria, ganchos e medições.
+- `Core/ARC_Hooks.c`: três `modded` temporários, cada um chama `super` primeiro:
+  - `SCR_HelicopterControllerComponent.OnPrepareControls()`;
+  - `SCR_CharacterControllerComponent.OnPrepareControls(owner, am, dt, player)`;
+  - `SCR_VehicleDamageManagerComponent.ProcessCollision`, que registra antes e depois do `super`.
+- `Core/ARC_Runtime.c`: `ARC_FlightProbe.Tick(dt)` a cada quadro.
+- `Input/ARC_Input.c` e `chimeraInputCommon.conf`: ações `ARC_DebugFlight` (Num8) e `ARC_DebugMouseX` (`mouse:x_rel`, para a P10), as duas no `ARC_DebugContext`.
+
+### Desvios
+
+1. **Modo novo `T` (toques), depois do `C`.** O modo T zera `m_fDamageShare` antes do `super`. Os outros modos só registram a colisão. Assim o passo 11 compara uma batida em OFF (com dano) com outra em T (sem dano), em vez de misturar o teste com outros modos.
+2. **A2 escreve 0 nos dois ganchos ao mesmo tempo**, porque o ponto que funciona só se conhece depois de A1/A1H. O log separa o que cada gancho leu (`heli`/`char`).
+3. **A P11 é medida uma vez, ao entrar em A1.** São 1000 lotes de 1, 8 e 32 `GetSurfaceY` e 200 `TraceMove` de 300 m. O script só tem relógio de ms, então o custo em µs por chamada sai da divisão.
+4. **A ação de C passa a ser feita na escaramuça ou fora dela.** O helicóptero é achado pelo veículo do jogador, em qualquer assento.
+5. **A física de P1/P2 usa produto vetorial para nivelar e para o rumo** (`w = cima × CIMA + frente × frenteRef`, ganho 2), em vez de ângulos de Euler. Isso evita erro de sinal entre convenções.
+6. **P2 e S pedem um helicóptero com metralhadora de porta** ("UH-1H armado", "Mi-8 armado"). O transporte talvez não tenha torre.

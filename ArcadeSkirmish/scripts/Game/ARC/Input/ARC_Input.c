@@ -65,6 +65,8 @@ class ARC_Input
 				ARC_Debug.Action4();
 			if (im.GetActionTriggered("ARC_Debug5"))
 				ARC_Debug.Action5();   // E2: Insert
+			if (im.GetActionTriggered("ARC_DebugFlight"))
+				ARC_FlightProbe.Cycle();   // fase-2/E0 (AER-T0): Num8
 		}
 	}
 
