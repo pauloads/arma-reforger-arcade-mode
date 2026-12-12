@@ -920,7 +920,9 @@ class ARC_FireSupportModule : ARC_Module
 
 		if (m.m_fDoneAt >= 0)
 		{
-			if (now - m.m_fDoneAt >= Cfg().impactGraceSec)
+			// Termina quando a ultima granada cair (teste de 11/12/2026: voo de ~17 s a 700 m; com so 10 s de espera
+			// os 2 ultimos impactos ficavam fora da missao). impactGraceSec e so o teto.
+			if (m.m_aShells.IsEmpty() || now - m.m_fDoneAt >= Cfg().impactGraceSec)
 				EndMission(t, ARC_EMissionEnd.DONE);
 			return;
 		}

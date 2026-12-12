@@ -489,3 +489,20 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
   - Ele tentou pegar granada na caixa, que cobra suprimentos e não tem nenhum.
   - **Correção:** ao criar a caixa, `SCR_ResourceComponent.SetResourceTypeEnabled(false, SUPPLIES)`, o mesmo ajuste do atributo do Zeus. O log mostra `usesSupplies=antes->depois` e avisa se a troca não for permitida.
   - O estoque de granadas continua sendo controlado pelo módulo.
+
+### Prova S5 — APROVADA (11/12/2026)
+
+- **Tiro real pela IA vanilla:** 6/6 tiros, missão encerrada com DONE e estoque de 24 para 18. O plano B (tiro simulado) não é necessário.
+- **Tempos:** 14 s do pedido ao primeiro tiro e um tiro a cada ~4,8 s. A 700 m, cada granada voa ~17 s.
+- **Precisão:** erro de 8 a 27 m nos 4 impactos medidos, dentro do raio de área (50 m).
+- **O que foi preciso:**
+  1. local aberto e plano;
+  2. atirador nascido já sentado no morteiro;
+  3. caixa sem custo de suprimentos.
+  
+  Dar granadas direto no inventário não resolve, porque a mochila só comporta uma. Fica como reforço.
+- **Ajuste:** a missão agora termina quando a última granada cai. O `impactGraceSec` passou de 10 para 40 s e vale só como teto. Com 10 s, os 2 últimos impactos ficavam fora da missão: sem aviso de chegada e sem crédito de abate. O perfil do usuário foi atualizado.
+- **Pendentes:**
+  - a granada simulada (DEBUG) fica parada no ar; não é necessária enquanto o tiro real funcionar;
+  - a prova S6 (mapa);
+  - os passos 92–110.

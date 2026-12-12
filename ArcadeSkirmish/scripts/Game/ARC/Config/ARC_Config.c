@@ -458,7 +458,7 @@ class ARC_CfgArt
 	float confirmWindowSec = 5;        // QT-16
 	float areaRadius = 50;             // ART-02-T6
 	float missionTimeoutSec = 120;     // ART-02-T3
-	float impactGraceSec = 10;         // ART-02-T3
+	float impactGraceSec = 40;         // ART-02-T3: teto de espera dos impactos apos o ultimo tiro (voo ~17 s a 700 m)
 	float splashWarnSec = 5;           // ART-02-T3
 	float creditWindowSec = 30;        // D-69
 	float rewardFactor = 0.5;          // D-66, D-69
