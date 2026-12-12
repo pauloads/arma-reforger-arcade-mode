@@ -19,6 +19,7 @@ class ARC_DirectorModule : ARC_Module
 	protected bool m_bActive;
 	protected ref ARC_OrderPlanner m_Planner;       // E4 (ESC-04)
 	protected ref ARC_ContactTracker m_Contact;     // E4 (ESC-05)
+	protected int m_iExternalReserve;               // E11 (CORE-T12, D-67): vagas reservadas por outros modulos (ART)
 
 	// T5b
 	protected bool m_bInitialFill;
@@ -144,7 +145,21 @@ class ARC_DirectorModule : ARC_Module
 	{
 		if (!m_Intensity)
 			return 0;
-		return m_Intensity.squadSizeMin * Cfg().director.reinforcementReserveSquads;
+		return m_Intensity.squadSizeMin * Cfg().director.reinforcementReserveSquads + m_iExternalReserve;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E11 (CORE-T12, D-67): vagas do teto reservadas por outro modulo (guarnicao do ART), sempre contadas.
+	void SetExternalReserve(int n)
+	{
+		m_iExternalReserve = Math.Max(0, n);
+		ARC_Log.Info("ESC", string.Format("External reserve set to %1", m_iExternalReserve));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	SCR_AIGroup SpawnSupportCrew(ARC_FactionContent fc, vector pos, int size, vector fwd, notnull array<IEntity> outMembers)
+	{
+		return m_Factory.SpawnCrew(fc, pos, size, fwd, outMembers);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -157,7 +172,7 @@ class ARC_DirectorModule : ARC_Module
 		int size;
 		if (forPlayerSquad)
 		{
-			int freeAll = cap - TotalAlive();
+			int freeAll = cap - TotalAlive() - m_iExternalReserve;   // E11 (CORE-T12): a guarnicao do ART tambem e reservada
 			size = Math.Min(wanted, freeAll);
 		}
 		else

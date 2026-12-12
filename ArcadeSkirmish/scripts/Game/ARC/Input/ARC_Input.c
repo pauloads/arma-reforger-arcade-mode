@@ -15,6 +15,7 @@ class ARC_Input
 		ARC_Core core = ARC_Core.Get();
 		ARC_WorldMarker.Update();   // E7 (INF-03-T5)
 		ARC_SquadRosterHud.Update();   // E10 (INF-06-T2, PRG-04-T4)
+		ARC_FireSupportMap.StaticUpdate();   // E11 (ART-02-T6): so desenha com o mapa aberto
 
 		if (ARC_PanelMenu.IsPanelOpen())
 		{
@@ -99,23 +100,36 @@ class ARC_Input
 			return;
 		ARC_SquadCommandModule inf = core.GetCommand();
 		ARC_DirectorModule director = core.GetDirector();
+		ARC_FireSupportModule art = core.GetFireSupport();   // E11 (QT-16): sem comando, T abre a roda so de apoio
+		ARC_Squad squad = null;
+		if (director)
+			squad = director.FindSquadOf(body);
+		string refusal = "";
 		if (!inf || !director)
-			return;
-		ARC_Squad squad = director.FindSquadOf(body);
-		if (!squad || !squad.m_bPlayerLeads)
+			refusal = "-";
+		else if (!squad || !squad.m_bPlayerLeads)
+			refusal = "cmd.not_leader";
+		else
 		{
-			core.GetNotify().Show(ARC_Loc.T("cmd.not_leader"));
-			return;
+			int others = 0;
+			foreach (IEntity m : squad.m_aMembers)
+			{
+				if (m && m != body && ARC_Util.IsAlive(m))
+					others++;
+			}
+			if (others == 0)
+				refusal = "cmd.no_members";
 		}
-		int others = 0;
-		foreach (IEntity m : squad.m_aMembers)
+		if (!refusal.IsEmpty())
 		{
-			if (m && m != body && ARC_Util.IsAlive(m))
-				others++;
-		}
-		if (others == 0)
-		{
-			core.GetNotify().Show(ARC_Loc.T("cmd.no_members"));
+			if (art)
+			{
+				ARC_AimResult fireAim = ARC_AimPoint.Compute(core.GetConfig().art.aimMaxRange);
+				ARC_PanelMenu.OpenWithPage(new ARC_CommandWheelPage(null, fireAim, ARC_EWheelMenu.FIRE, true));
+				return;
+			}
+			if (refusal != "-")
+				core.GetNotify().Show(ARC_Loc.T(refusal));
 			return;
 		}
 		ARC_AimResult aim = ARC_AimPoint.Compute(core.GetConfig().command.maxRange);

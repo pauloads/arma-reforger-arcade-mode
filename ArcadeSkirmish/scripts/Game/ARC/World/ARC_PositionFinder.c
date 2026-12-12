@@ -117,6 +117,47 @@ class ARC_PositionFinder
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! E11 (ART-01-T3): ponto em setor de 'faction' a [minFront, maxFront] m da frente, mais perto da frente primeiro,
+	//! com espaco de veiculo (morteiro e caixa), navmesh, sem inimigo perto e fora da visao. maxFront < 0 = sem limite.
+	bool FindRearSpawn(string faction, float minFront, float maxFront, out vector outPos)
+	{
+		ResetRejects();
+		ARC_SectorGrid grid = m_Core.GetGrid();
+		if (!grid)
+			return false;
+		array<int> ownSectors = {};
+		grid.GetOwnedSectors(faction, ownSectors);
+		SortByFrontDistance(grid, ownSectors);
+		int tried = 0;
+		foreach (int idx : ownSectors)
+		{
+			ARC_Sector s = grid.GetSector(idx);
+			if (!s)
+				continue;
+			float front = grid.DistanceToFront(s.m_vCenter);
+			if (front < minFront || (maxFront >= 0 && front > maxFront))
+			{
+				m_aReject[ARC_ESpawnReject.DISTANCE] = m_aReject[ARC_ESpawnReject.DISTANCE] + 1;
+				continue;
+			}
+			tried++;
+			if (tried > MAX_SECTORS_PER_CALL)
+				break;
+			for (int t = 0; t < 4; t++)
+			{
+				vector p = grid.RandomPointInSector(idx);
+				if (CheckPoint(faction, true, true, p))
+				{
+					outPos = p;
+					return true;
+				}
+			}
+		}
+		ARC_Log.Debug("ART", "No rear spawn for " + faction + " " + RejectSummary());
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Ponto para reforco do jogador (E5/E6): setor proprio mais proximo da frente; visibilidade nao exigida.
 	bool FindFriendlyFrontSpawn(string faction, out vector outPos)
 	{

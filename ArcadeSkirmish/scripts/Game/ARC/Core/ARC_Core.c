@@ -667,4 +667,5 @@ class ARC_Core
 	ARC_DirectorModule GetDirector() { return ARC_DirectorModule.Cast(m_Registry.Find("ESC")); }
 	ARC_BodySwapModule GetBodySwap() { return ARC_BodySwapModule.Cast(m_Registry.Find("TRC")); }
 	ARC_SquadCommandModule GetCommand() { return ARC_SquadCommandModule.Cast(m_Registry.Find("INF")); }
+	ARC_FireSupportModule GetFireSupport() { return ARC_FireSupportModule.Cast(m_Registry.Find("ART")); }   // E11; null se desligado
 }

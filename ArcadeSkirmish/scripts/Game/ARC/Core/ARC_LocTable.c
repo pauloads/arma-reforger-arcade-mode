@@ -130,6 +130,34 @@ class ARC_LocTable
 		ARC_Loc.Add("cmd.title_formation", "Formação", "Formation");
 		ARC_Loc.Add("cmd.title_combat", "Modo de combate", "Combat mode");
 		ARC_Loc.Add("cmd.title_vehicle", "Veículo", "Vehicle");
+
+		// E11 (ART-01..04, INF-03-T12)
+		ARC_Loc.Add("cmd.menu_fire", "Apoio de fogo ▸", "Fire support ▸");
+		ARC_Loc.Add("cmd.title_fire", "Apoio de fogo", "Fire support");
+		ARC_Loc.Add("art.fire_aim", "Fogo no ponto mirado (%1)", "Fire at aim point (%1)");
+		ARC_Loc.Add("art.fire_map", "Fogo pelo mapa", "Fire via map");
+		ARC_Loc.Add("art.map_entry", "Pedir morteiro aqui", "Call mortar here");
+		ARC_Loc.Add("art.map_armed", "Mapa: botão direito no alvo > Pedir morteiro aqui.", "Map: right-click the target > Call mortar here.");
+		ARC_Loc.Add("art.map_armed_click", "Mapa: clique no alvo para pedir o morteiro.", "Map: click the target to call the mortar.");
+		ARC_Loc.Add("art.request_ok", "Morteiro: pedido recebido, %1 granadas.", "Mortar: request received, %1 rounds.");
+		ARC_Loc.Add("art.shot", "Morteiro: disparando.", "Mortar: shot out.");
+		ARC_Loc.Add("art.splash", "Granadas chegando!", "Splash!");
+		ARC_Loc.Add("art.incomplete", "Morteiro: missão incompleta (%1/%2).", "Mortar: mission incomplete (%1/%2).");
+		ARC_Loc.Add("art.confirm", "Alvo perto de você! Peça de novo em %1 s para confirmar.", "Target close to you! Request again within %1 s to confirm.");
+		ARC_Loc.Add("art.busy", "Morteiro ocupado com outra missão.", "Mortar busy with another mission.");
+		ARC_Loc.Add("art.no_ammo", "Morteiro sem granadas.", "Mortar out of rounds.");
+		ARC_Loc.Add("art.no_team", "Sem time de morteiro.", "No mortar team.");
+		ARC_Loc.Add("art.no_team_wait", "Sem time de morteiro. Novo time em %1 s.", "No mortar team. New team in %1 s.");
+		ARC_Loc.Add("art.out_of_range", "Fora do alcance do morteiro (%1 m; alcance %2–%3 m).", "Out of mortar range (%1 m; range %2–%3 m).");
+		ARC_Loc.Add("art.too_far_aim", "Ponto mirado longe demais (máx. %1 m). Use o mapa.", "Aim point too far (max %1 m). Use the map.");
+		ARC_Loc.Add("art.team_lost", "Time de morteiro perdido! Novo time em %1 s.", "Mortar team lost! New team in %1 s.");
+		ARC_Loc.Add("art.team_back", "Novo time de morteiro pronto, %1 granadas.", "New mortar team ready, %1 rounds.");
+		ARC_Loc.Add("art.enemy_incoming", "Morteiro inimigo! Procure abrigo.", "Enemy mortar! Take cover.");
+		ARC_Loc.Add("art.map_status", "Morteiro: volta em %1 s", "Mortar: back in %1 s");
+		ARC_Loc.Add("art.map_ready", "Morteiro: %1 granadas", "Mortar: %1 rounds");
+		ARC_Loc.Add("art.no_director", "Apoio de fogo indisponível sem o diretor.", "Fire support unavailable without the director.");
+		ARC_Loc.Add("art.debug_fire", "DEBUG: fogo a %1 m", "DEBUG: fire at %1 m");
+		ARC_Loc.Add("art.debug_sim", "DEBUG: granada simulada", "DEBUG: simulated shell");
 		ARC_Loc.Add("cmd.formation_wedge", "Cunha", "Wedge");
 		ARC_Loc.Add("cmd.formation_line", "Linha", "Line");
 		ARC_Loc.Add("cmd.formation_column", "Coluna", "Column");

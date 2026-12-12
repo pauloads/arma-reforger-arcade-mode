@@ -449,4 +449,19 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
 
 ## Registro de implementação
 
-*(a preencher)*
+**Implementado em 11/12/2026.** Compila ("RESULTADO: OK", sem avisos novos). Aguarda o teste de gameplay (roteiro, passos 91–110). As provas S5 e S6 saem desse teste.
+
+**Arquivos novos:** `Support/ARC_FireSupportModule.c`, `Support/ARC_MortarTeam.c` (com `ARC_FireMission` e os enums), `Support/ARC_FireSupportMap.c`.
+
+**Alterados:** `ARC_Config.c` (`modules.art`, `ARC_CfgArt`), `ARC_Events.c` (`m_OnFireSupportKill`), `ARC_Resources.c`, `ARC_LocTable.c`, `ARC_Module.c`, `ARC_Core.c`, `ARC_DirectorModule.c` (`SetExternalReserve`, `SpawnSupportCrew`), `ARC_SquadFactory.c` (`SpawnCrew`), `ARC_WaypointUtil.c` (`Create` público), `ARC_PositionFinder.c` (`FindRearSpawn`), `ARC_CommandWheelPage.c`, `ARC_Input.c`.
+
+### Desvios
+
+1. **`ARC_FireMission` mora em `ARC_MortarTeam.c`**, não num arquivo próprio. São só dados, e o arquivo é pequeno.
+2. **A guarnição nasce pelo diretor** (`director.SpawnSupportCrew`, que chama `ARC_SquadFactory.SpawnCrew`). Assim o ART não cria uma fábrica própria, e o diretor continua sendo o único lugar que cria soldados.
+3. **A guarnição viva de um time perdido não vai para o `ARC_Cleanup`.** O `ARC_Cleanup` só apagaria esses soldados depois do tempo de vida dos corpos, e um time novo nasceria antes, furando o teto (`D-34`). O ART guarda esses soldados em `m_aLeftover` e os apaga assim que saem da vista. A recriação espera a lista esvaziar.
+4. **O círculo de alcance mínimo é um contorno fino e mais transparente, sem tracejado.** O `LineDrawCommand` desenha uma linha contínua, e tracejar exigiria um comando por traço.
+5. **O custo do tick é medido em ms**, somado em janelas de 10 s, com a média por tick. `System.GetTickCount` só tem resolução de milissegundo; não há relógio de µs no script.
+6. **O plano B (`fireMode = "SIMULATED"`) não está implementado.** A chave só gera um aviso e o tiro continua real. A S5 testa o mecanismo do plano B com a entrada DEBUG "granada simulada". O plano B só é escrito se a S5 reprovar.
+7. **A roda só de apoio usa `art.aimMaxRange`** (800 m) para o ponto mirado, em vez de `command.maxRange`, que tem o mesmo valor.
+8. **Com o ESC desligado**, T abre a roda só de apoio, com as entradas em cinza e o motivo "indisponível sem o diretor" (teste A11), em vez de não abrir nada.

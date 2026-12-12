@@ -252,3 +252,43 @@ Jogue pelo `tools\jogar.bat` (liga os logs que as provas S1 e S2 precisam). Se a
 
 Responda só os passos que falharam ou ficaram estranhos, e o que viu nos passos 80 e 81.
 
+
+---
+
+## E11 — Fase 1.2: apoio de morteiro (passos 91–110)
+
+Jogo pelo `tools\jogar.bat` (liga os logs das provas e as entradas DEBUG da roda). Escaramuça em `ARC_Eden`, intensidade Baixa. O seu morteiro fica atrás da linha, longe da frente: use o mapa (M) para achá-lo.
+
+**A — Morteiro pela roda (prova S5)**
+
+91. **Missão pela roda:** mire um ponto a ~400 m (num campo aberto, longe de você) → T → Apoio de fogo ▸ → "Fogo no ponto mirado (24)". Aparecem "pedido recebido, 6 granadas", depois "disparando" e "Granadas chegando!". As 6 granadas caem perto do ponto. Abra a roda de novo: a entrada mostra 18. Diga mais ou menos quanto tempo levou do pedido ao primeiro tiro.
+92. **Alcance (DEBUG):** na roda de apoio aparecem "DEBUG: fogo a 1200 / 2500 / 4000 m". Use cada uma (esperando a missão anterior terminar): diga em quais as granadas caíram.
+93. **Granada simulada (DEBUG):** mire um ponto a ~200 m e use "DEBUG: granada simulada". Diga se uma granada caiu do céu e explodiu (é o plano B, caso o tiro de verdade falhe).
+94. **Guarnição sob fogo:** durante uma missão, atire perto dos dois soldados do morteiro (sem acertá-los). Eles continuam atirando, ou aparece "missão incompleta"?
+95. **Alvo perto:** peça fogo a ~60 m de você. Aparece "Alvo perto de você! Peça de novo em 5 s". Peça de novo no mesmo ponto: a missão sai. (Afaste-se!)
+96. **Recusas:** peça fogo com uma missão em andamento: "Morteiro ocupado". Gaste as granadas até acabarem: o pedido seguinte dá "sem granadas" e a entrada fica cinza com o motivo.
+97. **Time perdido:** vá até o seu morteiro e mate a guarnição (ou destrua o morteiro com uma granada). Aparece "Time de morteiro perdido! Novo time em 180 s". Depois de 3 min: "Novo time de morteiro pronto, 12 granadas", em outro lugar, fora da sua vista.
+98. **Troca de corpo:** morra perto do morteiro: os dois soldados do morteiro **não** aparecem na lista da troca de corpo.
+99. **Sem liderar:** assuma um soldado que não lidera (ou fique sem esquadrão vivo) e aperte T: abre só a roda de apoio, sem "Voltar".
+100. **Roda principal:** liderando, a roda tem 12 entradas: as 11 de antes nos mesmos lugares, mais "Apoio de fogo ▸". O "◂ Voltar" e o Backspace voltam.
+
+**B — Morteiro pelo mapa (prova S6)**
+
+101. **Abrir:** T → Apoio de fogo ▸ → "Fogo pelo mapa": o mapa abre, com a mensagem de como pedir. A tecla M também abre o mapa?
+102. **Desenho:** no mapa, um losango azul no seu morteiro e dois círculos azuis (alcance máximo e mínimo). O morteiro inimigo não aparece. No canto, "Morteiro: N granadas". Os círculos ficam centrados no losango quando você arrasta e dá zoom?
+103. **Pedido:** botão direito num cruzamento ou prédio isolado → "Pedir morteiro aqui". Um círculo vermelho aparece no ponto, e as granadas caem nele (diga se caíram longe).
+104. **Fechar e reabrir:** feche e abra o mapa 3 vezes; o menu do botão direito tem uma entrada só de "Pedir morteiro aqui".
+105. **Time perdido no mapa:** com o time morto, o mapa não mostra losango nem círculos, só "Morteiro: volta em N s".
+
+**C — Morteiro inimigo (opcional; eu ligo a chave no perfil antes)**
+
+106. Deixe-se ver pelo inimigo e depois espere em posição. Em até ~4 min aparece "Morteiro inimigo! Procure abrigo." e granadas caem perto de onde você foi visto. Escondido e sem ser visto, nada acontece.
+
+**D — Pendentes da E10**
+
+107. Passos 75–79 (formação, modo de combate, a escolha vai com você, curar, veículo).
+108. Passos 81–82 (lista do esquadrão: nomes legíveis?).
+109. Passo 72 com o aviso da escotilha: com Ctrl seguro, a roda do mouse abre/fecha a escotilha? Incomoda?
+110. **Zeragem:** com o AK-74 (mira de ferro), mire um alvo a ~100 m: a distância mostrada deve ser **100 m**, não 440. Se houver uma luneta com degraus no arsenal, repita o passo 84 com ela.
+
+Responda os passos que falharam ou ficaram estranhos, mais os números pedidos nos passos 91, 92, 93 e 103.

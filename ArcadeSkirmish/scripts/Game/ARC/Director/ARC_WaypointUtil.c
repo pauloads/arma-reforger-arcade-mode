@@ -52,7 +52,8 @@ class ARC_WaypointUtil
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static AIWaypoint Create(ResourceName prefab, vector pos, float radius, bool playerPriority)
+	//! E11: publico, para o ART criar o waypoint de artilharia antes de ajusta-lo.
+	static AIWaypoint Create(ResourceName prefab, vector pos, float radius, bool playerPriority)
 	{
 		Resource res = Resource.Load(prefab);
 		if (!res || !res.IsValid())

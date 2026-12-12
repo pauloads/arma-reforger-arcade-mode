@@ -15,6 +15,7 @@ class ARC_CfgModules
 	bool shp = true;
 	bool hud = true;
 	bool zer = true;           // E10 (INF-07, D-57): zeragem automatica, global
+	bool art = true;           // E11 (ART-01..04, D-60): apoio de morteiro, so na escaramuca
 }
 
 //------------------------------------------------------------------------------------------------
@@ -442,6 +443,78 @@ class ARC_CfgZero
 }
 
 //------------------------------------------------------------------------------------------------
+//! E11 (ART-01..04, D-66 a D-69): apoio de morteiro.
+class ARC_CfgArt
+{
+	int crewSize = 2;                  // ART-01; reserva no teto = crewSize * 2 (D-67)
+	int stock = 24;                    // ART-03
+	float respawnStockFactor = 0.5;    // ART-03 (12 granadas)
+	float respawnSec = 180;            // ART-03
+	int shotsPerMission = 6;           // ART-02
+	float minRange = 150;              // ART-02; prova S5 confirma
+	float maxRange = 2500;             // ART-02; prova S5 ajusta
+	float aimMaxRange = 800;           // ART-02, pedido pela roda
+	float dangerClose = 100;           // ART-02
+	float confirmWindowSec = 5;        // QT-16
+	float areaRadius = 50;             // ART-02-T6
+	float missionTimeoutSec = 120;     // ART-02-T3
+	float impactGraceSec = 10;         // ART-02-T3
+	float splashWarnSec = 5;           // ART-02-T3
+	float creditWindowSec = 30;        // D-69
+	float rewardFactor = 0.5;          // D-66, D-69
+	float minFrontDistance = 250;      // ART-01-T3
+	float maxFrontDistance = 900;      // ART-01-T3
+	float boxOffset = 3;               // ART-01-T4; prova S5 confirma
+	string fireMode = "REAL";          // REAL | SIMULATED (plano B da S5)
+	float simulatedSpread = 35;
+	float simulatedInterval = 4;
+	bool enemyInitiative = false;      // ART-04 (D-68)
+	float enemyCooldownSec = 240;
+	float enemyTargetMaxAgeSec = 60;
+	int enemyShotsPerMission = 4;
+
+	//------------------------------------------------------------------------------------------------
+	void Validate()
+	{
+		crewSize = ARC_CfgCheck.ClampI(crewSize, 1, 4, "art.crewSize");
+		stock = ARC_CfgCheck.ClampI(stock, 0, 500, "art.stock");
+		respawnStockFactor = ARC_CfgCheck.ClampF(respawnStockFactor, 0, 1, "art.respawnStockFactor");
+		respawnSec = ARC_CfgCheck.NonNeg(respawnSec, "art.respawnSec");
+		shotsPerMission = ARC_CfgCheck.ClampI(shotsPerMission, 1, 50, "art.shotsPerMission");
+		minRange = ARC_CfgCheck.NonNeg(minRange, "art.minRange");
+		maxRange = ARC_CfgCheck.NonNeg(maxRange, "art.maxRange");
+		if (minRange >= maxRange)
+		{
+			ARC_Log.Warn("CORE", "Config art.minRange >= art.maxRange; using 150 / 2500");
+			minRange = 150;
+			maxRange = 2500;
+		}
+		aimMaxRange = ARC_CfgCheck.NonNeg(aimMaxRange, "art.aimMaxRange");
+		dangerClose = ARC_CfgCheck.NonNeg(dangerClose, "art.dangerClose");
+		confirmWindowSec = ARC_CfgCheck.NonNeg(confirmWindowSec, "art.confirmWindowSec");
+		areaRadius = ARC_CfgCheck.NonNeg(areaRadius, "art.areaRadius");
+		missionTimeoutSec = ARC_CfgCheck.ClampF(missionTimeoutSec, 10, 600, "art.missionTimeoutSec");
+		impactGraceSec = ARC_CfgCheck.NonNeg(impactGraceSec, "art.impactGraceSec");
+		splashWarnSec = ARC_CfgCheck.NonNeg(splashWarnSec, "art.splashWarnSec");
+		creditWindowSec = ARC_CfgCheck.NonNeg(creditWindowSec, "art.creditWindowSec");
+		rewardFactor = ARC_CfgCheck.ClampF(rewardFactor, 0, 1, "art.rewardFactor");
+		minFrontDistance = ARC_CfgCheck.NonNeg(minFrontDistance, "art.minFrontDistance");
+		maxFrontDistance = ARC_CfgCheck.NonNeg(maxFrontDistance, "art.maxFrontDistance");
+		boxOffset = ARC_CfgCheck.ClampF(boxOffset, 1, 20, "art.boxOffset");
+		if (fireMode != "REAL" && fireMode != "SIMULATED")
+		{
+			ARC_Log.Warn("CORE", "Config art.fireMode invalid (" + fireMode + "); using REAL");
+			fireMode = "REAL";
+		}
+		simulatedSpread = ARC_CfgCheck.NonNeg(simulatedSpread, "art.simulatedSpread");
+		simulatedInterval = ARC_CfgCheck.ClampF(simulatedInterval, 0.5, 30, "art.simulatedInterval");
+		enemyCooldownSec = ARC_CfgCheck.ClampF(enemyCooldownSec, 30, 3600, "art.enemyCooldownSec");
+		enemyTargetMaxAgeSec = ARC_CfgCheck.NonNeg(enemyTargetMaxAgeSec, "art.enemyTargetMaxAgeSec");
+		enemyShotsPerMission = ARC_CfgCheck.ClampI(enemyShotsPerMission, 1, 50, "art.enemyShotsPerMission");
+	}
+}
+
+//------------------------------------------------------------------------------------------------
 //! EM (LEG-T5, D-44): loja so de veiculos, sem pontos. CLD_RIS.c:99
 class ARC_CfgShop
 {
@@ -476,6 +549,7 @@ class ARC_Config
 	ref ARC_CfgTurret turret = new ARC_CfgTurret();
 	ref ARC_CfgShop shop = new ARC_CfgShop();
 	ref ARC_CfgZero zero = new ARC_CfgZero();
+	ref ARC_CfgArt art = new ARC_CfgArt();     // E11
 
 	static const string PATH = "$profile:ArcadeSkirmish/config.json";
 
@@ -533,6 +607,8 @@ class ARC_Config
 			zero = new ARC_CfgZero();
 		if (!shop)
 			shop = new ARC_CfgShop();
+		if (!art)
+			art = new ARC_CfgArt();
 
 		logging.Validate();
 		debugging.Validate();
@@ -551,6 +627,7 @@ class ARC_Config
 		turret.Validate();
 		shop.Validate();
 		zero.Validate();
+		art.Validate();
 	}
 
 	//------------------------------------------------------------------------------------------------

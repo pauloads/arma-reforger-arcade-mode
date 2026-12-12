@@ -24,6 +24,10 @@ void ARC_DestroyedEventFn(IEntity victim, Instigator instigator);
 typedef func ARC_DestroyedEventFn;
 typedef ScriptInvokerBase<ARC_DestroyedEventFn> ARC_DestroyedInvoker;
 
+void ARC_FireSupportKillFn(IEntity victim, float rewardFactor);
+typedef func ARC_FireSupportKillFn;
+typedef ScriptInvokerBase<ARC_FireSupportKillFn> ARC_FireSupportKillInvoker;
+
 void ARC_VoidEventFn();
 typedef func ARC_VoidEventFn;
 typedef ScriptInvokerBase<ARC_VoidEventFn> ARC_VoidInvoker;
@@ -41,4 +45,5 @@ class ARC_Events
 	ref ARC_BodyInvoker  m_OnPlayerBodyChanged = new ARC_BodyInvoker(); // posse concluida
 	ref ARC_VoidInvoker  m_OnSettingsChanged = new ARC_VoidInvoker();
 	ref ARC_DestroyedInvoker m_OnEntityDestroyed = new ARC_DestroyedInvoker(); // gancho de dano (EM); qualquer cenario
+	ref ARC_FireSupportKillInvoker m_OnFireSupportKill = new ARC_FireSupportKillInvoker(); // E11 (D-69): abate por missao de morteiro pedida pelo jogador; a Fase 4 paga
 }

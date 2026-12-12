@@ -162,6 +162,42 @@ class ARC_SquadFactory
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! E11 (ART-01-T4): guarnicao de apoio (so fuzileiros), sem ARC_Squad do diretor. As vagas ja estao na reserva
+	//! externa do diretor (CORE-T12, D-67). Retorna o grupo, ou null.
+	SCR_AIGroup SpawnCrew(ARC_FactionContent fc, vector pos, int size, vector fwd, notnull array<IEntity> outMembers)
+	{
+		outMembers.Clear();
+		SCR_AIGroup group = SpawnGroup(fc, pos, fwd);
+		if (!group)
+			return null;
+		vector right = Vector(fwd[2], 0, -fwd[0]);
+		for (int i = 0; i < size; i++)
+		{
+			ResourceName prefab = fc.PickRole(ARC_ERole.RIFLEMAN);
+			if (prefab.IsEmpty())
+				prefab = fc.PickRole(ARC_ERole.OTHER);
+			Resource res = Resource.Load(prefab);
+			if (!res || !res.IsValid())
+				continue;
+			vector p = ARC_Util.SnapToGround(pos + right * ((i - (size - 1) * 0.5) * FORMATION_SPACING));
+			IEntity ch = ARC_Util.SpawnAt(res, p, fwd);
+			if (!ch)
+				continue;
+			AIControlComponent ai = AIControlComponent.Cast(ch.FindComponent(AIControlComponent));
+			if (ai && !ai.IsAIActivated())
+				ai.ActivateAI();
+			group.AddAIEntityToGroup(ch);
+			outMembers.Insert(ch);
+		}
+		if (outMembers.IsEmpty())
+		{
+			ARC_Util.DeleteEntity(group);
+			return null;
+		}
+		return group;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected SCR_AIGroup SpawnGroup(ARC_FactionContent fc, vector pos, vector fwd)
 	{
 		Resource res = Resource.Load(ARC_Resources.GROUP_BASE);

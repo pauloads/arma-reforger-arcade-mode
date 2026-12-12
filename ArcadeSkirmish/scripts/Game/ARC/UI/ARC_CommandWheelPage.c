@@ -46,7 +46,8 @@ enum ARC_EWheelMenu
 	MAIN,
 	FORMATION,
 	COMBAT,
-	VEHICLE
+	VEHICLE,
+	FIRE        // E11 (INF-03-T12): apoio de fogo (ART)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -60,6 +61,8 @@ class ARC_WheelEntry
 	bool m_bBack;
 	bool m_bAvailable = true;
 	bool m_bCurrent;             // formacao ou modo de combate em vigor (marcado com "● ")
+	int m_iFire = -1;            // E11: acao de apoio de fogo (FIRE_*), -1 = nao e de apoio
+	string m_sLabel;             // E11: rotulo ja pronto (sobrepoe m_sLabelKey)
 }
 
 //------------------------------------------------------------------------------------------------
@@ -85,13 +88,23 @@ class ARC_CommandWheelPage : ARC_Page
 	protected ref array<ref ARC_UiButton> m_aWheel = {};
 	protected ref ARC_UiButton m_ClickCatcher;
 	protected int m_iSel;
+	protected bool m_bFireOnly;     // E11 (QT-16): roda so de apoio, quando o jogador nao pode comandar
+
+	protected static const int FIRE_AIM = 0;
+	protected static const int FIRE_MAP = 1;
+	protected static const int FIRE_DEBUG_DIST = 2;
+	protected static const int FIRE_DEBUG_SIM = 3;
+	protected static const int MENU_COUNT = 5;
 
 	//------------------------------------------------------------------------------------------------
-	void ARC_CommandWheelPage(ARC_Squad squad, ARC_AimResult aim, ARC_EWheelMenu menu = ARC_EWheelMenu.MAIN)
+	void ARC_CommandWheelPage(ARC_Squad squad, ARC_AimResult aim, ARC_EWheelMenu menu = ARC_EWheelMenu.MAIN, bool fireOnly = false)
 	{
 		m_Squad = squad;
 		m_Aim = aim;
 		m_eMenu = menu;
+		m_bFireOnly = fireOnly;
+		if (fireOnly)
+			m_eMenu = ARC_EWheelMenu.FIRE;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -100,7 +113,7 @@ class ARC_CommandWheelPage : ARC_Page
 		if (s_aLastIndex)
 			return;
 		s_aLastIndex = {};
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < MENU_COUNT; i++)
 			s_aLastIndex.Insert(0);
 	}
 
@@ -153,6 +166,52 @@ class ARC_CommandWheelPage : ARC_Page
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! E11 (INF-03-T12): entrada de apoio de fogo. Indisponivel: cinza, com o motivo no rotulo.
+	protected ARC_WheelEntry FireEntry(ARC_FireSupportModule art, int action, int param, string label, bool showReason)
+	{
+		ARC_WheelEntry e = new ARC_WheelEntry();
+		e.m_iFire = action;
+		e.m_iParam = param;
+		e.m_sLabel = label;
+		string reason = "";
+		if (art)
+			reason = art.UnavailableReason();
+		else
+			reason = ARC_Loc.T("art.no_team");
+		e.m_bAvailable = reason.IsEmpty();
+		if (!e.m_bAvailable && showReason)
+			e.m_sLabel = reason;
+		return e;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void BuildFireEntries()
+	{
+		ARC_FireSupportModule art = null;
+		if (ARC_Core.Get())
+			art = ARC_Core.Get().GetFireSupport();
+		int ammo = 0;
+		if (art)
+			ammo = art.GetPlayerAmmo();
+		m_aEntries.Insert(FireEntry(art, FIRE_AIM, -1, string.Format(ARC_Loc.T("art.fire_aim"), ammo), true));
+		m_aEntries.Insert(FireEntry(art, FIRE_MAP, -1, ARC_Loc.T("art.fire_map"), false));
+		// Prova S5 (ART-02-T0): comando de teste, so com debugging.enabled.
+		if (ARC_Runtime.Get().GetConfig().debugging.enabled)
+		{
+			m_aEntries.Insert(FireEntry(art, FIRE_DEBUG_DIST, 1200, string.Format(ARC_Loc.T("art.debug_fire"), 1200), false));
+			m_aEntries.Insert(FireEntry(art, FIRE_DEBUG_DIST, 2500, string.Format(ARC_Loc.T("art.debug_fire"), 2500), false));
+			m_aEntries.Insert(FireEntry(art, FIRE_DEBUG_DIST, 4000, string.Format(ARC_Loc.T("art.debug_fire"), 4000), false));
+			ARC_WheelEntry sim = new ARC_WheelEntry();
+			sim.m_iFire = FIRE_DEBUG_SIM;
+			sim.m_sLabel = ARC_Loc.T("art.debug_sim");
+			sim.m_bAvailable = art != null;
+			m_aEntries.Insert(sim);
+		}
+		if (!m_bFireOnly)
+			m_aEntries.Insert(BackEntry());
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! Monta a lista de entradas do menu atual (ordem = sentido horario a partir do topo).
 	protected void BuildEntries(ARC_SquadCommandModule inf)
 	{
@@ -170,6 +229,12 @@ class ARC_CommandWheelPage : ARC_Page
 			m_aEntries.Insert(SubEntry("cmd.menu_combat", ARC_EWheelMenu.COMBAT));
 			m_aEntries.Insert(CmdEntry(inf, ARC_ECommand.HEAL));
 			m_aEntries.Insert(SubEntry("cmd.menu_vehicle", ARC_EWheelMenu.VEHICLE));
+			if (ARC_Core.Get() && ARC_Core.Get().GetFireSupport())
+				m_aEntries.Insert(SubEntry("cmd.menu_fire", ARC_EWheelMenu.FIRE));   // E11 (INF-03-T12)
+		}
+		else if (m_eMenu == ARC_EWheelMenu.FIRE)
+		{
+			BuildFireEntries();
 		}
 		else if (m_eMenu == ARC_EWheelMenu.FORMATION)
 		{
@@ -210,6 +275,8 @@ class ARC_CommandWheelPage : ARC_Page
 			return ARC_Loc.T("cmd.title_combat");
 		if (m_eMenu == ARC_EWheelMenu.VEHICLE)
 			return ARC_Loc.T("cmd.title_vehicle");
+		if (m_eMenu == ARC_EWheelMenu.FIRE)
+			return ARC_Loc.T("cmd.title_fire");
 		return "";
 	}
 
@@ -280,7 +347,9 @@ class ARC_CommandWheelPage : ARC_Page
 			float ang = (-90 + i * step) * Math.DEG2RAD;
 			float bx = cx + Math.Cos(ang) * radius - btnW * 0.5;
 			float by = cy + Math.Sin(ang) * radius - btnH * 0.5;
-			string label = ARC_Loc.T(en.m_sLabelKey);
+			string label = en.m_sLabel;
+			if (label.IsEmpty())
+				label = ARC_Loc.T(en.m_sLabelKey);
 			if (en.m_bCurrent)
 				label = "● " + label;
 			ARC_UiButton b = ARC_UiKit.MakeButton(m_wRoot, 4, bx, by, btnW, btnH, label, "w" + i.ToString(), this);
@@ -413,6 +482,11 @@ class ARC_CommandWheelPage : ARC_Page
 		}
 		if (!en.m_bAvailable)
 			return;   // indisponivel: a roda continua aberta
+		if (en.m_iFire >= 0)
+		{
+			ExecuteFire(en);
+			return;
+		}
 		ARC_SquadCommandModule inf = ARC_Core.Get().GetCommand();
 		if (!inf)
 			return;
@@ -422,6 +496,42 @@ class ARC_CommandWheelPage : ARC_Page
 		int param = en.m_iParam;
 		ARC_PanelMenu.CloseCurrent();
 		inf.Execute(c, aim, true, param);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E11 (ART-02): pedido de fogo. A roda fecha antes (o mapa abre por cima do jogo).
+	protected void ExecuteFire(ARC_WheelEntry en)
+	{
+		ARC_Core core = ARC_Core.Get();
+		if (!core)
+			return;
+		ARC_FireSupportModule art = core.GetFireSupport();
+		if (!art)
+			return;
+		RememberSel();
+		ARC_AimResult aim = m_Aim;
+		int action = en.m_iFire;
+		int param = en.m_iParam;
+		ARC_PanelMenu.CloseCurrent();
+		if (action == FIRE_AIM)
+		{
+			if (aim)
+				art.RequestFire(aim.m_vPos, false);
+		}
+		else if (action == FIRE_MAP)
+		{
+			art.GetMap().ArmAndOpen();
+		}
+		else if (action == FIRE_DEBUG_DIST)
+		{
+			if (aim)
+				art.DebugFireAtDistance(aim.m_vPos, param);
+		}
+		else if (action == FIRE_DEBUG_SIM)
+		{
+			if (aim)
+				art.DebugSimulatedShell(aim.m_vPos);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -452,7 +562,7 @@ class ARC_CommandWheelPage : ARC_Page
 	//! Backspace/Esc: no submenu volta ao principal; no principal fecha.
 	override void OnBack()
 	{
-		if (m_eMenu != ARC_EWheelMenu.MAIN)
+		if (m_eMenu != ARC_EWheelMenu.MAIN && !m_bFireOnly)
 		{
 			ShowMenu(ARC_EWheelMenu.MAIN);
 			return;

@@ -56,6 +56,8 @@ class ARC_ModuleRegistry
 			candidates.Insert(new ARC_SquadCommandModule());
 		if (cfg.modules.prg)
 			candidates.Insert(new ARC_AssistsModule());
+		if (cfg.modules.art)
+			candidates.Insert(new ARC_FireSupportModule());   // E11 (D-60): depois do PRG
 
 		foreach (ARC_Module m : candidates)
 		{
