@@ -46,6 +46,7 @@ class ARC_FireMission
 	bool m_bPlayerRequested;
 	bool m_bSplashWarned;
 	int m_iImpacts;
+	float m_fNextDiag;                  // prova S5: proximo diagnostico (DEBUG)
 	AIWaypoint m_Waypoint;
 	ref array<IEntity> m_aShells = {};  // granadas em voo (somem ao explodir)
 	ref array<vector> m_aShellPos = {}; // ultima posicao lida de cada granada (tick)

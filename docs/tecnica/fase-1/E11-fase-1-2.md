@@ -465,3 +465,12 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
 6. **O plano B (`fireMode = "SIMULATED"`) não está implementado.** A chave só gera um aviso e o tiro continua real. A S5 testa o mecanismo do plano B com a entrada DEBUG "granada simulada". O plano B só é escrito se a S5 reprovar.
 7. **A roda só de apoio usa `art.aimMaxRange`** (800 m) para o ponto mirado, em vez de `command.maxRange`, que tem o mesmo valor.
 8. **Com o ESC desligado**, T abre a roda só de apoio, com as entradas em cinza e o motivo "indisponível sem o diretor" (teste A11), em vez de não abrir nada.
+
+### Correções após o primeiro teste (11/12/2026)
+
+- **O morteiro não disparou:** 0/6 tiros, fim por TIMEOUT em 120 s, duas vezes. Pelo Zeus, o usuário viu o morteiro e a caixa dentro de uma pedra, numa encosta. A navmesh também não estava carregada no ponto (`loaded=0`).
+  - `SCR_WorldTools.FindEmptyTerrainPosition` não vê uma pedra quando o seu trace começa dentro dela. Além disso, o `SnapToGround` põe o morteiro na altura do terreno, ou seja, debaixo da pedra.
+  - **Correção:** `ARC_PositionFinder.OpenFlatStep`. Um trace de cima para baixo (40 m) no centro e a 4 m em cruz recusa o ponto se houver algo sólido por cima (pedra, árvore, telhado).
+  - Pedido do usuário: o local deve ser de preferência plano. O ponto é aceito na hora com desnível de até 0,8 m em 8 m. Se nenhum servir, vale o mais plano até 1,5 m.
+- **O atirador nasce já sentado no morteiro** (`MoveInVehicle(TURRET)`, padrão de `SCR_EditableCharacterComponent.c:448`). Assim a missão não depende de a guarnição achar caminho até a peça.
+- **Diagnóstico da prova S5:** a cada 5 s de missão, um log `mission N diag` mostra o waypoint atual, a ação do grupo e de cada soldado, quem está no morteiro e se o grupo reconhece o morteiro como utilizável.

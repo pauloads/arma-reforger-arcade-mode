@@ -18,6 +18,13 @@ enum ARC_ESpawnReject
 //------------------------------------------------------------------------------------------------
 class ARC_PositionFinder
 {
+	protected ref TraceParam m_OpenTrace;      // E11: OpenFlatStep
+	protected int m_iCoveredRejects;
+	protected int m_iSteepRejects;
+	protected static const float OPEN_RADIUS = 4;
+	protected static const float OPEN_SKY_HEIGHT = 40;
+	protected static const float OPEN_FLAT_STEP = 0.8;   // ~6 graus em 8 m: aceito na hora
+	protected static const float OPEN_MAX_STEP = 1.5;    // ~11 graus: so o melhor dos que sobraram
 	protected ARC_Core m_Core;
 	protected bool m_bNavWarned;
 	protected int m_iNavDiagCount;
@@ -121,6 +128,10 @@ class ARC_PositionFinder
 	//! com espaco de veiculo (morteiro e caixa), navmesh, sem inimigo perto e fora da visao. maxFront < 0 = sem limite.
 	bool FindRearSpawn(string faction, float minFront, float maxFront, out vector outPos)
 	{
+		m_iCoveredRejects = 0;
+		m_iSteepRejects = 0;
+		float bestStep = 1000;
+		vector best;
 		ResetRejects();
 		ARC_SectorGrid grid = m_Core.GetGrid();
 		if (!grid)
@@ -146,15 +157,81 @@ class ARC_PositionFinder
 			for (int t = 0; t < 4; t++)
 			{
 				vector p = grid.RandomPointInSector(idx);
-				if (CheckPoint(faction, true, true, p))
+				if (!CheckPoint(faction, true, true, p))
+					continue;
+				float step = OpenFlatStep(p);
+				if (step < 0)
+					continue;
+				if (step <= OPEN_FLAT_STEP)
 				{
 					outPos = p;
+					ARC_Log.Debug("ART", string.Format("Rear spawn for %1 step=%2 m (flat)", faction, step));
 					return true;
+				}
+				if (step < bestStep)
+				{
+					bestStep = step;
+					best = p;
 				}
 			}
 		}
-		ARC_Log.Debug("ART", "No rear spawn for " + faction + " " + RejectSummary());
+		if (bestStep <= OPEN_MAX_STEP)
+		{
+			outPos = best;
+			ARC_Log.Debug("ART", string.Format("Rear spawn for %1 step=%2 m (best of rest)", faction, bestStep));
+			return true;
+		}
+		ARC_Log.Debug("ART", "No rear spawn for " + faction + " " + RejectSummary() + " covered=" + m_iCoveredRejects + " steep=" + m_iSteepRejects);
 		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! E11 (teste de 11/12/2026: morteiro e caixa dentro de uma pedra; pedido do usuario: local de preferencia plano).
+	//! Devolve o desnivel do terreno (m) no centro e a 4 m em cruz, onde ficam a caixa e a guarnicao, ou -1 se algo
+	//! solido estiver por cima de um desses pontos (pedra, arvore, telhado) ou o desnivel passar de OPEN_MAX_STEP.
+	//! Trace de cima para baixo, como ARC_AimPoint.ComputeInto: um trace que comeca dentro da pedra nao a ve
+	//! (e o caso em que SCR_WorldTools.FindEmptyTerrainPosition deixa passar).
+	protected float OpenFlatStep(vector p)
+	{
+		BaseWorld world = GetGame().GetWorld();
+		if (!world)
+			return 0;
+		if (!m_OpenTrace)
+			m_OpenTrace = new TraceParam();
+		m_OpenTrace.Flags = TraceFlags.WORLD | TraceFlags.ENTS;
+		float minY = 100000;
+		float maxY = -100000;
+		for (int i = 0; i < 5; i++)
+		{
+			vector q = p;
+			if (i == 1)
+				q[0] = q[0] + OPEN_RADIUS;
+			else if (i == 2)
+				q[0] = q[0] - OPEN_RADIUS;
+			else if (i == 3)
+				q[2] = q[2] + OPEN_RADIUS;
+			else if (i == 4)
+				q[2] = q[2] - OPEN_RADIUS;
+			float ground = world.GetSurfaceY(q[0], q[2]);
+			minY = Math.Min(minY, ground);
+			maxY = Math.Max(maxY, ground);
+			m_OpenTrace.Start = Vector(q[0], ground + OPEN_SKY_HEIGHT, q[2]);
+			m_OpenTrace.End = Vector(q[0], ground + 0.3, q[2]);
+			m_OpenTrace.TraceEnt = null;
+			float f = world.TraceMove(m_OpenTrace, null);
+			if (f < 1)
+			{
+				m_iCoveredRejects++;
+				return -1;
+			}
+		}
+		float step = maxY - minY;
+		if (step > OPEN_MAX_STEP)
+		{
+			m_iSteepRejects++;
+			return -1;
+		}
+		return step;
 	}
 
 	//------------------------------------------------------------------------------------------------

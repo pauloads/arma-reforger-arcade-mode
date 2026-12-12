@@ -392,6 +392,11 @@ class ARC_FireSupportModule : ARC_Module
 		else
 			ARC_Log.Warn("ART", string.Format("AddUsableVehicle skipped (usage=%1, groupUtility=%2)", use != null, gu != null));
 
+		// Atirador ja sentado no morteiro (padrao SCR_EditableCharacterComponent.c:448). A atividade vanilla aceita
+		// operador do grupo ja dentro (SCR_AIStaticArtilleryActivity.c:56-66), sem depender de caminho na navmesh,
+		// que pode nao estar carregada atras da linha (teste de 11/12/2026: 0 tiros em 120 s, navmesh loaded=0).
+		SeatGunner(members[0], mortar);
+
 		ARC_Squad crew = new ARC_Squad();
 		crew.m_iId = -1;
 		if (!t.m_bPlayerSide)
@@ -417,6 +422,65 @@ class ARC_FireSupportModule : ARC_Module
 			Math.Round(m_Core.GetGrid().DistanceToFront(pos)), t.m_iAmmo, members.Count(), t.m_bRespawn));
 		if (t.m_bPlayerSide && t.m_bRespawn)
 			m_Core.GetNotify().Show(string.Format(ARC_Loc.T("art.team_back"), t.m_iAmmo));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SeatGunner(IEntity gunner, IEntity mortar)
+	{
+		if (!gunner || !mortar)
+			return;
+		SCR_CompartmentAccessComponent ca = SCR_CompartmentAccessComponent.Cast(gunner.FindComponent(SCR_CompartmentAccessComponent));
+		bool ok = false;
+		if (ca)
+			ok = ca.MoveInVehicle(mortar, ECompartmentType.TURRET);
+		ARC_Log.Info("ART", string.Format("gunner seated in mortar: %1 (access=%2)", ok, ca != null));
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Prova S5: estado da IA durante a missao (a cada ~5 s, so DEBUG), para achar onde a falha silenciosa para.
+	protected void LogMissionDiag(ARC_MortarTeam t, ARC_FireMission m)
+	{
+		if (!ARC_Log.IsDebug("ART") || !t.m_Crew || !t.m_Crew.m_Group)
+			return;
+		SCR_AIGroup g = t.m_Crew.m_Group;
+		AIWaypoint cur = g.GetCurrentWaypoint();
+		string action = "none";
+		SCR_AIGroupUtilityComponent gu = g.GetGroupUtilityComponent();
+		if (gu && gu.GetCurrentAction())
+			action = gu.GetCurrentAction().ClassName();
+		string occupant = "none";
+		IEntity useOwner;
+		SCR_AIVehicleUsageComponent use = null;
+		if (t.m_Mortar)
+			use = SCR_AIVehicleUsageComponent.FindOnNearestParent(t.m_Mortar, useOwner);
+		if (use && use.GetTurretCompartmentSlot())
+		{
+			IEntity occ = use.GetTurretCompartmentSlot().GetOccupant();
+			if (occ)
+			{
+				occupant = "other";
+				if (t.IsCrewMember(occ))
+					occupant = "crew";
+			}
+		}
+		string crew = "";
+		foreach (IEntity c : t.m_Crew.m_aMembers)
+		{
+			if (!c)
+				continue;
+			string agentAction = "?";
+			AIControlComponent aic = AIControlComponent.Cast(c.FindComponent(AIControlComponent));
+			if (aic && aic.GetControlAIAgent())
+			{
+				SCR_AIUtilityComponent u = SCR_AIUtilityComponent.Cast(aic.GetControlAIAgent().FindComponent(SCR_AIUtilityComponent));
+				if (u && u.GetCurrentAction())
+					agentAction = u.GetCurrentAction().ClassName();
+			}
+			crew += string.Format(" [d=%1 inVeh=%2 act=%3]", Math.Round(ARC_Util.DistXZ(c.GetOrigin(), t.m_Mortar.GetOrigin())),
+				ChimeraCharacter.Cast(c) && ChimeraCharacter.Cast(c).IsInVehicle(), agentAction);
+		}
+		ARC_Log.Debug("ART", string.Format("mission %1 diag t=%2 curWpIsOurs=%3 groupAction=%4 usable=%5 occupant=%6 crew:%7", m.m_iId,
+			Math.Round(ARC_Util.Now() - m.m_fStart), cur != null && cur == m.m_Waypoint, action, use != null && gu && gu.IsUsableVehicle(useOwner), occupant, crew));
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -734,6 +798,11 @@ class ARC_FireSupportModule : ARC_Module
 	{
 		ARC_FireMission m = t.m_Mission;
 		float now = ARC_Util.Now();
+		if (now >= m.m_fNextDiag)
+		{
+			m.m_fNextDiag = now + 5;
+			LogMissionDiag(t, m);
+		}
 
 		// Granadas em voo: aviso de chegada (a primeira em voo) e impacto (sumiu da lista).
 		bool checkedSplash = false;
