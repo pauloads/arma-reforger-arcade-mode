@@ -484,3 +484,8 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
   - Nas granadas dadas, o atirador já sentado mostrou `added=6 now=0` e o segundo soldado `added=1 now=1`: a mochila cabe uma granada só.
   - A ação vanilla durou ~16–21 s com o atirador sentado e falhou antes de ele sair.
   - **Sonda nova:** `WatchBehavior` registra cada estado da `SCR_AIStaticArtilleryBehavior` com `failReason` (TARGET_UNREACHABLE = não consegue entrar ou mirar; NO_AMMO = sem granada) e o número de tiros. O diagnóstico de 5 s mostra as granadas que cada soldado carrega.
+- **Quarto teste (11/12/2026): causa confirmada pela sonda.** A ação falhou com `failReason=NO_AMMO` aos 21 s.
+  - O atirador saiu do morteiro sem nenhuma granada. As 6 granadas dadas enquanto ele estava sentado não ficaram com ele (`shells=0`).
+  - Ele tentou pegar granada na caixa, que cobra suprimentos e não tem nenhum.
+  - **Correção:** ao criar a caixa, `SCR_ResourceComponent.SetResourceTypeEnabled(false, SUPPLIES)`, o mesmo ajuste do atributo do Zeus. O log mostra `usesSupplies=antes->depois` e avisa se a troca não for permitida.
+  - O estoque de granadas continua sendo controlado pelo módulo.

@@ -265,9 +265,18 @@ class ARC_FireSupportModule : ARC_Module
 				if (i > 0)
 					ARC_Log.Warn("ART", "Mortar box for " + t.m_sFaction + " lacks the shell; using " + boxRes);
 				t.m_sBoxPrefab = boxRes;
+				// Caixa sem custo de suprimentos (teste de 11/12/2026: a IA falhava com NO_AMMO porque
+				// SCR_AITakeItemFromArsenal pede suprimentos que a caixa nao tem). Mesmo ajuste do atributo do Zeus
+				// (SCR_EntityEnableResourceEditorAttribute.c:54). O estoque e o do modulo (D-65).
 				SCR_ArsenalComponent arsComp = SCR_ArsenalComponent.FindArsenalComponent(box);
+				bool before = arsComp && arsComp.IsArsenalUsingSupplies();
+				SCR_ResourceComponent resComp = SCR_ResourceComponent.FindResourceComponent(box);
+				if (resComp)
+					resComp.SetResourceTypeEnabled(false, EResourceType.SUPPLIES);
 				bool supplies = arsComp && arsComp.IsArsenalUsingSupplies();
-				ARC_Log.Debug("ART", string.Format("box %1 arsenal=%2 hasShell=%3 usesSupplies=%4 shell=%5", boxRes, arsenal != null, hasShell, supplies, t.m_sShellPrefab));
+				if (supplies)
+					ARC_Log.Warn("ART", "Mortar box still uses supplies (change not allowed); the AI may fail with NO_AMMO");
+				ARC_Log.Debug("ART", string.Format("box %1 arsenal=%2 hasShell=%3 usesSupplies=%4->%5 shell=%6", boxRes, arsenal != null, hasShell, before, supplies, t.m_sShellPrefab));
 				return box;
 			}
 			ARC_Log.Debug("ART", string.Format("box %1 rejected (arsenal=%2, shell %3 not in storage)", boxRes, arsenal != null, t.m_sShellPrefab));
