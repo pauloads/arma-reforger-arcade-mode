@@ -47,6 +47,8 @@ class ARC_FireMission
 	bool m_bSplashWarned;
 	int m_iImpacts;
 	float m_fNextDiag;                  // prova S5: proximo diagnostico (DEBUG)
+	SCR_AIStaticArtilleryBehavior m_Behavior;   // prova S5: acao vanilla do atirador (referencia fraca)
+	EAIActionState m_eBehaviorState = -1;
 	AIWaypoint m_Waypoint;
 	ref array<IEntity> m_aShells = {};  // granadas em voo (somem ao explodir)
 	ref array<vector> m_aShellPos = {}; // ultima posicao lida de cada granada (tick)

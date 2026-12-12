@@ -455,6 +455,42 @@ class ARC_FireSupportModule : ARC_Module
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Prova S5: segue a acao vanilla do atirador (SCR_AIStaticArtilleryBehavior) e registra cada mudanca de estado,
+	//! com o motivo da falha (EAIActionFailReason) e os tiros contados por ela.
+	protected void WatchBehavior(ARC_MortarTeam t, ARC_FireMission m)
+	{
+		if (!t.m_Crew)
+			return;
+		foreach (IEntity c : t.m_Crew.m_aMembers)
+		{
+			if (!c)
+				continue;
+			AIControlComponent aic = AIControlComponent.Cast(c.FindComponent(AIControlComponent));
+			if (!aic || !aic.GetControlAIAgent())
+				continue;
+			SCR_AIUtilityComponent u = SCR_AIUtilityComponent.Cast(aic.GetControlAIAgent().FindComponent(SCR_AIUtilityComponent));
+			if (!u)
+				continue;
+			SCR_AIStaticArtilleryBehavior b = SCR_AIStaticArtilleryBehavior.Cast(u.GetCurrentAction());
+			if (b && b != m.m_Behavior)
+			{
+				m.m_Behavior = b;
+				m.m_eBehaviorState = -1;
+				ARC_Log.Info("ART", string.Format("mission %1 behavior picked up: %2", m.m_iId, b.GetActionDebugInfo()));
+			}
+		}
+		if (!m.m_Behavior)
+			return;
+		EAIActionState st = m.m_Behavior.GetActionState();
+		if (st == m.m_eBehaviorState)
+			return;
+		m.m_eBehaviorState = st;
+		ARC_Log.Info("ART", string.Format("mission %1 behavior state=%2 failReason=%3 shots=%4 t=%5", m.m_iId,
+			typename.EnumToString(EAIActionState, st), typename.EnumToString(EAIActionFailReason, m.m_Behavior.GetFailReason()),
+			m.m_Behavior.GetShotCount(), Math.Round(ARC_Util.Now() - m.m_fStart)));
+	}
+
+	//------------------------------------------------------------------------------------------------
 	protected void SeatGunner(IEntity gunner, IEntity mortar)
 	{
 		if (!gunner || !mortar)
@@ -506,6 +542,11 @@ class ARC_FireSupportModule : ARC_Module
 				if (u && u.GetCurrentAction())
 					agentAction = u.GetCurrentAction().ClassName();
 			}
+			int shells = -1;
+			InventoryStorageManagerComponent inv = InventoryStorageManagerComponent.Cast(c.FindComponent(InventoryStorageManagerComponent));
+			if (inv)
+				shells = inv.GetDepositItemCountByResource(c, t.m_sShellPrefab);
+			crew += string.Format(" [shells=%1]", shells);
 			crew += string.Format(" [d=%1 inVeh=%2 act=%3]", Math.Round(ARC_Util.DistXZ(c.GetOrigin(), t.m_Mortar.GetOrigin())),
 				ChimeraCharacter.Cast(c) && ChimeraCharacter.Cast(c).IsInVehicle(), agentAction);
 		}
@@ -829,6 +870,7 @@ class ARC_FireSupportModule : ARC_Module
 	{
 		ARC_FireMission m = t.m_Mission;
 		float now = ARC_Util.Now();
+		WatchBehavior(t, m);
 		if (now >= m.m_fNextDiag)
 		{
 			m.m_fNextDiag = now + 5;

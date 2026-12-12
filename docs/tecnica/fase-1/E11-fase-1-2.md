@@ -479,3 +479,8 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E11 com estes passos.
   - Esse nó falha quando a caixa cobra suprimentos e não tem nenhum, que é a causa provável.
   - **Correção:** `StockCrew` completa o inventário de cada soldado vivo da guarnição até as N granadas da missão, antes do waypoint. O log da caixa passa a mostrar `usesSupplies`.
 - **Granada simulada (DEBUG):** a granada criada no ar ficou parada, sem cair nem explodir. O mecanismo do plano B, do jeito que foi escrito, não funciona. Só é revisto se o tiro real continuar falhando.
+- **Terceiro teste (11/12/2026): ainda 0 tiros.**
+  - As duas caixas cobram suprimentos (`usesSupplies=1`).
+  - Nas granadas dadas, o atirador já sentado mostrou `added=6 now=0` e o segundo soldado `added=1 now=1`: a mochila cabe uma granada só.
+  - A ação vanilla durou ~16–21 s com o atirador sentado e falhou antes de ele sair.
+  - **Sonda nova:** `WatchBehavior` registra cada estado da `SCR_AIStaticArtilleryBehavior` com `failReason` (TARGET_UNREACHABLE = não consegue entrar ou mirar; NO_AMMO = sem granada) e o número de tiros. O diagnóstico de 5 s mostra as granadas que cada soldado carrega.
