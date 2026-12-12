@@ -45,14 +45,27 @@ class ARC_ZeroTable
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! A tabela ja basta para escolher: teto conhecido ou algum indice lido com distancia >= alvo.
+	//! O indice fecha um trecho crescente: i > 0, ele e o anterior lidos, e distancia maior que a do anterior.
+	//! A tabela nao e monotona: no AK-74 o indice 0 e o "P" (440 m) e depois vem 100, 200... 1000
+	//! (log de 10/12/2026). Por isso um indice 0 alto nao prova que o alvo esta coberto.
+	bool RisingAt(int index)
+	{
+		if (index <= 0)
+			return false;
+		float prev = GetRange(index - 1);
+		float cur = GetRange(index);
+		return prev >= 0 && cur > prev;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! A tabela ja basta para escolher: teto conhecido ou um indice de trecho crescente com distancia >= alvo.
 	bool Covers(float target)
 	{
 		if (m_iCeiling >= 0)
 			return true;
-		foreach (float r : m_aRange)
+		foreach (int i, float r : m_aRange)
 		{
-			if (r >= 0 && r >= target)
+			if (r >= target && RisingAt(i))
 				return true;
 		}
 		return false;

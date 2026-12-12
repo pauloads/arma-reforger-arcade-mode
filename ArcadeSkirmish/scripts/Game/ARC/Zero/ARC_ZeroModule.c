@@ -294,7 +294,8 @@ class ARC_ZeroModule : ARC_GlobalModule
 			Choose(ctrl, m_Table.Nearest(m_fTarget));
 			return;
 		}
-		if (y >= m_fTarget)
+		// So para num trecho crescente: o indice 0 pode ser um degrau de combate alto ("P" do AK-74).
+		if (y >= m_fTarget && m_Table.RisingAt(i))
 		{
 			Choose(ctrl, m_Table.Nearest(m_fTarget));
 			return;

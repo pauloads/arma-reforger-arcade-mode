@@ -573,7 +573,7 @@ O roteiro `fase-1/roteiro-gameplay.md` ganha uma seção E10 com estes passos, n
 
 ## Registro de implementação
 
-**Implementado em 08/12/2026.** Compila ("RESULTADO: OK", sem avisos novos). Aguarda o teste de gameplay (roteiro, passos 72–90). As provas S1 e S2 saem desse teste.
+**Implementado em 08/12/2026; fechado em 11/12/2026** (ver "Fechamento" no fim). Compila ("RESULTADO: OK", sem avisos novos).
 
 Feito em paralelo por cinco agentes, com donos de arquivo separados. Antes, o coordenador fez as partes compartilhadas: config, preferências, textos, recursos, `m_iInitialSize` e `ARC_SquadRoster.c`.
 
@@ -601,9 +601,29 @@ Feito em paralelo por cinco agentes, com donos de arquivo separados. Antes, o co
 - **BRDM-2:** com Shift, a câmera tenta acompanhar a mira por um instante e parece tremer. O diagnóstico mostra `mode=2` (Shift, câmera travada) e a torre seguindo o comando sem oscilar, então o problema está no travamento da câmera (`SetLimitAnglesOverride`) dessa torre, não no giro. É comportamento da mira herdada do CLD_RIS e não foi mexido.
 - **Zeragem:** o usuário a achou boa em fuzis. O log com debug só registrou uma colimadora 1P63, que não tem degraus (`no zeroing`), e uma nova medida com N. A S1 ainda precisa de uma linha `done` com mira de ferro ou luneta.
 
-### Pendente do teste
+### Fechamento (11/12/2026)
 
-- S1 (`R-19`), S2 (`R-23`), nomes (`R-24`), escotilha (`R-25`), vazamento de configuração (`R-22`, log `Snapshot taken/restored`).
-- Se `weapon.GetSights()` devolve a mira em uso; senão, trocar por `wm.GetCurrentSights()`.
-- Mover as APIs do apêndice A §15 para as seções confirmadas depois das provas (o compilador já aceitou todas).
+**A E10 está fechada.** Base: os logs das duas partidas de 10/12/2026 (`logs_2026-12-10_21-08-40` e `logs_2026-12-10_23-02-19`, ambas com `-arcDebug`) e o teste parcial de 08/12.
+
+**Prova S1 (`R-19`): aprovada, com uma correção.**
+- **Item 1:** cada `SetSightsRange(i)` aparece na leitura do quadro seguinte (passos com 16 ms de intervalo).
+- **Item 2:** passar do teto não trava. Na AKS-74U o índice 2 repetiu os 500 m do índice 1, e o teto foi marcado.
+- **Item 3:** o usuário achou a zeragem boa nos fuzis (08/12).
+- **Item 4:** a troca de arma não quebrou nada (AK-74 → RPK-74N → AKS-74U → RPG-7 → AKS-74U).
+- **Correção do controlador:** a tabela de degraus nem sempre cresce. Na mira de ferro do AK-74, o índice 0 é o "П" (440 m) e depois vêm 100, 200… 500 m.
+  - O controlador parava no primeiro índice com distância maior ou igual ao alvo. Por isso, um alvo a 31 m ou a 119 m recebia 440 m em vez de 100 m (log das 23:11 e das 23:12).
+  - Agora ele só para num trecho crescente (`ARC_ZeroTable.RisingAt`: índice > 0 e distância maior que a do anterior), e `Covers` usa o mesmo critério. A escolha continua sendo a distância mais próxima entre todos os índices lidos.
+  - Custo: mais um passo (um quadro) quando o alvo fica abaixo do índice 0. Compila ("RESULTADO: OK").
+- **Mira em uso:** `weapon.GetSights()` acompanha a mira em uso. Na PGO-7 do RPG-7, a chave mudou com o zoom (FOV 312 → 106). Não foi preciso trocar por `wm.GetCurrentSights()`.
+- **Não exercitados:** luneta com degraus (a PGO-7 e a 1P63 não têm degraus e foram ignoradas, como previsto) e lança-granadas acoplado. Ficam para o próximo teste, sem bloquear.
+
+**Vazamento de configuração (`R-22`): mecanismo provado.** Foram 7 `Snapshot taken` e 5 `Snapshot restored` em trocas de corpo e mortes. O modo de combate era sempre `FIRE_AT_WILL`, porque o teste não mudou o modo antes de trocar. O B3 propriamente dito (Coluna + Segurar fogo levados ao novo esquadrão) fica para o próximo teste.
+
+**Prova S2 (`R-23`), comandos novos e lista: sem evidência no log.** O `Formation check` mostra só `Wedge setting=none` nos esquadrões 1, 2, 8 e 22. Também não houve waypoint de curar nem de desvirar, nem comando de modo de combate. Ou seja, os comandos novos da roda não foram usados nessas partidas. O portão da S2 não foi acionado, porque nada reprovou. B1–B5, B7–B9 (nomes, `R-24`) e a escotilha (`R-25`) entram no pedido de teste da Fase 1.2, que já usa a roda (T). Se a S2 reprovar lá, o portão da tabela "Ordem e portões" vale como escrito.
+
+**Erros de script:** nenhum do ARC. As exceções nos logs são do mod JWK do Workshop:
+- `JWK_ShouldForceFirstPerson`, cerca de 40 mil por partida;
+- `JWK_GameModeSystem.NotifyPlayerControlledEntityChanged`, que só passa pelo nosso `super` em `ARC_Hooks.c:12`.
+
+**Levado ao próximo pedido de teste:** B1–B5, B7–B9, a escotilha (A1 com Ctrl e a roda do mouse), C1 com luneta com degraus e lança-granadas, e C2 com o AK-74 num alvo a cerca de 100 m (confere a correção: deve escolher 100 m, não 440 m).
 

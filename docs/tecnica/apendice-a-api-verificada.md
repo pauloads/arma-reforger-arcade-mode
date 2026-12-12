@@ -168,6 +168,8 @@ Todas as assinaturas abaixo foram copiadas da documentação local.
 | `GameProject.GetLoadedAddons(out array<string>)` (compilador, 06/12/2026) | não verificado | **compila** | LEG-T1 usa; o formato das strings fica registrado no log `Loaded addons` |
 | `string.Join(sep, array)` (compilador) | 2 parâmetros | "Not enough parameters" | Concatenar à mão |
 | Variável local chamada `owned` (compilador, 06/12/2026) | nome comum | "Expected name, not a keyword 'owned'" | `owned` é palavra reservada do Enforce; usar outro nome (`ownSectors`) |
+| Degraus de `SetSightsRange` (log de 10/12/2026, prova S1) | distância cresce com o índice | **não monótona**: na mira de ferro do AK-74 o índice 0 é o "П" (440 m), depois 100, 200… | `ARC_ZeroTable.RisingAt`: só parar de subir num trecho crescente; escolher o mais próximo entre os lidos |
+| `BaseWeaponComponent.GetSights()` (prova S1) | talvez não devolva a mira em uso | acompanha a mira em uso (na PGO-7, o FOV da chave mudou de 312 para 106 com o zoom) | Mantido; `GetCurrentSights()` não é necessário |
 
 ## 12. Enumerações sem valores na documentação
 
@@ -347,7 +349,7 @@ modded class SCR_ChatPanelManager
 
 ## 15. Fase 1.1 — APIs levantadas (sabatina 4, 08/12/2026)
 
-> **Ainda não passaram pelo compilador nem pelas provas S1 e S2** (`fase-1/E10`). Vêm do índice vanilla (`tools/vanilla.py`). A E10 confirma ou corrige cada linha e move as confirmadas para as seções acima; as divergências vão para a seção 11.
+> **Todas compilam (E10). A prova S1 confirmou as linhas de zeragem (`SetSightsRange`, `IsWeaponADS`, `GetSights`, `GetCurrentSightsRange`, 11/12/2026); as de formação, modo de combate, curar e desvirar aguardam a S2 no teste da Fase 1.2.** Antes: Vêm do índice vanilla (`tools/vanilla.py`). A E10 confirma ou corrige cada linha e move as confirmadas para as seções acima; as divergências vão para a seção 11.
 
 | Classe | Assinatura | Fonte | Observação |
 |---|---|---|---|
