@@ -9,6 +9,7 @@ class ARC_FireSupportMap
 {
 	protected ARC_FireSupportModule m_Owner;
 	protected bool m_bOpen;
+	protected bool m_bOpenedByMenu;             // aberto sem o item mapa: fecha sozinho apos o pedido
 	protected bool m_bArmed;                    // pedido pelo mapa armado pela roda (plano B usa so assim)
 	protected SCR_SelectionMenuEntry m_Entry;
 	protected SCR_MapRadialUI m_Radial;
@@ -56,7 +57,25 @@ class ARC_FireSupportMap
 	void ArmAndOpen()
 	{
 		m_bArmed = true;
-		ARC_Log.Debug("ART", "map request armed; opening map");
+		// Pelo item mapa do personagem (padrao SCR_TaskManagerUIComponent.c:197-205): assim o M fecha o mapa como
+		// sempre. Aberto direto pelo MenuManager, o M nao fechava (teste de 11/12/2026).
+		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
+		SCR_GadgetManagerComponent gm = null;
+		if (player)
+			gm = SCR_GadgetManagerComponent.GetGadgetManager(player);
+		IEntity mapGadget = null;
+		if (gm)
+			mapGadget = gm.GetGadgetByType(EGadgetType.MAP);
+		if (mapGadget)
+		{
+			m_bOpenedByMenu = false;
+			gm.SetGadgetMode(mapGadget, EGadgetMode.IN_HAND);
+			ARC_Log.Debug("ART", "map request armed; opening map via gadget");
+			return;
+		}
+		// Sem item mapa: abre a tela direto e a fecha sozinho depois do pedido.
+		m_bOpenedByMenu = true;
+		ARC_Log.Debug("ART", "map request armed; no map gadget, opening MapMenu directly");
 		MenuBase menu = GetGame().GetMenuManager().OpenMenu(ChimeraMenuPreset.MapMenu);
 		if (!menu)
 			ARC_Log.Warn("ART", "OpenMenu(MapMenu) returned null (R-34)");
@@ -156,6 +175,11 @@ class ARC_FireSupportMap
 		ARC_Log.Debug("ART", string.Format("map pick world=%1,%2 player=%3,%4 dist=%5 via=%6", Math.Round(wx), Math.Round(wz),
 			Math.Round(player[0]), Math.Round(player[2]), Math.Round(ARC_Util.DistXZ(player, target)), via));
 		m_Owner.RequestFire(target, true);
+		if (m_bOpenedByMenu)
+		{
+			m_bOpenedByMenu = false;
+			GetGame().GetMenuManager().CloseMenuByPreset(ChimeraMenuPreset.MapMenu);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
