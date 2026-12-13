@@ -87,7 +87,11 @@ class ARC_FlightIntent
 		ChimeraCharacter ch = ChimeraCharacter.Cast(player);
 		if (ch)
 			charCtrl = ch.GetCharacterController();
-		m_bFreeLook = charCtrl && charCtrl.IsFreeLookEnabled();
+		// IsFreeLookEnabled() fica true o tempo todo no assento do piloto (teste de 12/12, 20:35: free=1 no voo
+		// inteiro, a mira congelada). O olhar livre do mod e so a tecla Alt (acao vanilla "Freelook", segurar).
+		m_bFreeLook = im.GetActionValue("Freelook") > 0.5;
+		if (m_bFreeLook != m_bWasFreeLook)
+			m_bHaveLastLook = false;   // a primeira amostra depois da troca compararia cabeca solta com presa
 
 		float dx = Math.Max(im.GetActionValue("CharacterAimRight"), im.GetActionValue("FreelookRight"))
 			- Math.Max(im.GetActionValue("CharacterAimLeft"), im.GetActionValue("FreelookLeft"));
@@ -154,9 +158,9 @@ class ARC_FlightIntent
 			float dYaw = ARC_FlightMath.Wrap180(look[0] - m_vLastLook[0]);
 			float dPitch = ARC_FlightMath.Wrap180(look[1] - m_vLastLook[1]);
 			if (Math.AbsFloat(dx) > 0.5 && Math.AbsFloat(dYaw) > 0.05 && Math.AbsFloat(dYaw) < 30 && dYaw / dx > 0)
-				m_fScaleX = Math.Lerp(m_fScaleX, dYaw / dx, 0.1);
+				m_fScaleX = Math.Clamp(Math.Lerp(m_fScaleX, dYaw / dx, 0.1), 0.02, 1);
 			if (Math.AbsFloat(dy) > 0.5 && Math.AbsFloat(dPitch) > 0.05 && Math.AbsFloat(dPitch) < 30 && dPitch / dy > 0)
-				m_fScaleY = Math.Lerp(m_fScaleY, dPitch / dy, 0.1);
+				m_fScaleY = Math.Clamp(Math.Lerp(m_fScaleY, dPitch / dy, 0.1), 0.02, 1);
 		}
 		m_vLastLook = look;
 		m_bHaveLastLook = true;
