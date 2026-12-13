@@ -57,7 +57,7 @@ class ARC_FlightHud
 		m_wLine = ARC_UiKit.MakeText(m_wRoot, 2, 0.5, 1, 0.5, 1, 0, -60, 18, 700, 26);
 		m_wMode = ARC_UiKit.MakeText(m_wRoot, 2, 0.5, 1, 0.5, 1, 0, -86, 18, 700, 26);
 		m_wWarn = ARC_UiKit.MakeText(m_wRoot, 2, 0.5, 0.5, 0.5, 0.5, 0, 120, 26, 700, 34);
-		m_wGpi = ARC_UiKit.MakeText(m_wRoot, 2, 0.5, 1, 0.5, 1, 0, -130, 24, 400, 32);
+		m_wGpi = ARC_UiKit.MakeText(m_wRoot, 2, 0.5, 1, 0.5, 1, 0, -130, 24, 520, 32);
 		m_wCritical = ARC_UiKit.MakeText(m_wRoot, 3, 0.5, 0.3, 0.5, 0.5, 0, 0, 30, 1100, 44);
 		array<TextWidget> centered = {m_wLine, m_wMode, m_wWarn, m_wGpi, m_wCritical};
 		foreach (TextWidget t : centered)

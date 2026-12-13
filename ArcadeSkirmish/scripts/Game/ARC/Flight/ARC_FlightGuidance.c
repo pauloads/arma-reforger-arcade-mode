@@ -144,6 +144,7 @@ class ARC_FlightGuidance
 
 	//------------------------------------------------------------------------------------------------
 	bool IsGrounded() { return m_bGrounded; }
+	float GetAltLock() { return m_fAltLock; }   // ASL do alvo das travas
 
 	//------------------------------------------------------------------------------------------------
 	// Travas (E3)

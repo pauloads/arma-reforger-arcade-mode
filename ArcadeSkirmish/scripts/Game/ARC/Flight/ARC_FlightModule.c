@@ -757,7 +757,7 @@ class ARC_FlightModule : ARC_GlobalModule
 		string line = "";
 		if (pilot && mode != ARC_EFlightMode.NONE)
 			line = string.Format(ARC_Loc.T("aer.hud_line"), Math.Round(m_Guide.m_fSpeedWanted * 3.6), Math.Round(tm.m_fHorizSpeed * 3.6), Math.Round(tm.m_fAgl));
-		string modeText = ModeText(mode);
+		string modeText = ModeText(mode, tm);
 		if ((!tm.m_bEngineOn || !tm.m_bRotorOk) && m_Target.m_iAxes != 0)
 			modeText = ARC_Loc.T("aer.no_power");   // o atuador nao aplica nada sem potencia
 		m_Hud.UpdateLine(line, modeText);
@@ -791,13 +791,13 @@ class ARC_FlightModule : ARC_GlobalModule
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected string ModeText(ARC_EFlightMode mode)
+	protected string ModeText(ARC_EFlightMode mode, ARC_HeliTelemetry tm)
 	{
 		switch (mode)
 		{
 			case ARC_EFlightMode.MANUAL: return ARC_Loc.T("aer.mode_manual");
-			case ARC_EFlightMode.ALT_LOCK: return ARC_Loc.T("aer.lock_alt");
-			case ARC_EFlightMode.HOVER_LOCK: return ARC_Loc.T("aer.lock_hover");
+			case ARC_EFlightMode.ALT_LOCK: return string.Format(ARC_Loc.T("aer.lock_alt"), Math.Round(m_Guide.GetAltLock()), Math.Round(tm.m_fAsl));
+			case ARC_EFlightMode.HOVER_LOCK: return string.Format(ARC_Loc.T("aer.lock_hover"), Math.Round(m_Guide.GetAltLock()), Math.Round(tm.m_fAsl));
 			case ARC_EFlightMode.LANDING: return ARC_Loc.T("aer.mode_landing");
 			case ARC_EFlightMode.AUTOLAND: return ARC_Loc.T("aer.mode_autoland");
 			case ARC_EFlightMode.ORBIT: return string.Format(ARC_Loc.T("aer.mode_orbit"), Math.Round(m_Guide.m_fOrbitRadius), Math.Round(m_Guide.m_fOrbitAgl));
