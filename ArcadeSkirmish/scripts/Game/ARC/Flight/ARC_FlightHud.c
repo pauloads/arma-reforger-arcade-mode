@@ -8,7 +8,10 @@ class ARC_FlightHud
 {
 	protected Widget m_wRoot;
 	protected TextWidget m_wWanted;     // circulo: direcao desejada
-	protected TextWidget m_wReal;       // cruz: direcao real
+	protected TextWidget m_wReal;       // cruz: direcao real (no ataque, o nariz)
+	protected TextWidget m_wWantedLabel;   // "RUMO" / "MIRA" sob o circulo (usuario, 12/12: o circulo parecia solto)
+	protected ref array<TextWidget> m_aDots = {};   // pontos da cruz ate o circulo
+	protected int m_iLabelState = -1;              // 0 = RUMO, 1 = MIRA (o texto so muda na troca)
 	protected TextWidget m_wLine;       // linha de estado
 	protected TextWidget m_wMode;
 	protected TextWidget m_wWarn;       // ALTITUDE BAIXA / TERRENO INCLINADO / AGUA
@@ -22,6 +25,8 @@ class ARC_FlightHud
 	protected static const int ROOT_SORT = 9500;
 	protected static const int COLOR_OK = 0xFF5AD25A;
 	protected static const int COLOR_FROZEN = 0xFFB0B0B0;
+	protected static const int DOT_COUNT = 6;
+	protected static const float DOT_MIN_GAP_PX = 60;   // cruz e circulo juntos: sem pontos
 
 	//------------------------------------------------------------------------------------------------
 	void Create()
@@ -34,6 +39,14 @@ class ARC_FlightHud
 		// glifos ASCII: o teste de 12/12 nao mostrou o "◯" (a fonte do jogo nao tem o caractere)
 		m_wWanted = MakeSymbol("O", 40, ARC_UiKit.COLOR_FRIENDLY);
 		m_wReal = MakeSymbol("+", 30, ARC_UiKit.COLOR_TEXT);
+		m_wWantedLabel = MakeSymbol(ARC_Loc.T("aer.reticle_heading"), 14, ARC_UiKit.COLOR_FRIENDLY);
+		m_aDots.Clear();
+		for (int i = 0; i < DOT_COUNT; i++)
+		{
+			TextWidget dot = MakeSymbol(".", 26, ARC_UiKit.COLOR_FRIENDLY);
+			if (dot)
+				m_aDots.Insert(dot);
+		}
 		m_wMarker = MakeSymbol("X", 30, ARC_UiKit.COLOR_WARN);
 		m_wMarkerDist = ARC_UiKit.MakeText(m_wRoot, 1, 0, 0, 0.5, 0, 0, 0, 16, 160, 24);
 		if (m_wMarkerDist)
@@ -74,12 +87,13 @@ class ARC_FlightHud
 	//------------------------------------------------------------------------------------------------
 	protected void HideAll()
 	{
-		array<TextWidget> all = {m_wWanted, m_wReal, m_wLine, m_wMode, m_wWarn, m_wGpi, m_wCritical, m_wMarker, m_wMarkerDist};
+		array<TextWidget> all = {m_wWanted, m_wReal, m_wWantedLabel, m_wLine, m_wMode, m_wWarn, m_wGpi, m_wCritical, m_wMarker, m_wMarkerDist};
 		foreach (TextWidget t : all)
 		{
 			if (t)
 				t.SetVisible(false);
 		}
+		SetDotsVisible(false);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -90,6 +104,9 @@ class ARC_FlightHud
 		m_wRoot = null;
 		m_wWanted = null;
 		m_wReal = null;
+		m_wWantedLabel = null;
+		m_iLabelState = -1;
+		m_aDots.Clear();
 		m_wLine = null;
 		m_wMode = null;
 		m_wWarn = null;
@@ -121,8 +138,9 @@ class ARC_FlightHud
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Retículas do voo pela camera. 'wantedDir' = direcao desejada; 'frozen' = olhar livre (outra cor).
-	void UpdateReticles(bool show, vector camPos, vector wantedDir, bool frozen, vector heliPos, vector realDir)
+	//! Retículas do voo pela camera. 'wantedDir' = direcao desejada; 'frozen' = olhar livre (outra cor);
+	//! 'attack' = modo ataque (D-72): o circulo vira a mira (vermelho) e a cruz e o nariz.
+	void UpdateReticles(bool show, vector camPos, vector wantedDir, bool frozen, vector heliPos, vector realDir, bool attack)
 	{
 		if (!m_wRoot)
 			return;
@@ -130,17 +148,87 @@ class ARC_FlightHud
 		{
 			if (m_wWanted) m_wWanted.SetVisible(false);
 			if (m_wReal) m_wReal.SetVisible(false);
+			if (m_wWantedLabel) m_wWantedLabel.SetVisible(false);
+			SetDotsVisible(false);
 			return;
 		}
+		int color = ARC_UiKit.COLOR_FRIENDLY;
+		if (attack)
+			color = ARC_UiKit.COLOR_ENEMY;
+		else if (frozen)
+			color = COLOR_FROZEN;
+		vector sW;
+		vector sR;
+		bool okW = ScreenOf(camPos + wantedDir * 1000, sW);
+		bool okR = ScreenOf(heliPos + realDir * 1000, sR);
 		if (m_wWanted)
 		{
-			int color = ARC_UiKit.COLOR_FRIENDLY;
-			if (frozen)
-				color = COLOR_FROZEN;
 			m_wWanted.SetColor(Color.FromInt(color));
-			Project(m_wWanted, camPos + wantedDir * 1000);
+			Place(m_wWanted, okW, sW[0], sW[1]);
 		}
-		Project(m_wReal, heliPos + realDir * 1000);
+		if (m_wWantedLabel)
+		{
+			int labelState = 0;
+			if (attack)
+				labelState = 1;
+			if (labelState != m_iLabelState)
+			{
+				m_iLabelState = labelState;
+				if (attack)
+					m_wWantedLabel.SetText(ARC_Loc.T("aer.reticle_aim"));
+				else
+					m_wWantedLabel.SetText(ARC_Loc.T("aer.reticle_heading"));
+			}
+			m_wWantedLabel.SetColor(Color.FromInt(color));
+			Place(m_wWantedLabel, okW, sW[0], sW[1] + 30);
+		}
+		Place(m_wReal, okR, sR[0], sR[1]);
+		// pontos da cruz ate o circulo: mostram que o circulo puxa o nariz
+		float gx = sW[0] - sR[0];
+		float gy = sW[1] - sR[1];
+		bool dots = okW && okR && Math.Sqrt(gx * gx + gy * gy) > DOT_MIN_GAP_PX;
+		int n = m_aDots.Count();
+		for (int i = 0; i < n; i++)
+		{
+			TextWidget dot = m_aDots[i];
+			if (!dot)
+				continue;
+			float f = (i + 1) / (n + 1.0);
+			dot.SetColor(Color.FromInt(color));
+			Place(dot, dots, sR[0] + gx * f, sR[1] + gy * f);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Ponto do mundo na tela (mesma projecao de Project); false se atras da camera.
+	protected bool ScreenOf(vector world, out vector s)
+	{
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		BaseWorld w = GetGame().GetWorld();
+		if (!ws || !w)
+			return false;
+		s = ws.ProjWorldToScreen(world, w);
+		return s[2] > 0;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Place(TextWidget t, bool visible, float x, float y)
+	{
+		if (!t)
+			return;
+		t.SetVisible(visible);
+		if (visible)
+			FrameSlot.SetPos(t, x, y);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void SetDotsVisible(bool v)
+	{
+		foreach (TextWidget d : m_aDots)
+		{
+			if (d)
+				d.SetVisible(v);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------

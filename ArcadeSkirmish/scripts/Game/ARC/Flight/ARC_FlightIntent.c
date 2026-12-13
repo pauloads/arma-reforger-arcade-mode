@@ -7,7 +7,9 @@
 class ARC_FlightIntent
 {
 	float m_fFwdIn;           // -1..1 (W - S)
-	float m_fLatIn;           // -1..1 (D - A)
+	float m_fLatIn;           // -1..1 (D - A); no voo pela camera, A/D giram a mira (D-72)
+	float m_fStrafeIn;        // -1..1 (E - Q): deslize lateral no voo pela camera (D-72)
+	bool m_bAttack;           // botao do meio (ou laterais) seguro: modo ataque, o nariz segue a mira (D-72)
 	float m_fClimbIn;         // -1..1 (Shift - Ctrl)
 	float m_fPlayerCyclic;    // maior |valor| das acoes vanilla de ciclico (E4: o jogador mexe no manche?)
 	float m_fMouseMove;       // |movimento bruto do mouse| (ARC_AerMouseX/Y): nao inclui o que o mod escreve
@@ -37,6 +39,8 @@ class ARC_FlightIntent
 		m_bHaveLastLook = false;
 		m_fFwdIn = 0;
 		m_fLatIn = 0;
+		m_fStrafeIn = 0;
+		m_bAttack = false;
 		m_fClimbIn = 0;
 		m_fPlayerCyclic = 0;
 	}
@@ -57,7 +61,8 @@ class ARC_FlightIntent
 
 	//------------------------------------------------------------------------------------------------
 	//! Le as acoes. 'lockedCamera' = a camera esta presa pela sessao (a mira anda pelo mouse).
-	void Read(InputManager im, IEntity player, bool frozen, bool lockedCamera, float sensitivity)
+	//! 'heliYaw' = rumo atual do nariz (as teclas A/D giram a mira ate keyTurnLeadDeg a frente dele).
+	void Read(InputManager im, IEntity player, bool frozen, bool lockedCamera, ARC_CfgFlight cfg, float heliYaw, float dt)
 	{
 		m_bFrozen = frozen;
 		if (!m_bAimInit)
@@ -68,6 +73,8 @@ class ARC_FlightIntent
 			m_fMouseMove = 0;
 			m_fFwdIn = 0;
 			m_fLatIn = 0;
+			m_fStrafeIn = 0;
+			m_bAttack = false;
 			m_fClimbIn = 0;
 			m_bHaveLastLook = false;
 			return;
@@ -75,6 +82,11 @@ class ARC_FlightIntent
 		m_fFwdIn = Math.Clamp(im.GetActionValue("ARC_AerFwd") - im.GetActionValue("ARC_AerBack"), -1, 1);
 		m_fLatIn = Math.Clamp(im.GetActionValue("ARC_AerRight") - im.GetActionValue("ARC_AerLeft"), -1, 1);
 		m_fClimbIn = Math.Clamp(im.GetActionValue("ARC_AerUp") - im.GetActionValue("ARC_AerDown"), -1, 1);
+		m_fStrafeIn = Math.Clamp(im.GetActionValue("ARC_AerStrafeRight") - im.GetActionValue("ARC_AerStrafeLeft"), -1, 1);
+		m_bAttack = lockedCamera && im.GetActionValue("ARC_AerAttack") > 0.5;
+		// com a camera vanilla (mira = camera), A/D nao giram a mira: continuam deslizando
+		if (!lockedCamera)
+			m_fStrafeIn = Math.Clamp(m_fStrafeIn + m_fLatIn, -1, 1);
 		m_fPlayerCyclic = 0;
 		m_fMouseMove = Math.AbsFloat(im.GetActionValue("ARC_AerMouseX")) + Math.AbsFloat(im.GetActionValue("ARC_AerMouseY"));
 		foreach (string a : ARC_StickActuator.HeliActions())
@@ -130,8 +142,19 @@ class ARC_FlightIntent
 			m_bHaveLastLook = false;
 			if (lockedCamera || restored)
 			{
-				m_fAimYaw = ARC_FlightMath.Wrap180(m_fAimYaw + dx * m_fScaleX * sensitivity);
-				m_fAimPitch = Math.Clamp(m_fAimPitch + dy * m_fScaleY * sensitivity, -AIM_PITCH_LIMIT, AIM_PITCH_LIMIT);
+				m_fAimYaw = ARC_FlightMath.Wrap180(m_fAimYaw + dx * m_fScaleX * cfg.aimSensitivity);
+				m_fAimPitch = Math.Clamp(m_fAimPitch + dy * m_fScaleY * cfg.aimSensitivity, -AIM_PITCH_LIMIT, AIM_PITCH_LIMIT);
+				// A/D giram a mira (usuario, 12/12: curva pelas teclas, D-72); a mira fica no maximo keyTurnLeadDeg
+				// a frente do nariz, para a curva parar logo ao soltar a tecla
+				if (lockedCamera && Math.AbsFloat(m_fLatIn) > 0.1)
+				{
+					// so o passo da tecla e limitado: a mira posta longe pelo mouse nao salta para perto do nariz
+					float lead0 = ARC_FlightMath.Wrap180(m_fAimYaw - heliYaw);
+					float lead = lead0 + m_fLatIn * cfg.keyTurnRateDegS * dt;
+					float limit = Math.Max(cfg.keyTurnLeadDeg, Math.AbsFloat(lead0));
+					lead = Math.Clamp(lead, -limit, limit);
+					m_fAimYaw = ARC_FlightMath.Wrap180(heliYaw + lead);
+				}
 			}
 			else
 			{

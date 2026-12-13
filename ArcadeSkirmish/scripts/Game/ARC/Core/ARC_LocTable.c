@@ -202,6 +202,9 @@ class ARC_LocTable
 		ARC_Loc.Add("aer.landed", "Pousado", "Landed");
 		ARC_Loc.Add("aer.mode_orbit", "ÓRBITA %1 m · %2 m", "ORBIT %1 m · %2 m");
 		ARC_Loc.Add("aer.mode_level", "PILOTO AUTOMÁTICO", "AUTOPILOT");
+		ARC_Loc.Add("aer.mode_attack", "ATAQUE: o nariz segue a mira", "ATTACK: the nose follows the aim");
+		ARC_Loc.Add("aer.reticle_heading", "RUMO", "HEADING");
+		ARC_Loc.Add("aer.reticle_aim", "MIRA", "AIM");
 		ARC_Loc.Add("aer.orbit_no_point", "Nenhum ponto para orbitar", "No point to orbit");
 		ARC_Loc.Add("aer.no_autopilot", "Piloto automático desligado nas assistências", "Autopilot is off in assists");
 		ARC_Loc.Add("aer.critical", "DANO CRÍTICO! Aperte %1 para voltar aos controles", "CRITICAL DAMAGE! Press %1 to take the controls");

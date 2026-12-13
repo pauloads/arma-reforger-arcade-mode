@@ -26,6 +26,8 @@ class ARC_HeliTarget
 	float m_fMaxPitch;        // graus
 	float m_fMaxRoll;         // graus
 	float m_fMinCollective = -1;   // E4: coletivo ao minimo no toque (-1 = livre)
+	bool m_bPitchHold;             // modo ataque (D-72): o nariz segue m_fPitchHold em vez da velocidade
+	float m_fPitchHold;            // graus, + nariz para cima
 
 	//------------------------------------------------------------------------------------------------
 	void Clear()
@@ -35,6 +37,8 @@ class ARC_HeliTarget
 		m_fVSpeed = 0;
 		m_fYawRate = 0;
 		m_fMinCollective = -1;
+		m_bPitchHold = false;
+		m_fPitchHold = 0;
 	}
 }
 
@@ -171,8 +175,19 @@ class ARC_StickActuator : ARC_HeliActuator
 			float tFwd = vector.Dot(t.m_vHorizVel, tm.m_vFwdFlat);
 			float tLat = vector.Dot(t.m_vHorizVel, tm.m_vRightFlat);
 			// acelerar para a frente = nariz para baixo (inclinacao negativa)
-			m_SpeedPid.SetGains(cfg.pid.speed, t.m_fMaxPitch);
-			m_fPitchTarget = -m_SpeedPid.Step(tFwd, tm.m_fFwdSpeed, dt);
+			if (t.m_bPitchHold)
+			{
+				// modo ataque: o nariz aponta para a mira; a velocidade resulta da inclinacao
+				m_SpeedPid.Reset();
+				m_SpeedPid.SetGains(cfg.pid.speed, t.m_fMaxPitch);
+				m_SpeedPid.SetIntegral(-tm.m_fPitch);   // ao soltar, a saida comeca na inclinacao atual
+				m_fPitchTarget = Math.Clamp(t.m_fPitchHold, -t.m_fMaxPitch, t.m_fMaxPitch);
+			}
+			else
+			{
+				m_SpeedPid.SetGains(cfg.pid.speed, t.m_fMaxPitch);
+				m_fPitchTarget = -m_SpeedPid.Step(tFwd, tm.m_fFwdSpeed, dt);
+			}
 			// rolagem da curva coordenada: phi = atan(V * r / g)
 			float turnRoll = 0;
 			if (tm.m_fHorizSpeed > 10)
@@ -329,6 +344,8 @@ class ARC_PhysicsActuator : ARC_HeliActuator
 		m_fLastFwdSpeed = tm.m_fFwdSpeed;
 		m_bHaveLast = true;
 		float noseDown = Math.Clamp(pc.kPitchVis * accel, -t.m_fMaxPitch, t.m_fMaxPitch);
+		if (t.m_bPitchHold)
+			noseDown = Math.Clamp(-t.m_fPitchHold, -t.m_fMaxPitch, t.m_fMaxPitch);   // modo ataque (D-72)
 		float rollRight = 0;
 		if (tm.m_fHorizSpeed > 10)
 			rollRight = Math.Atan2(tm.m_fHorizSpeed * t.m_fYawRate * Math.DEG2RAD, 9.81) * Math.RAD2DEG;

@@ -14,7 +14,8 @@ enum ARC_EFlightMode
 	LANDING,      // AER-04
 	AUTOLAND,     // AER-04
 	ORBIT,        // AER-03
-	LEVEL         // AER-03 (piloto automatico reto e nivelado)
+	LEVEL,        // AER-03 (piloto automatico reto e nivelado)
+	ATTACK        // D-72: botao do meio seguro, o nariz segue a mira (adianta parte do AER-16)
 }
 
 enum ARC_ELock
@@ -82,6 +83,9 @@ class ARC_FlightGuidance
 	protected ref ARC_Pid m_OrbitAltPid = new ARC_Pid();
 	protected ref ARC_Pid m_AutoAltPid = new ARC_Pid();
 
+	protected bool m_bAttackOn;   // modo ataque neste quadro (HUD)
+	protected float m_fSinceAttack = 10;   // s desde o fim do ataque (o pouso pela camera espera ATTACK_LAND_GRACE)
+	protected static const float ATTACK_LAND_GRACE = 1.5;
 	protected static const float CRUISE_MS = 10;
 	protected static const float FLOOR_MIN_MS = 5;
 	protected static const float PITCH_DEADZONE = 3;
@@ -99,6 +103,8 @@ class ARC_FlightGuidance
 		m_iLastAxes = 0;
 		m_fCyclicIdle = 0;
 		m_bLandBrake = false;
+		m_bAttackOn = false;
+		m_fSinceAttack = 10;
 		// parada no chao: calibra a AGL de repouso (a origem fica acima dos esquis/rodas). Pairar parado perto do
 		// chao (efeito solo) nao conta: exige motor desligado ou AGL muito baixa.
 		m_fGroundAgl = DEFAULT_GROUND_AGL;
@@ -125,6 +131,8 @@ class ARC_FlightGuidance
 	{
 		if (m_eSpecial != ARC_EFlightMode.NONE)
 			return m_eSpecial;
+		if (m_bAttackOn && flightCamera)
+			return ARC_EFlightMode.ATTACK;
 		if (m_eLock == ARC_ELock.HOVER)
 			return ARC_EFlightMode.HOVER_LOCK;
 		if (m_eLock == ARC_ELock.ALT)
@@ -246,6 +254,13 @@ class ARC_FlightGuidance
 		t.m_fMaxRoll = cfg.maxRollDeg;
 		t.m_fYaw = tm.m_fYaw;
 		bool flightCamera = assists.flightCamera && !autopilot;
+		// modo ataque (D-72): so no voo pela camera, fora do pouso e com o jogador no piloto
+		bool attack = flightCamera && it.m_bAttack && !m_bGrounded && m_eSpecial == ARC_EFlightMode.NONE;
+		m_bAttackOn = attack;
+		if (attack || it.m_bAttack)
+			m_fSinceAttack = 0;
+		else
+			m_fSinceAttack += dt;
 
 		if (m_eSpecial == ARC_EFlightMode.ORBIT)
 		{
@@ -311,17 +326,34 @@ class ARC_FlightGuidance
 		bool axesPedal = false;
 		if (flightCamera)
 		{
-			UpdateSpeedWanted(it, cfg, dt);
 			HeadingTo(it.GuideYaw(), tm, cfg, t);
-			t.m_vHorizVel = tm.m_vFwdFlat * m_fSpeedWanted + tm.m_vRightFlat * (it.m_fLatIn * cfg.maxLateralMs);
+			if (attack)
+			{
+				// o nariz segue a mira; ao soltar, o voo segue na velocidade em que estiver
+				t.m_bPitchHold = true;
+				t.m_fPitchHold = it.GuidePitch();
+				t.m_vHorizVel = tm.m_vFwdFlat * tm.m_fFwdSpeed + tm.m_vRightFlat * (it.m_fStrafeIn * cfg.maxLateralMs);
+				m_fSpeedWanted = Math.Clamp(tm.m_fFwdSpeed, 0, cfg.maxSpeedKmh / 3.6);
+				if (m_eLock == ARC_ELock.HOVER)
+					m_eLock = ARC_ELock.ALT;   // a posicao nao fica com o nariz baixo; a altitude fica
+			}
+			else
+			{
+				UpdateSpeedWanted(it, cfg, dt);
+				// A/D giram a mira (Read); o deslize lateral e Q/E (D-72)
+				t.m_vHorizVel = tm.m_vFwdFlat * m_fSpeedWanted + tm.m_vRightFlat * (it.m_fStrafeIn * cfg.maxLateralMs);
+			}
 			axesCyclic = true;
 			axesPedal = true;
 		}
 
 		if (m_eLock == ARC_ELock.HOVER)
 		{
-			// W/S/A/D soltam a posicao (fica a de altitude)
-			if (Math.AbsFloat(it.m_fFwdIn) > 0.1 || Math.AbsFloat(it.m_fLatIn) > 0.1)
+			// W/S/A/D soltam a posicao (fica a de altitude); com a camera, A/D so giram e o deslize e Q/E
+			float sideIn = it.m_fLatIn;
+			if (flightCamera)
+				sideIn = it.m_fStrafeIn;
+			if (Math.AbsFloat(it.m_fFwdIn) > 0.1 || Math.AbsFloat(sideIn) > 0.1)
 			{
 				m_eLock = ARC_ELock.ALT;
 				m_fSpeedWanted = Math.Max(0, tm.m_fFwdSpeed);
@@ -360,7 +392,7 @@ class ARC_FlightGuidance
 			t.m_fVSpeed = AltHold(m_AltPid, m_fAltLock, tm.m_fAsl, cfg, dt);
 			axesColl = true;
 		}
-		else if (flightCamera && tm.m_fHorizSpeed > CRUISE_MS && Math.AbsFloat(it.GuidePitch()) > PITCH_DEADZONE)
+		else if (flightCamera && !attack && tm.m_fHorizSpeed > CRUISE_MS && Math.AbsFloat(it.GuidePitch()) > PITCH_DEADZONE)
 		{
 			// a camera inclinada sobe/desce em cruzeiro
 			float pitch = it.GuidePitch() - ARC_FlightMath.Sign(it.GuidePitch()) * PITCH_DEADZONE;
@@ -415,7 +447,11 @@ class ARC_FlightGuidance
 			}
 		}
 		// enquanto o mod escreve o ciclico, as acoes vanilla mostram o que ele escreveu: so as teclas do jogador contam
-		float playerCyclic = Math.Max(Math.AbsFloat(it.m_fFwdIn), Math.AbsFloat(it.m_fLatIn));
+		// com a camera, A/D so giram (D-72): o lado do manche e Q/E
+		float sideCyclic = it.m_fLatIn;
+		if (flightCamera)
+			sideCyclic = it.m_fStrafeIn;
+		float playerCyclic = Math.Max(Math.AbsFloat(it.m_fFwdIn), Math.AbsFloat(sideCyclic));
 		if (!(m_iLastAxes & ARC_EHeliAxis.CYCLIC))
 			playerCyclic = Math.Max(playerCyclic, it.m_fPlayerCyclic);
 		// sem a camera, o mouse vai ao ciclico vanilla: o movimento bruto (acao propria) devolve o ciclico ao jogador
@@ -555,7 +591,8 @@ class ARC_FlightGuidance
 			if (tm.m_fAgl >= cfg.gpiAglM || tm.m_fHorizSpeed >= 8)
 				return false;
 			bool down = it.m_fClimbIn < -0.1;
-			bool byCamera = flightCamera && m_fSpeedWanted < 0.5 && it.GuidePitch() < -20;
+			// soltar o ataque com a mira baixa nao vira pouso na hora (revisao de 12/12)
+			bool byCamera = flightCamera && m_fSinceAttack > ATTACK_LAND_GRACE && m_fSpeedWanted < 0.5 && it.GuidePitch() < -20;
 			if (!flightCamera && tm.m_fVSpeed < -0.5)
 				down = true;
 			if (!down && !byCamera)
@@ -629,7 +666,11 @@ class ARC_FlightGuidance
 		t.m_fVSpeed = Math.Max(t.m_fVSpeed, -maxDescent);
 		if (tm.m_fAgl < cfg.finalAglM)
 		{
-			t.m_vHorizVel = tm.m_vFwdFlat * (it.m_fFwdIn * 2) + tm.m_vRightFlat * (it.m_fLatIn * 2);
+			// com a camera, A/D giram e o deslize e Q/E (D-72); sem ela, A/D deslizam
+			float sideIn = it.m_fLatIn;
+			if (flightCamera)
+				sideIn = it.m_fStrafeIn;
+			t.m_vHorizVel = tm.m_vFwdFlat * (it.m_fFwdIn * 2) + tm.m_vRightFlat * (sideIn * 2);
 			m_fSpeedWanted = Math.Min(m_fSpeedWanted, 2);
 			float f = Math.Clamp(tm.m_fAgl / cfg.finalAglM, 0, 1);
 			t.m_fMaxPitch = Math.Lerp(3, cfg.maxPitchDeg, f);

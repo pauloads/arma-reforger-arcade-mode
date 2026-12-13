@@ -370,3 +370,4 @@ Correções dos testes de jogo de 12/12/2026:
 - Ajustes da `D-71`: curva até 60° e marcadores de esquadrão inimigo (`ARC_EnemyIntel`).
 - Pendente de medir no log `Tune`: perda de altura em curva de 60°. Não há compensação `1/cos(rolagem)` no coletivo; o integrador do PID de velocidade vertical é quem corrige.
 - O operador `%` não existe no Enforce Script: use `h - (h / n) * n`.
+- `D-72` (segundo teste de 12/12): A/D fazem curva e Q/E deslizam; modo ataque no botão do meio (`ARC_AerAttack`, `ARC_HeliTarget.m_bPitchHold`); retícula com rótulo e pontos. O botão do meio é `mouse:button2` e os laterais são `mouse:button3`/`button4` (nomes conferidos no `chimeraInputCommon.conf` vanilla). Mouses cujos botões laterais o Windows não reconhece precisam do programa do fabricante, mapeando o botão para "clique do meio".

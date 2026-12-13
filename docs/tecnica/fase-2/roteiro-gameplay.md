@@ -10,10 +10,12 @@ Teclas do voo (só no assento do piloto, com a escaramuça em andamento, porque 
 | Tecla | O que faz |
 |---|---|
 | W / S | Acelera / reduz (soltar mantém a velocidade) |
-| A / D | Desliza de lado |
+| A / D | Curva para a esquerda / direita (giram a mira, como o mouse) |
+| Q / E | Desliza de lado |
 | Shift / Ctrl | Sobe / desce |
 | Mouse | Para onde a aeronave vai (a câmera fica presa no mundo) |
 | Alt (olhar livre) | Olha em volta sem mudar o rumo |
+| Botão do meio do mouse (segurar), ou botões laterais 4/5 | Modo ataque: o nariz aponta para o círculo (vermelho, "MIRA"); a altitude fica; ao soltar, volta o voo normal |
 | H (toque) | Trava a altitude |
 | H (segurar) | Trava o pairar |
 | G | Órbita no ponto mirado (ou no marcador do mapa) |

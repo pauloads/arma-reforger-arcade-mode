@@ -114,6 +114,9 @@ class ARC_CfgFlight
 	float headingGain = 1.5;               // taxa pedida por grau de erro de rumo (1/s)
 	float pathPitchGain = 1.0;
 	float aimSensitivity = 1.0;
+	// usuario, 12/12: A/D fazem curva no voo pela camera (giram a mira); o deslize lateral foi para Q/E (D-72)
+	float keyTurnRateDegS = 40;
+	float keyTurnLeadDeg = 30;             // quanto a mira das teclas pode andar a frente do nariz
 	float lockLongPressSec = 0.5;
 	float orbitRadiusM = 300;
 	float orbitRadiusMinM = 150;
@@ -176,6 +179,8 @@ class ARC_CfgFlight
 		maxLateralMs = ARC_CfgCheck.ClampF(maxLateralMs, 2, 20, "flight.maxLateralMs");
 		maxClimbMs = ARC_CfgCheck.ClampF(maxClimbMs, 2, 20, "flight.maxClimbMs");
 		maxYawRateDegS = ARC_CfgCheck.ClampF(maxYawRateDegS, 10, 90, "flight.maxYawRateDegS");
+		keyTurnRateDegS = ARC_CfgCheck.ClampF(keyTurnRateDegS, 5, 120, "flight.keyTurnRateDegS");
+		keyTurnLeadDeg = ARC_CfgCheck.ClampF(keyTurnLeadDeg, 5, 90, "flight.keyTurnLeadDeg");
 		headingGain = ARC_CfgCheck.ClampF(headingGain, 0.2, 10, "flight.headingGain");
 		pathPitchGain = ARC_CfgCheck.ClampF(pathPitchGain, 0, 2, "flight.pathPitchGain");
 		aimSensitivity = ARC_CfgCheck.ClampF(aimSensitivity, 0.1, 5, "flight.aimSensitivity");

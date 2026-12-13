@@ -283,9 +283,9 @@ class ARC_FlightModule : ARC_GlobalModule
 			im.ActivateContext("ARC_FlightAutoContext");
 		bool lockedCam = pilot && assists.flightCamera && cfg.cameraLock && !frozen;
 		if (pilot)
-			m_Intent.Read(im, player, frozen, lockedCam, cfg.aimSensitivity);   // o olhar livre e tratado dentro do Read
+			m_Intent.Read(im, player, frozen, lockedCam, cfg, tm.m_fYaw, dt);   // o olhar livre e tratado dentro do Read
 		else
-			m_Intent.Read(im, player, true, false, cfg.aimSensitivity);
+			m_Intent.Read(im, player, true, false, cfg, tm.m_fYaw, dt);
 
 		if (!frozen)
 			HandleKeys(im, cfg, assists, tm, player, vehicle, dt);
@@ -723,9 +723,10 @@ class ARC_FlightModule : ARC_GlobalModule
 		GetGame().GetWorld().GetCurrentCamera(cam);
 		vector wanted = ARC_FlightIntent.DirOf(m_Intent.GuideYaw(), m_Intent.GuidePitch());
 		vector real = tm.m_vFwd;
-		if (tm.m_vVel.Length() > 3)
-			real = tm.m_vVel.Normalized();
-		m_Hud.UpdateReticles(pilot && assists.flightCamera && mode != ARC_EFlightMode.NONE, cam[3], wanted, m_Intent.m_bFreeLook, tm.m_vPos, real);
+		bool attack = mode == ARC_EFlightMode.ATTACK;
+		if (!attack && tm.m_vVel.Length() > 3)
+			real = tm.m_vVel.Normalized();   // no ataque, a cruz e o nariz (onde as armas fixas apontam)
+		m_Hud.UpdateReticles(pilot && assists.flightCamera && mode != ARC_EFlightMode.NONE, cam[3], wanted, m_Intent.m_bFreeLook, tm.m_vPos, real, attack);
 
 		string line = "";
 		if (pilot && mode != ARC_EFlightMode.NONE)
@@ -777,6 +778,7 @@ class ARC_FlightModule : ARC_GlobalModule
 			case ARC_EFlightMode.AUTOLAND: return ARC_Loc.T("aer.mode_autoland");
 			case ARC_EFlightMode.ORBIT: return string.Format(ARC_Loc.T("aer.mode_orbit"), Math.Round(m_Guide.m_fOrbitRadius), Math.Round(m_Guide.m_fOrbitAgl));
 			case ARC_EFlightMode.LEVEL: return ARC_Loc.T("aer.mode_level");
+			case ARC_EFlightMode.ATTACK: return ARC_Loc.T("aer.mode_attack");
 		}
 		return "";
 	}
