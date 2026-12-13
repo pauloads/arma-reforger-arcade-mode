@@ -311,6 +311,10 @@ class ARC_FlightModule : ARC_GlobalModule
 			return;
 		}
 		m_Guide.Step(m_Intent, tm, cfg, assists, !pilot, dt, m_Target);
+		// ataque ligado que o guia nao aceitou (fora do piloto, pouso, orbita): desliga, para nao voltar sozinho depois.
+		// No chao ele fica armado e vale na decolagem. Fora do piloto, o Read nao mexe no ataque: e este teste que desliga.
+		if (m_Intent.m_bAttack && !frozen && !(pilot && m_Guide.IsGrounded()) && m_Guide.GetMode(assists.flightCamera && pilot) != ARC_EFlightMode.ATTACK)
+			m_Intent.m_bAttack = false;
 		if (!m_Guide.m_sUnlockedMsg.IsEmpty())
 			m_Runtime.GetNotify().Show(ARC_Loc.T(m_Guide.m_sUnlockedMsg), 1.5);
 		if (m_Guide.m_bTouchdownEvent)

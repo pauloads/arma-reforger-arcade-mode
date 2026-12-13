@@ -9,7 +9,7 @@ class ARC_FlightIntent
 	float m_fFwdIn;           // -1..1 (W - S)
 	float m_fLatIn;           // -1..1 (D - A); no voo pela camera, A/D giram a mira (D-72)
 	float m_fStrafeIn;        // -1..1 (E - Q): deslize lateral no voo pela camera (D-72)
-	bool m_bAttack;           // botao do meio (ou laterais) seguro: modo ataque, o nariz segue a mira (D-72)
+	bool m_bAttack;           // modo ataque ligado (clique no botao do meio ou laterais alterna): o nariz segue a mira (D-72)
 	float m_fClimbIn;         // -1..1 (Shift - Ctrl)
 	float m_fPlayerCyclic;    // maior |valor| das acoes vanilla de ciclico (E4: o jogador mexe no manche?)
 	float m_fMouseMove;       // |movimento bruto do mouse| (ARC_AerMouseX/Y): nao inclui o que o mod escreve
@@ -74,7 +74,6 @@ class ARC_FlightIntent
 			m_fFwdIn = 0;
 			m_fLatIn = 0;
 			m_fStrafeIn = 0;
-			m_bAttack = false;
 			m_fClimbIn = 0;
 			m_bHaveLastLook = false;
 			return;
@@ -83,7 +82,11 @@ class ARC_FlightIntent
 		m_fLatIn = Math.Clamp(im.GetActionValue("ARC_AerRight") - im.GetActionValue("ARC_AerLeft"), -1, 1);
 		m_fClimbIn = Math.Clamp(im.GetActionValue("ARC_AerUp") - im.GetActionValue("ARC_AerDown"), -1, 1);
 		m_fStrafeIn = Math.Clamp(im.GetActionValue("ARC_AerStrafeRight") - im.GetActionValue("ARC_AerStrafeLeft"), -1, 1);
-		m_bAttack = lockedCamera && im.GetActionValue("ARC_AerAttack") > 0.5;
+		// usuario, 12/12: segurar o botao do meio cansa; um clique liga, outro desliga
+		if (!lockedCamera)
+			m_bAttack = false;
+		else if (im.GetActionTriggered("ARC_AerAttack"))
+			m_bAttack = !m_bAttack;
 		// com a camera vanilla (mira = camera), A/D nao giram a mira: continuam deslizando
 		if (!lockedCamera)
 			m_fStrafeIn = Math.Clamp(m_fStrafeIn + m_fLatIn, -1, 1);

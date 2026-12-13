@@ -15,7 +15,7 @@ enum ARC_EFlightMode
 	AUTOLAND,     // AER-04
 	ORBIT,        // AER-03
 	LEVEL,        // AER-03 (piloto automatico reto e nivelado)
-	ATTACK        // D-72: botao do meio seguro, o nariz segue a mira (adianta parte do AER-16)
+	ATTACK        // D-72: clique no botao do meio liga/desliga, o nariz segue a mira (adianta parte do AER-16)
 }
 
 enum ARC_ELock
