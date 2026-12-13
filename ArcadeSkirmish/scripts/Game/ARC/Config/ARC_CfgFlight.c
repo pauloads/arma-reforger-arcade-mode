@@ -144,6 +144,7 @@ class ARC_CfgFlight
 	float intelUpdateSec = 3;
 	float intelErrorM = 50;
 	float intelMinDistM = 100;             // mais perto que isso, o marcador some (o erro engana)
+	float intelContactM = 300;             // inimigo a ate isso de um esquadrao aliado conta como informado (0 = so percepcao)
 
 	ref ARC_CfgFlightPid pid = new ARC_CfgFlightPid();
 	ref ARC_CfgFlightPhysics physics = new ARC_CfgFlightPhysics();
@@ -212,6 +213,7 @@ class ARC_CfgFlight
 		intelUpdateSec = ARC_CfgCheck.ClampF(intelUpdateSec, 1, 30, "flight.intelUpdateSec");
 		intelErrorM = ARC_CfgCheck.ClampF(intelErrorM, 0, 300, "flight.intelErrorM");
 		intelMinDistM = ARC_CfgCheck.ClampF(intelMinDistM, 0, 1000, "flight.intelMinDistM");
+		intelContactM = ARC_CfgCheck.ClampF(intelContactM, 0, 1500, "flight.intelContactM");
 		if (!pid)
 			pid = new ARC_CfgFlightPid();
 		if (!physics)

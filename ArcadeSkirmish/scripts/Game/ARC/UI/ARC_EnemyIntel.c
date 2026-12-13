@@ -92,6 +92,8 @@ class ARC_EnemyIntel
 		if (!director)
 			return;
 		string mine = director.GetPlayerFaction();
+		if (mine.IsEmpty())
+			return;   // sem faccao do jogador, todo esquadrao pareceria inimigo
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 
 		// esquadroes inimigos percebidos por algum aliado: a visao mais recente de cada um
@@ -136,6 +138,40 @@ class ARC_EnemyIntel
 				}
 			}
 		}
+		int bySight = known.Count();
+
+		// contato por proximidade (teste de 13/12: a pe, os marcadores sumiam). O jogo reduz a simulacao da IA
+		// longe da camera (LOD a cada 100 m, SCR_AIGroup.c:118): a percepcao dos aliados distantes para de
+		// atualizar e o alvo envelhece. Esquadrao inimigo a ate intelContactM de um esquadrao aliado conta como
+		// informado, na posicao atual do lider (o erro fixo continua).
+		if (cfg.intelContactM > 0)
+		{
+			float c2 = cfg.intelContactM * cfg.intelContactM;
+			array<vector> allyPos = {};
+			foreach (ARC_Squad a : director.GetSquads())
+			{
+				if (a.m_sFaction == mine && a.GetLeader())   // sem lider, GetPosition cai no alvo da ordem (posicao velha)
+					allyPos.Insert(a.GetPosition());
+			}
+			foreach (ARC_Squad en : director.GetSquads())
+			{
+				if (en.m_sFaction == mine || !en.GetLeader() || known.Find(en) >= 0)
+					continue;
+				vector ep = en.GetPosition();
+				foreach (vector ap : allyPos)
+				{
+					if (vector.DistanceSq(ap, ep) <= c2)
+					{
+						known.Insert(en);
+						seenPos.Insert(ep);
+						seenAge.Insert(0);
+						break;
+					}
+				}
+			}
+		}
+		if (ARC_Log.IsDebug("AER"))
+			ARC_Log.Debug("AER", string.Format("Intel squads=%1 sight=%2 contact=%3", known.Count(), bySight, known.Count() - bySight));
 
 		foreach (int i, ARC_Squad e : known)
 		{
