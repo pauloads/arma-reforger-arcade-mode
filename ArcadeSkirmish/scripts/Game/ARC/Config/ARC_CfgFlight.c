@@ -104,13 +104,13 @@ class ARC_CfgFlight
 	bool touchHook = true;                 // P9: ProcessCollision com m_fDamageShare = 0
 
 	float maxPitchDeg = 30;
-	float maxRollDeg = 35;
+	float maxRollDeg = 60;                 // usuario, 12/12: curva mais rapida (spec: 35)
 	float minCruiseAglM = 15;
 	float maxSpeedKmh = 200;
 	float speedRateKmhPerSec = 25;
 	float maxLateralMs = 8;
 	float maxClimbMs = 8;
-	float maxYawRateDegS = 30;
+	float maxYawRateDegS = 45;
 	float headingGain = 1.5;               // taxa pedida por grau de erro de rumo (1/s)
 	float pathPitchGain = 1.0;
 	float aimSensitivity = 1.0;
@@ -135,6 +135,11 @@ class ARC_CfgFlight
 	int landTracesPerTick = 24;
 	float groundAglMaxM = 1.5;             // AGL maxima da aeronave parada no chao (motor ligado); a E0 mede a real
 	float mouseTakeover = 2;               // movimento bruto do mouse que devolve o ciclico ao jogador (pouso sem camera)
+	// esquadroes inimigos percebidos por aliados, no HUD do piloto (usuario, 12/12/2026)
+	bool enemyIntel = true;
+	float intelMaxAgeSec = 60;
+	float intelUpdateSec = 3;
+	float intelErrorM = 50;
 
 	ref ARC_CfgFlightPid pid = new ARC_CfgFlightPid();
 	ref ARC_CfgFlightPhysics physics = new ARC_CfgFlightPhysics();
@@ -197,6 +202,9 @@ class ARC_CfgFlight
 		landTracesPerTick = ARC_CfgCheck.ClampI(landTracesPerTick, 4, 64, "flight.landTracesPerTick");
 		groundAglMaxM = ARC_CfgCheck.ClampF(groundAglMaxM, 0.3, 4, "flight.groundAglMaxM");
 		mouseTakeover = ARC_CfgCheck.ClampF(mouseTakeover, 0.1, 100, "flight.mouseTakeover");
+		intelMaxAgeSec = ARC_CfgCheck.ClampF(intelMaxAgeSec, 5, 600, "flight.intelMaxAgeSec");
+		intelUpdateSec = ARC_CfgCheck.ClampF(intelUpdateSec, 1, 30, "flight.intelUpdateSec");
+		intelErrorM = ARC_CfgCheck.ClampF(intelErrorM, 0, 300, "flight.intelErrorM");
 		if (!pid)
 			pid = new ARC_CfgFlightPid();
 		if (!physics)

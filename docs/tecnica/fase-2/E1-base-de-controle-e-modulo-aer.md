@@ -361,3 +361,12 @@ Terceira revisão (correções e mouse): 6 pontos, 5 corrigidos.
 - O limiar do mouse foi para o config.
 
 O ponto não corrigido é cosmético: cancelar uma troca de assento pendente na soltura só para de registrar a troca no log. Risco a conferir no jogo: as ações de mouse do contexto de voo não podem tirar o mouse do vanilla (passo 8 do roteiro).
+
+Correções dos testes de jogo de 12/12/2026:
+- Mira: no assento do piloto, as ações `CharacterAim*`/`Freelook*` chegam zeradas. A mira passou a usar `ARC_AerMouseX/Y`.
+- Olhar livre: `IsFreeLookEnabled()` fica verdadeiro o voo inteiro no assento do piloto, e isso congelava a mira. O olhar livre do mod passou a ser a ação vanilla `Freelook` (segurar Alt).
+- HUD: os glifos "◯"/"◆" não aparecem na fonte do jogo e foram trocados por "O"/"X"; o marcador de inimigo é "V".
+- No chão, o mod não segura mais o cíclico: o Mi-8 pousa de nariz alto, e segurar a atitude ali levava o cíclico todo para a frente. Ao soltar o cíclico, o mod escreve 0 uma vez.
+- Ajustes da `D-71`: curva até 60° e marcadores de esquadrão inimigo (`ARC_EnemyIntel`).
+- Pendente de medir no log `Tune`: perda de altura em curva de 60°. Não há compensação `1/cos(rolagem)` no coletivo; o integrador do PID de velocidade vertical é quem corrige.
+- O operador `%` não existe no Enforce Script: use `h - (h / n) * n`.

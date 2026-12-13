@@ -289,9 +289,11 @@ class ARC_FlightGuidance
 			{
 				if (!flightCamera && ARC_Util.Now() >= m_fMinCollectiveUntil)
 					return;   // sem a camera, so o coletivo ao minimo por 1 s depois do toque; depois, voo vanilla
+				// no chao o ciclico fica neutro: segurar a atitude ali (Mi-8 pousa de nariz alto) jogava o ciclico
+				// todo para a frente (teste de 12/12) e a decolagem saia inclinada
 				t.m_iAxes = ARC_EHeliAxis.COLLECTIVE;
 				if (flightCamera)
-					t.m_iAxes = ARC_EHeliAxis.ALL;
+					t.m_iAxes = ARC_EHeliAxis.COLLECTIVE | ARC_EHeliAxis.PEDAL;
 				t.m_vHorizVel = vector.Zero;
 				t.m_fVSpeed = -1;
 				t.m_fMaxPitch = 3;

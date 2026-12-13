@@ -31,9 +31,10 @@ class ARC_FlightHud
 		m_wRoot = ARC_UiKit.MakeRootFrame(ROOT_SORT);
 		if (!m_wRoot)
 			return;
-		m_wWanted = MakeSymbol("◯", 34, ARC_UiKit.COLOR_FRIENDLY);
+		// glifos ASCII: o teste de 12/12 nao mostrou o "◯" (a fonte do jogo nao tem o caractere)
+		m_wWanted = MakeSymbol("O", 40, ARC_UiKit.COLOR_FRIENDLY);
 		m_wReal = MakeSymbol("+", 30, ARC_UiKit.COLOR_TEXT);
-		m_wMarker = MakeSymbol("◆", 28, ARC_UiKit.COLOR_WARN);
+		m_wMarker = MakeSymbol("X", 30, ARC_UiKit.COLOR_WARN);
 		m_wMarkerDist = ARC_UiKit.MakeText(m_wRoot, 1, 0, 0, 0.5, 0, 0, 0, 16, 160, 24);
 		if (m_wMarkerDist)
 		{

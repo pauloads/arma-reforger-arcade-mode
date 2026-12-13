@@ -139,6 +139,9 @@ class ARC_StickActuator : ARC_HeliActuator
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected bool m_bZeroCyclic;
+
+	//------------------------------------------------------------------------------------------------
 	override void Apply(ARC_HeliTarget t, ARC_HeliTelemetry tm, float dt)
 	{
 		ARC_CfgFlight cfg = ARC_Runtime.Get().GetConfig().flight;
@@ -157,6 +160,9 @@ class ARC_StickActuator : ARC_HeliActuator
 		}
 		if ((m_iAxes & ARC_EHeliAxis.PEDAL) && !(prevAxes & ARC_EHeliAxis.PEDAL))
 			m_YawPid.Reset();
+		// ciclico solto agora (ex.: toque no chao): escreve 0 uma vez para nao ficar o ultimo valor
+		if ((prevAxes & ARC_EHeliAxis.CYCLIC) && !(m_iAxes & ARC_EHeliAxis.CYCLIC))
+			m_bZeroCyclic = true;
 		if ((m_iAxes & ARC_EHeliAxis.COLLECTIVE) && !(prevAxes & ARC_EHeliAxis.COLLECTIVE))
 			m_VsPid.Reset();
 
@@ -207,7 +213,15 @@ class ARC_StickActuator : ARC_HeliActuator
 	//------------------------------------------------------------------------------------------------
 	override void Write(ActionManager am)
 	{
-		if (!m_bBegun || !am || m_iAxes == 0)
+		if (!m_bBegun || !am)
+			return;
+		if (m_bZeroCyclic)
+		{
+			WritePair(am, "HelicopterCyclicForward", "HelicopterCyclicBack", 0);
+			WritePair(am, "HelicopterCyclicRight", "HelicopterCyclicLeft", 0);
+			m_bZeroCyclic = false;
+		}
+		if (m_iAxes == 0)
 			return;
 		if (m_iAxes & ARC_EHeliAxis.CYCLIC)
 		{

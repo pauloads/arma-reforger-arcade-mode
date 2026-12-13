@@ -28,6 +28,7 @@ class ARC_FlightModule : ARC_GlobalModule
 	protected ref ARC_PhysicsActuator m_Physics = new ARC_PhysicsActuator();
 	protected ref ARC_PhysicsActuator m_AutoPhysics = new ARC_PhysicsActuator();
 	protected ref ARC_FlightHud m_Hud = new ARC_FlightHud();
+	protected ref ARC_EnemyIntel m_Intel = new ARC_EnemyIntel();
 	protected ref ARC_SeatSwitcher m_Seats = new ARC_SeatSwitcher();
 	protected ref ARC_LandingZoneFinder m_Lz = new ARC_LandingZoneFinder();
 
@@ -73,6 +74,7 @@ class ARC_FlightModule : ARC_GlobalModule
 		if (m_Runtime && m_Runtime.GetEvents())
 			m_Runtime.GetEvents().m_OnPlayerBodyChanged.Remove(OnBodyChanged);
 		m_Hud.Destroy();
+		m_Intel.Destroy();
 		if (s_Instance == this)
 			s_Instance = null;
 	}
@@ -116,6 +118,7 @@ class ARC_FlightModule : ARC_GlobalModule
 		m_bLockDown = false;
 		m_eState = ARC_EFlightState.IDLE;
 		m_Hud.Destroy();
+		m_Intel.Destroy();
 		m_sCritical = "";
 		m_aAltHist.Clear();
 	}
@@ -381,6 +384,7 @@ class ARC_FlightModule : ARC_GlobalModule
 			m_Session.UnlockHead();
 		m_aAltHist.Clear();   // a queda de altura do alarme so conta dentro do piloto automatico
 		m_Hud.Destroy();
+		m_Intel.Destroy();
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -756,6 +760,9 @@ class ARC_FlightModule : ARC_GlobalModule
 			markerPos = m_Guide.m_vLandPoint;
 		}
 		m_Hud.UpdateMarker(marker, markerPos, tm.m_vPos);
+
+		// esquadroes inimigos informados pelos aliados: so com o jogador no piloto
+		m_Intel.Update(pilot, cfg, tm.m_vPos);
 	}
 
 	//------------------------------------------------------------------------------------------------

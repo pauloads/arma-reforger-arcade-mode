@@ -1,0 +1,207 @@
+// ARC_EnemyIntel.c — marcadores de esquadrão inimigo no HUD do helicóptero (pedido do usuário, 12/12/2026).
+// Um marcador por esquadrão inimigo que alguma IA aliada percebe (PerceptionComponent, alvos ENEMY vistos
+// há menos de flight.intelMaxAgeSec), como se a infantaria aliada informasse a posição. Posição do líder com
+// última posição vista (BaseTarget.GetLastSeenPosition, nunca a posição atual) e um erro fixo por esquadrão
+// (flight.intelErrorM). Padrão de percepção copiado de
+// Support/ARC_FireSupportModule.c:1008-1033 (TickEnemyInitiative), com os lados trocados.
+// Coleta a cada flight.intelUpdateSec; desenho por quadro (só projeção de até MAX_MARKERS textos).
+
+class ARC_EnemyIntel
+{
+	protected ref array<vector> m_aPos = {};
+	protected ref array<TextWidget> m_aIcon = {};
+	protected ref array<TextWidget> m_aDist = {};
+	protected Widget m_wRoot;
+	protected float m_fNextScan;
+
+	protected static const int MAX_MARKERS = 12;
+	protected static const int ALLY_SCAN_MAX = 60;   // percepções lidas por coleta
+	protected static const int ROOT_SORT = 9490;
+
+	//------------------------------------------------------------------------------------------------
+	//! Coleta (no intervalo) e desenha. 'show' = falso esconde tudo.
+	void Update(bool show, ARC_CfgFlight cfg, vector heliPos)
+	{
+		if (!show || !cfg.enemyIntel)
+		{
+			Hide();
+			return;
+		}
+		float now = ARC_Util.Now();
+		if (now >= m_fNextScan)
+		{
+			m_fNextScan = now + cfg.intelUpdateSec;
+			Scan(cfg);
+		}
+		Draw(heliPos);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Scan(ARC_CfgFlight cfg)
+	{
+		m_aPos.Clear();
+		ARC_Core core = ARC_Core.Get();
+		if (!core || !core.IsRunning())
+			return;
+		ARC_DirectorModule director = core.GetDirector();
+		if (!director)
+			return;
+		string mine = director.GetPlayerFaction();
+		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
+
+		// esquadroes inimigos percebidos por algum aliado: a visao mais recente de cada um
+		array<ARC_Squad> known = {};
+		array<vector> seenPos = {};
+		array<float> seenAge = {};
+		int scanned = 0;
+		foreach (ARC_Squad s : director.GetSquads())
+		{
+			if (s.m_sFaction != mine)
+				continue;
+			foreach (IEntity mem : s.m_aMembers)
+			{
+				if (!mem || mem == player || scanned >= ALLY_SCAN_MAX)
+					continue;
+				scanned++;
+				PerceptionComponent perc = PerceptionComponent.Cast(mem.FindComponent(PerceptionComponent));
+				if (!perc)
+					continue;
+				array<BaseTarget> targets = {};
+				perc.GetTargetsList(targets, ETargetCategory.ENEMY);
+				foreach (BaseTarget bt : targets)
+				{
+					if (!bt || bt.GetTimeSinceSeen() >= cfg.intelMaxAgeSec)
+						continue;
+					ARC_Squad enemy = director.FindSquadOf(bt.GetTargetEntity());
+					if (!enemy || enemy.m_sFaction == mine)
+						continue;
+					float age = bt.GetTimeSinceSeen();
+					int k = known.Find(enemy);
+					if (k < 0)
+					{
+						known.Insert(enemy);
+						seenPos.Insert(bt.GetLastSeenPosition());
+						seenAge.Insert(age);
+					}
+					else if (age < seenAge[k])
+					{
+						seenPos[k] = bt.GetLastSeenPosition();
+						seenAge[k] = age;
+					}
+				}
+			}
+		}
+
+		foreach (int i, ARC_Squad e : known)
+		{
+			if (m_aPos.Count() >= MAX_MARKERS)
+				break;
+			vector p = seenPos[i];
+			// erro fixo por esquadrao (derivado do id): o marcador nao pula a cada coleta
+			float ang = (e.m_iId * 137.5) * Math.DEG2RAD;
+			int h = e.m_iId * 7919;
+			h = h - (h / 100) * 100;   // sem operador % no Enforce
+			float r = cfg.intelErrorM * (0.4 + 0.6 * h / 100.0);
+			p[0] = p[0] + Math.Cos(ang) * r;
+			p[2] = p[2] + Math.Sin(ang) * r;
+			m_aPos.Insert(p);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Draw(vector heliPos)
+	{
+		if (!m_wRoot)
+			Create();
+		if (!m_wRoot)
+			return;
+		WorkspaceWidget ws = GetGame().GetWorkspace();
+		BaseWorld world = GetGame().GetWorld();
+		if (!ws || !world)
+			return;
+		for (int i = 0; i < MAX_MARKERS; i++)
+		{
+			TextWidget icon = m_aIcon[i];
+			TextWidget dist = m_aDist[i];
+			bool vis = false;
+			vector s;
+			if (i < m_aPos.Count())
+			{
+				s = ws.ProjWorldToScreen(m_aPos[i] + Vector(0, 2, 0), world);
+				vis = s[2] > 0;
+			}
+			if (icon)
+			{
+				icon.SetVisible(vis);
+				if (vis)
+					FrameSlot.SetPos(icon, s[0], s[1]);
+			}
+			if (dist)
+			{
+				dist.SetVisible(vis);
+				if (vis)
+				{
+					FrameSlot.SetPos(dist, s[0], s[1] + 20);
+					dist.SetText(string.Format("%1 m", Math.Round(vector.Distance(heliPos, m_aPos[i]))));
+				}
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void Create()
+	{
+		m_wRoot = ARC_UiKit.MakeRootFrame(ROOT_SORT);
+		if (!m_wRoot)
+			return;
+		for (int i = 0; i < MAX_MARKERS; i++)
+		{
+			TextWidget icon = ARC_UiKit.MakeText(m_wRoot, 1, 0, 0, 0.5, 0.5, 0, 0, 26, 40, 40);
+			if (icon)
+			{
+				FrameSlot.SetSizeToContent(icon, true);
+				icon.SetColor(Color.FromInt(ARC_UiKit.COLOR_ENEMY));
+				icon.SetText("V");   // "X" e o marcador da orbita/pouso
+				icon.SetVisible(false);
+			}
+			TextWidget dist = ARC_UiKit.MakeText(m_wRoot, 1, 0, 0, 0.5, 0, 0, 0, 14, 120, 20);
+			if (dist)
+			{
+				FrameSlot.SetSizeToContent(dist, true);
+				dist.SetColor(Color.FromInt(ARC_UiKit.COLOR_ENEMY));
+				dist.SetVisible(false);
+			}
+			m_aIcon.Insert(icon);
+			m_aDist.Insert(dist);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Hide()
+	{
+		m_aPos.Clear();
+		m_fNextScan = 0;
+		foreach (TextWidget t : m_aIcon)
+		{
+			if (t)
+				t.SetVisible(false);
+		}
+		foreach (TextWidget d : m_aDist)
+		{
+			if (d)
+				d.SetVisible(false);
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	void Destroy()
+	{
+		if (m_wRoot)
+			m_wRoot.RemoveFromHierarchy();
+		m_wRoot = null;
+		m_aIcon.Clear();
+		m_aDist.Clear();
+		m_aPos.Clear();
+		m_fNextScan = 0;
+	}
+}
