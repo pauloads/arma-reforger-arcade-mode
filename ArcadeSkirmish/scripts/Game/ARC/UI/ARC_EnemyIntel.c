@@ -36,8 +36,10 @@ class ARC_EnemyIntel
 		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
 		bool show = rt && core && core.IsRunning() && player && rt.GetSettings().assists.enemyIntel && !ARC_PanelMenu.IsPanelOpen();
 		// mapa aberto: a projecao pela camera do mundo cairia em lugar errado sobre o mapa (padrao de ARC_FireSupportMap.c:252)
-		SCR_MapEntity mapEnt = SCR_MapEntity.GetMapInstance();
-		if (mapEnt && mapEnt.IsOpen())
+		// Minimapa no HUD nao conta (teste de 13/12: o mod A3MiniMap abre o SCR_MapEntity em modo MINIMAP o tempo
+		// todo e os marcadores so apareciam com o minimapa suspenso, ao abrir menus ou o mapa). Filtro de modo como
+		// em ARC_FireSupportMap.OnMapOpen.
+		if (IsScreenMapOpen())
 			show = false;
 		if (!s_Instance)
 		{
@@ -51,6 +53,19 @@ class ARC_EnemyIntel
 			return;
 		}
 		s_Instance.Update(true, rt.GetConfig().flight, player.GetOrigin());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Mapa aberto cobrindo a tela (qualquer modo menos o minimapa do HUD). SCR_MapEntity.GetMapConfig, SCR_MapEntity.c:116.
+	protected static bool IsScreenMapOpen()
+	{
+		SCR_MapEntity mapEnt = SCR_MapEntity.GetMapInstance();
+		if (!mapEnt || !mapEnt.IsOpen())
+			return false;
+		MapConfiguration cfg = mapEnt.GetMapConfig();
+		if (cfg && cfg.MapEntityMode == EMapEntityMode.MINIMAP)
+			return false;
+		return true;
 	}
 
 	//------------------------------------------------------------------------------------------------
