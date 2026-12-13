@@ -18,13 +18,15 @@ Teclas do voo (só no assento do piloto, com a escaramuça em andamento, porque 
 | Botão do meio do mouse (clique), ou botões laterais 4/5 | Liga/desliga o modo ataque: o nariz aponta para o círculo (vermelho, "MIRA"); a altitude fica. Desliga sozinho no pouso, na órbita e ao sair do piloto |
 | H (toque) | Trava a altitude |
 | H (segurar) | Trava o pairar |
-| G | Órbita no ponto mirado (ou no marcador do mapa) |
+| N | Liga a órbita no ponto mirado (ou no marcador do mapa); outro N desliga e deixa a altitude travada |
 | I | Inverte o sentido da órbita |
 | Num8 / Num2 | Sobe / desce a altura da órbita |
 | Num6 / Num4 | Aumenta / diminui o raio da órbita |
 | U | Próximo assento (piloto → porta → outra porta → passageiro) |
 | Y | Volta ao piloto |
 | J | Pouso automático |
+
+Em qualquer lugar da escaramuça (a pé também), um "V" vermelho com a distância marca cada esquadrão inimigo que a IA aliada viu no último minuto (erro de ~50 m; some a menos de 100 m). Chave: F11 › "Inimigos avistados pelos aliados" (`D-73`).
 
 ## Parte A — prova técnica E0 (decide os padrões)
 

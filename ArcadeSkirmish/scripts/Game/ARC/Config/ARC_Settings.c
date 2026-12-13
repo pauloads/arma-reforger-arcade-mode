@@ -58,6 +58,7 @@ class ARC_Assists
 	bool radioSubtitles = true;          // ATM-02 (Fase 6)
 	bool squadRoster = true;             // INF-06 (E10, D-56)
 	bool autoZero = true;                // INF-07 (E10, D-57)
+	bool enemyIntel = true;              // D-73: inimigos avistados pelos aliados no HUD
 }
 
 //------------------------------------------------------------------------------------------------

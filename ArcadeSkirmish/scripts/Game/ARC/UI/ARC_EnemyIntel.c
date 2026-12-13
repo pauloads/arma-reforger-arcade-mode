@@ -1,4 +1,6 @@
-// ARC_EnemyIntel.c — marcadores de esquadrão inimigo no HUD do helicóptero (pedido do usuário, 12/12/2026).
+// ARC_EnemyIntel.c — marcadores de esquadrão inimigo no HUD, como um relato de rádio do time (pedidos do usuário,
+// 12/12/2026: primeiro no helicóptero, depois em todo lugar, D-73). Chave nas assistências (assists.enemyIntel).
+// Atualizado a cada quadro pelo ARC_Input (padrão do ARC_SquadRosterHud).
 // Um marcador por esquadrão inimigo que alguma IA aliada percebe (PerceptionComponent, alvos ENEMY vistos
 // há menos de flight.intelMaxAgeSec), como se a infantaria aliada informasse a posição. Posição do líder com
 // última posição vista (BaseTarget.GetLastSeenPosition, nunca a posição atual) e um erro fixo por esquadrão
@@ -13,10 +15,51 @@ class ARC_EnemyIntel
 	protected ref array<TextWidget> m_aDist = {};
 	protected Widget m_wRoot;
 	protected float m_fNextScan;
+	protected bool m_bHidden = true;
 
 	protected static const int MAX_MARKERS = 12;
 	protected static const int ALLY_SCAN_MAX = 60;   // percepções lidas por coleta
 	protected static const int ROOT_SORT = 9490;
+	protected static ref ARC_EnemyIntel s_Instance;
+
+	//------------------------------------------------------------------------------------------------
+	//! Chamado a cada quadro pelo ARC_Input. So na escaramuca, com a chave ligada e sem painel aberto.
+	static void StaticUpdate()
+	{
+		ARC_Runtime rt = ARC_Runtime.Get();
+		ARC_Core core = ARC_Core.Get();
+		if (!core && s_Instance)
+		{
+			StaticDestroy();   // mundo trocado sem EndSkirmish: nao reusa widgets do mundo anterior
+			return;
+		}
+		IEntity player = SCR_PlayerController.GetLocalControlledEntity();
+		bool show = rt && core && core.IsRunning() && player && rt.GetSettings().assists.enemyIntel && !ARC_PanelMenu.IsPanelOpen();
+		// mapa aberto: a projecao pela camera do mundo cairia em lugar errado sobre o mapa (padrao de ARC_FireSupportMap.c:252)
+		SCR_MapEntity mapEnt = SCR_MapEntity.GetMapInstance();
+		if (mapEnt && mapEnt.IsOpen())
+			show = false;
+		if (!s_Instance)
+		{
+			if (!show)
+				return;
+			s_Instance = new ARC_EnemyIntel();
+		}
+		if (!show)
+		{
+			s_Instance.Hide();
+			return;
+		}
+		s_Instance.Update(true, rt.GetConfig().flight, player.GetOrigin());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	static void StaticDestroy()
+	{
+		if (s_Instance)
+			s_Instance.Destroy();
+		s_Instance = null;
+	}
 
 	//------------------------------------------------------------------------------------------------
 	//! Coleta (no intervalo) e desenha. 'show' = falso esconde tudo.
@@ -33,6 +76,8 @@ class ARC_EnemyIntel
 			m_fNextScan = now + cfg.intelUpdateSec;
 			Scan(cfg);
 		}
+		m_bHidden = false;
+		m_fMinDist = cfg.intelMinDistM;
 		Draw(heliPos);
 	}
 
@@ -109,6 +154,8 @@ class ARC_EnemyIntel
 	}
 
 	//------------------------------------------------------------------------------------------------
+	protected float m_fMinDist = 100;
+
 	protected void Draw(vector heliPos)
 	{
 		if (!m_wRoot)
@@ -125,7 +172,8 @@ class ARC_EnemyIntel
 			TextWidget dist = m_aDist[i];
 			bool vis = false;
 			vector s;
-			if (i < m_aPos.Count())
+			// perto demais o erro de posicao engana (o marcador pode cair atras do jogador); ali ele ve o inimigo
+			if (i < m_aPos.Count() && vector.Distance(heliPos, m_aPos[i]) >= m_fMinDist)
 			{
 				s = ws.ProjWorldToScreen(m_aPos[i] + Vector(0, 2, 0), world);
 				vis = s[2] > 0;
@@ -179,6 +227,9 @@ class ARC_EnemyIntel
 	//------------------------------------------------------------------------------------------------
 	void Hide()
 	{
+		if (m_bHidden)
+			return;   // ja escondido: nada a fazer a cada quadro
+		m_bHidden = true;
 		m_aPos.Clear();
 		m_fNextScan = 0;
 		foreach (TextWidget t : m_aIcon)

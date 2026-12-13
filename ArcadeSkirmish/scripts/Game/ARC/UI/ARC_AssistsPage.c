@@ -7,11 +7,11 @@
 class ARC_AssistsPage : ARC_Page
 {
 	protected static const float PANEL_W = 640;
-	protected static const float PANEL_H = 800;
+	protected static const float PANEL_H = 840;
 	protected static const float ROW_H = 40;
 	protected static const float TOP = 70;
-	protected static const int LANGUAGE_ROW = 15;   // indice do idioma = indice do botao no laco (ultima linha)
-	protected static const int ITEM_COUNT = 16;
+	protected static const int LANGUAGE_ROW = 16;   // indice do idioma = indice do botao no laco (ultima linha)
+	protected static const int ITEM_COUNT = 17;
 
 	protected Widget m_wMenuRoot;
 	protected ref array<ref ARC_UiButton> m_aToggles = {};
@@ -39,6 +39,7 @@ class ARC_AssistsPage : ARC_Page
 			case 12: return 6;   // radioSubtitles
 			case 13: return 1;   // squadRoster (E10, INF-06)
 			case 14: return 1;   // autoZero (E10, INF-07)
+			case 15: return 2;   // enemyIntel (D-73)
 		}
 		return 1;                // language
 	}
@@ -63,6 +64,7 @@ class ARC_AssistsPage : ARC_Page
 			case 12: return "radio_subtitles";
 			case 13: return "squad_roster";
 			case 14: return "auto_zero";
+			case 15: return "enemy_intel";
 		}
 		return "language";
 	}
@@ -189,6 +191,7 @@ class ARC_AssistsPage : ARC_Page
 			case 12: return a.radioSubtitles;
 			case 13: return a.squadRoster;
 			case 14: return a.autoZero;
+			case 15: return a.enemyIntel;
 		}
 		return false;
 	}
@@ -226,6 +229,8 @@ class ARC_AssistsPage : ARC_Page
 			a.squadRoster = v;
 		else if (i == 14)
 			a.autoZero = v;
+		else if (i == 15)
+			a.enemyIntel = v;
 	}
 
 	//------------------------------------------------------------------------------------------------

@@ -234,7 +234,7 @@ Também: `modules.aer = true` e `log.aer = ""`.
 | `ARC_AerLeft` / `ARC_AerRight` | `PILOT` | Valor | A / D | — | AER-01 (lateral) |
 | `ARC_AerUp` / `ARC_AerDown` | `PILOT` | Valor | Shift esquerdo / Ctrl esquerdo | — | AER-01 (subir e descer) |
 | `ARC_AerLock` | `PILOT` | Segurar (toque curto ou longo) | H | Num* | AER-02 |
-| `ARC_AerOrbit` | `PILOT` | Clique | G | Num/ | AER-03 (liga e desliga) |
+| `ARC_AerOrbit` | `PILOT` | Clique | N (era G; `D-73`) | Num/ | AER-03 (liga e desliga) |
 | `ARC_AerOrbitDir` | os dois | Clique | I | Num. | AER-03 (sentido) |
 | `ARC_AerOrbitUp` / `ARC_AerOrbitDown` | os dois | Clique | Num8 / Num2 | — | AER-03 (altura da órbita) |
 | `ARC_AerOrbitOut` / `ARC_AerOrbitIn` | os dois | Clique | Num6 / Num4 | — | AER-03 (raio) |

@@ -182,6 +182,7 @@ class ARC_LocTable
 		ARC_Loc.Add("zero.no_range", "— m", "— m");
 		ARC_Loc.Add("assist.squad_roster", "Lista do esquadrão", "Squad roster");
 		ARC_Loc.Add("assist.auto_zero", "Zeragem automática da mira", "Automatic sight zeroing");
+		ARC_Loc.Add("assist.enemy_intel", "Inimigos avistados pelos aliados", "Enemies spotted by allies");
 		// --- Fase 2 (AER-01..04) ---
 		ARC_Loc.Add("aer.session_on", "Voo assistido ligado", "Assisted flight on");
 		ARC_Loc.Add("aer.session_off", "Voo assistido desligado", "Assisted flight off");
@@ -205,6 +206,8 @@ class ARC_LocTable
 		ARC_Loc.Add("aer.mode_attack", "ATAQUE: o nariz segue a mira", "ATTACK: the nose follows the aim");
 		ARC_Loc.Add("aer.reticle_heading", "RUMO", "HEADING");
 		ARC_Loc.Add("aer.reticle_aim", "MIRA", "AIM");
+		ARC_Loc.Add("aer.orbit_off", "Órbita desligada", "Orbit off");
+		ARC_Loc.Add("aer.orbit_off_alt", "Órbita desligada · altitude travada (Shift/Ctrl soltam)", "Orbit off · altitude locked (Shift/Ctrl release it)");
 		ARC_Loc.Add("aer.orbit_no_point", "Nenhum ponto para orbitar", "No point to orbit");
 		ARC_Loc.Add("aer.no_autopilot", "Piloto automático desligado nas assistências", "Autopilot is off in assists");
 		ARC_Loc.Add("aer.critical", "DANO CRÍTICO! Aperte %1 para voltar aos controles", "CRITICAL DAMAGE! Press %1 to take the controls");

@@ -533,6 +533,7 @@ class ARC_Core
 		foreach (ARC_Module m : m_Registry.GetAll())
 			m.OnSkirmishEnd();
 		m_eState = ARC_ECoreState.IDLE;
+		ARC_EnemyIntel.StaticDestroy();
 		GetEvents().m_OnSkirmishEnded.Invoke();
 		ARC_Log.Info("CORE", "Skirmish ended");
 	}

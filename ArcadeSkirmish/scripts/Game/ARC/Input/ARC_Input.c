@@ -15,6 +15,7 @@ class ARC_Input
 		ARC_Core core = ARC_Core.Get();
 		ARC_WorldMarker.Update();   // E7 (INF-03-T5)
 		ARC_SquadRosterHud.Update();   // E10 (INF-06-T2, PRG-04-T4)
+		ARC_EnemyIntel.StaticUpdate();   // D-73: esquadroes inimigos avistados pelos aliados
 		ARC_FireSupportMap.StaticUpdate();   // E11 (ART-02-T6): so desenha com o mapa aberto
 
 		if (ARC_PanelMenu.IsPanelOpen())
