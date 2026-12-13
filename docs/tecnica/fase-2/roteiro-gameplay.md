@@ -20,8 +20,8 @@ Teclas do voo (só no assento do piloto, com a escaramuça em andamento, porque 
 | H (segurar) | Trava o pairar |
 | N | No piloto: liga a órbita no ponto mirado (ou no marcador do mapa); outro N desliga e deixa a altitude travada. Na porta: órbita no ponto mirado; com a órbita ativa, muda só o centro |
 | I | Inverte o sentido da órbita |
-| Num8 / Num2 | Sobe / desce a altura da órbita |
-| Num6 / Num4 | Aumenta / diminui o raio da órbita |
+| `.` / `,` (ou Num8 / Num2) | Sobe / desce a altura da órbita |
+| `ç` / `~` (ou Num6 / Num4) | Aumenta / diminui o raio da órbita (no teclado ABNT2: Ç ao lado do L, `~` logo à direita dele) |
 | U | Próximo assento (piloto → porta → outra porta → passageiro) |
 | Y | Volta ao piloto |
 | J | Pouso automático |
@@ -30,7 +30,7 @@ Em qualquer lugar da escaramuça (a pé também), um "V" vermelho com a distânc
 
 ## Parte A — prova técnica E0 (decide os padrões)
 
-Siga o pedido de teste da `E0-prova-tecnica-de-voo.md`, passos 1 a 12, **fora da escaramuça** (abrir o mundo sem iniciar). Fora da escaramuça o voo assistido não age, e a sonda (Num8) fica sozinha.
+Siga o pedido de teste da `E0-prova-tecnica-de-voo.md`, passos 1 a 12, **fora da escaramuça** (abrir o mundo sem iniciar). Fora da escaramuça o voo assistido não age, e a sonda (Num8, ou a tecla `]` ao lado do Enter para quem não tem teclado numérico) fica sozinha.
 
 ## Parte B — voo assistido (dentro da escaramuça)
 

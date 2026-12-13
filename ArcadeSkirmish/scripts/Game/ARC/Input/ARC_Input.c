@@ -67,7 +67,7 @@ class ARC_Input
 			if (im.GetActionTriggered("ARC_Debug5"))
 				ARC_Debug.Action5();   // E2: Insert
 			if (im.GetActionTriggered("ARC_DebugFlight"))
-				ARC_FlightProbe.Cycle();   // fase-2/E0 (AER-T0): Num8
+				ARC_FlightProbe.Cycle();   // fase-2/E0 (AER-T0): Num8 ou ] (KC_BACKSLASH, sem teclado numerico)
 		}
 	}
 
