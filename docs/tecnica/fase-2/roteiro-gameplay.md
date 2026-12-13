@@ -18,7 +18,7 @@ Teclas do voo (só no assento do piloto, com a escaramuça em andamento, porque 
 | Botão do meio do mouse (clique), ou botões laterais 4/5 | Liga/desliga o modo ataque: o nariz aponta para o círculo (vermelho, "MIRA"); a altitude fica. Desliga sozinho no pouso, na órbita e ao sair do piloto |
 | H (toque) | Trava a altitude |
 | H (segurar) | Trava o pairar |
-| N | Liga a órbita no ponto mirado (ou no marcador do mapa); outro N desliga e deixa a altitude travada |
+| N | No piloto: liga a órbita no ponto mirado (ou no marcador do mapa); outro N desliga e deixa a altitude travada. Na porta: órbita no ponto mirado; com a órbita ativa, muda só o centro |
 | I | Inverte o sentido da órbita |
 | Num8 / Num2 | Sobe / desce a altura da órbita |
 | Num6 / Num4 | Aumenta / diminui o raio da órbita |

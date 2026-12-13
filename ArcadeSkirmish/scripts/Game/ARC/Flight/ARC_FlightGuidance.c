@@ -194,6 +194,13 @@ class ARC_FlightGuidance
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! Muda so o centro da orbita ativa (raio, altura e sentido ficam). Usuario, 13/12: da porta.
+	void RecenterOrbit(vector center)
+	{
+		m_vOrbitCenter = center;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	void StartLevel(ARC_HeliTelemetry tm)
 	{
 		m_eSpecial = ARC_EFlightMode.LEVEL;

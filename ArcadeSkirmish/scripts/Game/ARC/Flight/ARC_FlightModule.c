@@ -440,6 +440,15 @@ class ARC_FlightModule : ARC_GlobalModule
 			else
 				StartOrbit(cfg, tm, vehicle);
 		}
+		// N fora do piloto (porta, passageiro): orbita no ponto mirado; com a orbita ativa, so muda o centro
+		// (usuario, 13/12: redesignar o centro da porta da metralhadora)
+		else if (!pilot && im.GetActionTriggered("ARC_AerOrbit") && !m_Guide.IsGrounded())   // no chao, a porta nao decola a aeronave
+		{
+			if (!assists.orbitAutopilot)
+				notify.Show(ARC_Loc.T("aer.no_autopilot"));
+			else
+				StartOrbit(cfg, tm, vehicle);
+		}
 
 		// ajustes da orbita (qualquer assento)
 		if (m_Guide.m_eSpecial == ARC_EFlightMode.ORBIT && !ARC_FlightProbe.IsActive())
@@ -537,6 +546,9 @@ class ARC_FlightModule : ARC_GlobalModule
 		ARC_AimResult aim = ARC_AimPoint.Compute(cfg.orbitMarkRangeM);
 		vector center;
 		bool ok = aim && aim.m_bHit;
+		// da porta, o raio sai da camera ao lado do casco: um acerto na propria aeronave (metralhadora, porta) nao vale
+		if (ok && (aim.m_HitEntity == vehicle || aim.m_Vehicle == vehicle || aim.m_fDistance < 30))
+			ok = false;
 		if (ok)
 			center = aim.m_vPos;
 		else
@@ -549,6 +561,13 @@ class ARC_FlightModule : ARC_GlobalModule
 		if (!ok)
 		{
 			m_Runtime.GetNotify().Show(ARC_Loc.T("aer.orbit_no_point"));
+			return;
+		}
+		if (m_Guide.m_eSpecial == ARC_EFlightMode.ORBIT)
+		{
+			m_Guide.RecenterOrbit(center);
+			m_Runtime.GetNotify().Show(ARC_Loc.T("aer.orbit_moved"), 2);
+			ARC_Log.Info("AER", string.Format("Orbit recenter center=%1", center));
 			return;
 		}
 		if (m_Guide.m_eSpecial == ARC_EFlightMode.AUTOLAND)

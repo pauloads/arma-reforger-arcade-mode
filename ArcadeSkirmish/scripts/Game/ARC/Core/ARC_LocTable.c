@@ -206,6 +206,7 @@ class ARC_LocTable
 		ARC_Loc.Add("aer.mode_attack", "ATAQUE: o nariz segue a mira", "ATTACK: the nose follows the aim");
 		ARC_Loc.Add("aer.reticle_heading", "RUMO", "HEADING");
 		ARC_Loc.Add("aer.reticle_aim", "MIRA", "AIM");
+		ARC_Loc.Add("aer.orbit_moved", "Órbita no novo ponto", "Orbit moved to the new point");
 		ARC_Loc.Add("aer.orbit_off", "Órbita desligada", "Orbit off");
 		ARC_Loc.Add("aer.orbit_off_alt", "Órbita desligada · altitude travada (Shift/Ctrl soltam)", "Orbit off · altitude locked (Shift/Ctrl release it)");
 		ARC_Loc.Add("aer.orbit_no_point", "Nenhum ponto para orbitar", "No point to orbit");
