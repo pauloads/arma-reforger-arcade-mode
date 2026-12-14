@@ -90,6 +90,7 @@
 - **Preço.** O `m_iPrice` vem de `req.price.*`, pela classe ou pela função.
 - **Nome.** O `m_sName` dos veículos é o nome do catálogo do jogo (o mesmo que a lista fixa mostra); o dos kits, a chave `req.kit_<função>`.
 - **Prefabs.** Vêm do `ARC_ContentCatalog` da facção do jogador (`Content/ARC_ContentCatalog.c:174-224`), com a classificação nova. Nenhum GUID no código: o `ARC_Resources.c` não muda.
+- **Gancho de variantes de kit (sabatina 9, PRG-01).** Para cada função, o `Build` pergunta `ARC_ProfileStore.IsUnlocked("kit.<ROLE>.variant")`, que é falso até a `fase-6/E3` (PRG-01-T6, que acrescenta o kit variante). O `ARC_ProfileStore` nasce na `fase-6/E1`; até lá, o gancho é um ponto só do `Build` que devolve falso.
 
 Log: `[ARC][REQ] Catalog kits=<n> vehicles=<n> squad=<0|1> extras=<n> hidden=<n> faction=<f>`. Para cada item escondido, `[ARC][REQ] Kit hidden role=<r> reason=<r>` ou `Vehicle hidden class=<c> reason=no_prefab`.
 

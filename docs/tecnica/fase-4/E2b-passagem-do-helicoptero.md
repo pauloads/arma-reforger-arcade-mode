@@ -29,6 +29,7 @@
 
 - **`D-113`:** o assento do piloto fica vazio durante toda a sessão destacada. Nenhum código desta etapa põe personagem no assento do piloto, nem o corpo antigo.
 - **No máximo uma sessão destacada (`D-114`).** Se já existe uma, a troca no ar é recusada (`reason=detached_busy`).
+- **Nota (sabatina 9, `D-155`):** a `D-114` passa a dizer "sem o jogador **no assento do piloto**" (em vez de "sem o jogador a bordo"): a sessão destacada admite o jogador como passageiro de uma aeronave de apoio (inserção da `fase-6-1/E6`). Nesta etapa nada muda: o jogador já saiu do corpo antigo.
 - **Só com o core em `RUNNING`.** `OnSkirmishDetached`, `DECIDED` sem recomeço e o fim da escaramuça soltam a destacada (`Release("scope")`). A aeronave cai como cairia sem o mod; registre se acontecer.
 - **Custo (`D-47`):** a destacada e a sessão do jogador, somadas, ficam abaixo de 0,3 ms por quadro, sem `TraceMove` por quadro. A busca de pouso usa o `ARC_LandingZoneFinder` em passos, como na Fase 2.
 - **Por quadro, só com sessão.** Sem sessão do jogador e sem destacada, o tick do `AER` continua saindo cedo.
@@ -112,6 +113,7 @@ class ARC_DetachedFlight
   - solta a sessão do jogador com `Release("detached")` **sem** devolver o controle ao vanilla (o freio e o motor ficam como estão);
   - chama `m_Detached.Start(...)`.
 - `bool IsDetachedOn(IEntity vehicle)` e `static ARC_DetachedFlight GetDetached()`.
+- **Nota (sabatina 9, `D-155`):** a `fase-6-1/E6` acrescenta ao `ARC_DetachedFlight` o modo `StartRoute(vehicle, points, altitudeAgl)` (rota da inserção) e, só nele, aceita `oldBody` nulo (aeronave de apoio que o jogador nunca pilotou). O `Start` desta etapa continua exigindo o corpo antigo.
 - **Tick.** `Tick(dt)`: depois do `DoTick` do jogador, `if (m_Detached.IsActive()) m_Detached.Step(dt, cfg)`. A saída cedo do `DoTick` ("jogador fora de helicóptero") **não** pula a destacada. O contador de custo (`m_iPerfMs`) soma os dois.
 - `Shutdown()` e `OnSkirmishDetached()` chamam também `m_Detached.Release(...)`.
 
@@ -186,7 +188,7 @@ Nenhuma chamada nova ao motor.
 | `swap.refused_no_seat` | Sem assento livre para deixar o piloto | No free seat to leave the pilot in |
 | `swap.handoff_notice` | A aeronave segue no piloto automático e vai pousar | The aircraft stays on autopilot and will land |
 
-`swap.handoff_notice` aparece 3 s depois da posse, pelo `ARC_Notify`.
+`swap.handoff_notice` aparece 3 s depois da posse, pelo `ARC_Notify`. **Rádio (`D-140`):** se a classe `ARC_Radio` (`fase-6/E1`) já existir no código, o aviso nasce como `ARC_Radio.Say(...)`; senão, no `Notify`, e a `fase-6/E4` o migra.
 
 ## 5. Critério → evidência no log
 

@@ -201,6 +201,7 @@ int AllowedSquadSize(string faction, int wanted, ARC_EBudgetMode mode = ARC_EBud
   - `PLAYER_REINFORCEMENT`: o ramo `forPlayerSquad` atual (`:173-177`), com `ExternalReserveTotal()` no lugar de `m_iExternalReserve`.
   - `PURCHASE`: `free = cap - ReservedSlots() - TotalAlive()`, `size = Math.Min(wanted, free)`, **sem** o teste de equilíbrio. Log DEBUG `[ARC][ESC] Budget mode=PURCHASE wanted=<n> allowed=<n>`.
   - O piso `squadSizeMin` (`:191-193`) vale nos três modos.
+  - **Nota (sabatina 9):** o piso não vale no modo `CREW` (`D-153`), criado na `fase-4-1/E1`.
 - `OnSkirmishEnd` limpa o mapa.
 - **Chamadores:**
   - `Player/ARC_BodySwapModule.c:468-481` e `Director/ARC_DirectorModule.c:474` passam a `ARC_EBudgetMode.PLAYER_REINFORCEMENT`;

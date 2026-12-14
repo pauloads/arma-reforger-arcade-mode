@@ -30,6 +30,7 @@
 - **Teto (`D-34`).** O `MSN` nunca cria IA, nunca pede onda nem desvio ao diretor e não muda o foco.
 - **Posição do alvo** = última vista pelo esquadrão, arredondada a `markerSnapM` (25 m). Nunca a posição real lida por script.
 - **§1.4.** O marcador não reage a acerto nem a morte: só muda quando a posição arredondada muda (a cada 10 s) e some no fim da missão.
+- **Rádio (`D-140`, sabatina 9).** Se a classe `ARC_Radio` (`fase-6/E1`) já existir no código, os textos de rádio desta etapa (o pedido `msn.request`, o lembrete e os fins `msn.expired`, `msn.refused`, `msn.failed`) nascem como `ARC_Radio.Say(...)`; senão, no `Notify`, e a `fase-6/E4` os migra.
 - **Só em `RUNNING`, uma missão por vez.** Fora da escaramuça, nada.
 - **O `AER` não conhece o `MSN`.** O `MSN` lê `ARC_FlightModule.GetPlayerAircraft` e o registro; nada no `Flight/` cita o `MSN`.
 - **Tick de 1 s.** Varredura de esquadrões em rodízio (`squadsPerTick` do diretor), sem `TraceMove`.

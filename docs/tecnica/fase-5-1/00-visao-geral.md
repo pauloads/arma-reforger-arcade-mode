@@ -27,7 +27,7 @@ Valem as seis regras da [`../fase-4/00-visao-geral.md`](../fase-4/00-visao-geral
 A mesma da Fase 5 (§0.1 de lá), com três diferenças:
 
 1. **Ramo.** No começo da sessão: `git checkout fase-5-1` e `git merge fase-5`. O merge corre só nesse sentido.
-2. **Portão.** Para a E1 em diante, confira as três peças: `grep -rn "class ARC_AircraftRegistry\|m_OnKillCredited\|class ARC_ReqModule" ArcadeSkirmish/scripts` (as três precisam aparecer; o nome da classe do `REQ` é o da `fase-4/E5`). Se faltar alguma, faça só a E0 e pare.
+2. **Portão.** Para a E1 em diante, confira as três peças: `grep -rn "class ARC_AircraftRegistry\|m_OnKillCredited\|class ARC_RequisitionModule" ArcadeSkirmish/scripts` (as três precisam aparecer; o arquivo e a classe do `REQ` são `Economy/ARC_RequisitionModule.c` e `ARC_RequisitionModule`, nomes da `fase-4/E1` e do `01` §3). Se faltar alguma, faça só a E0 e pare.
 3. **Commit.** Com os IDs das tarefas (`AER-09-T4: ...`).
 
 ### 0.2 Ferramentas que a fase acrescenta

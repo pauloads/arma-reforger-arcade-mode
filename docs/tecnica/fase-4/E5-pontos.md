@@ -65,7 +65,7 @@ int GetEarnedThisSkirmish();         // soma dos ganhos (para a tela de resultad
 ```
 
 `Earn`:
-1. `pts = Math.Round(basePts × cfg.req.earnMultiplier)`. Com `pts <= 0`, sai.
+1. `pts = Math.Round(basePts × cfg.req.earnMultiplier)`. Com `pts <= 0`, sai. **Sabatina 9 (`D-146`):** multiplica também por `ARC_MatchRules.PointsMult()` (1,0 até a `fase-6/E2`; o `ARC_MatchRules` nasce na `fase-6/E1`, e até lá o fator é 1,0).
 2. `m_Wallet.Add(pts, reason)`.
 3. Soma a `m_iEarned` e ao contador por motivo.
 4. Log `[ARC][REQ] Earn reason=<r> pts=<p> total=<t> <logExtra>`.

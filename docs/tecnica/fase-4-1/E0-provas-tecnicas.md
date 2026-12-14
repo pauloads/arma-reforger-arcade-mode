@@ -57,6 +57,7 @@ Sem ponto assim, `S16 SKIP no_point`. As granadas da S16 podem matar inimigos; i
 
 **IA da S18** (`D-34`):
 - passa por `AllowedSquadSize(playerFaction, 3, ARC_EBudgetMode.PURCHASE)`, se a Fase 4 E1 já estiver no código; senão, por `AllowedSquadSize(f, 3, PLAYER_REINFORCEMENT)`;
+  - **regra provisória (`D-153`, sabatina 9):** com o piso `squadSizeMin`, um pedido de 3 por esses modos sempre recebe 0. Por isso a sonda pede `max(n, squadSizeMin)` por `PURCHASE`, cria só `n` e reserva só `n`. Se o modo `CREW` já existir no código (`fase-4-1/E1`), use `AllowedSquadSize(playerFaction, 3, ARC_EBudgetMode.CREW)`;
 - fica com a reserva `SetExternalReserve("PRB", 3)` até o fim da prova;
 - sem vaga: `S18 SKIP no_budget`, e a prova repete em intensidade 0 num raio menor.
 

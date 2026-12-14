@@ -25,6 +25,7 @@
 ## Regras que valem nesta etapa
 
 - **§1.4 (`D-134`).** Nenhum texto, som ou efeito de "míssil despistado" ou de acerto. O alerta avisa a ameaça (travamento, disparo), nunca o resultado. Ao fim do míssil (qualquer resultado), o alerta só para.
+- **Rádio (`D-140`, sabatina 9).** Se a classe `ARC_Radio` (`fase-6/E1`) já existir no código, os textos de rádio desta etapa (o texto do alerta de míssil) nascem como `ARC_Radio.Say(...)`; senão, no `Notify`, e a `fase-6/E4` os migra.
 - **O `AER` não conhece o `AAA`**: o `AER` assina `m_OnMissileWarning` e escreve `m_OnFlareFired`; o `AAA` assina `m_OnFlareFired` e decide o engano.
 - **Só a aeronave do jogador, só na escaramuça** (`D-124`). Com `modules.aaa = false`: o despistador solta (visual e cargas) e nunca engana; não há alerta.
 - **Sem exceção de 10 Hz**: alerta e decisão a 5 Hz; só a leitura da tecla e o desenho por quadro.

@@ -179,7 +179,7 @@ protected bool m_bDecided;
 protected string m_sWinner;
 bool IsDecided();
 string GetWinner();
-void SetDecided(string winner);     // só o FRT chama; m_bDecided = true
+void SetDecided(string winner);     // o FRT ou, com ARC_MatchRules.m_bFrontDecides falso (sobrevivencia e caca ao oficial, fase-6-1/E5), o EVT; nunca os dois na mesma partida; m_bDecided = true
 void ClearDecided();                // contraofensiva
 ```
 

@@ -115,7 +115,7 @@ class ARC_WoundState
 **`StaticHijack(dm, ctx)`** (por acerto, sem alocação fora do primeiro dano):
 
 1. Acha ou cria o estado; se o personagem não se aplica, `return false`.
-2. Jogador: `ctx.damageValue *= wounds.playerDamageScale` (gancho da PRG-03, `D-99`; padrão 1,0 não muda nada).
+2. Jogador: `ctx.damageValue *= wounds.playerDamageScale` (gancho da PRG-03, `D-99`; padrão 1,0 não muda nada). **Sabatina 9 (`D-146`):** multiplica também por `ARC_MatchRules.PlayerDamageMult()` (1,0 até a `fase-6/E2`; o `ARC_MatchRules` nasce na `fase-6/E1`, e até lá o fator é 1,0).
 3. `m_LastInstigator = ctx.instigator`, `m_fLastDamageAt = agora`, `m_bBleeding = true` (o dano é de acerto; queda e fogo também sangram — registrar se a S7 mostrar outro `damageType` que não deveria).
 4. **Guarda** (só com o personagem em `ALIVE`; plano A): `pred = ctx.struckHitZone.ComputeEffectiveDamage(ctx, false)` **[doc online]**, `hp = GetDefaultHitZone().GetHealth()`. Se a zona é a cabeça (`ctx.struckHitZone == GetHeadHitZone()`) e `pred ≥ GetHeadHitZone().GetHealth() × (1 − wounds.headLethalMinFraction)`: **passa intacto** (morte imediata; a E5 conta `headKills`). Senão, se `pred × passRatio ≥ hp − floorAbs` (`passRatio` da S7, `floorAbs = wounds.floorHealth × GetMaxHealth()`): reduz `ctx.damageValue` na proporção para a vida parar em `floorHealth` e marca `m_bDownPending`.
 5. Plano B: aplica a `m_fHp` (`damageValue × struckHitZone.GetDamageMultiplier(damageType)` ÷ `GetMaxHealth()`), espelha e `return true` (descarta), salvo o tiro letal na cabeça, que passa.

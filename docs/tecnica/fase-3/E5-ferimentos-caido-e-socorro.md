@@ -81,6 +81,10 @@ int GetDeathCause(IEntity victim);      // mantém a causa por 5 s depois da mor
 bool WasDownedByPlayer(IEntity victim);
 ```
 
+**Notas da sabatina 9:**
+- `GetDownedTime(true)` (só o jogador) multiplica por `ARC_MatchRules.DownedMult()` (`D-146`; 1,0 até a `fase-6/E2`; o `ARC_MatchRules` nasce na `fase-6/E1`, e até lá o fator é 1,0).
+- A `fase-6-1/E4` acrescenta ao `ARC_WoundModule` o método público `ForceDowned(e, limitSec)` (tripulação do helicóptero abatido), pelo mesmo caminho de entrada no estado caído desta tarefa.
+
 ## INF-01-T8 — Tiro na cabeça
 
 No `StaticHijack` (E4, passo 4), quando o tiro na cabeça passa intacto por ser letal, marca `m_bHeadLethal = true`. No `StaticLifeState(ALIVE → DEAD)` com essa marca: `m_eDeathCause = HEAD`, log `Head kill (no downed) victim=<...>`, contador `headKills`. Nada mais: o vanilla mata e o crédito é `DIRECT` se foi o jogador.

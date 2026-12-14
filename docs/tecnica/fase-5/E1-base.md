@@ -211,6 +211,7 @@ class ARC_AircraftRegistry
 
 - **Quem entra (`D-126`):** a aeronave em que o jogador está, em qualquer assento, com `VehicleHelicopterSimulation`, no escopo (`D-124`: `flight.scope`). Registrada na primeira vez; a barra começa em `GetHealthScaled()` da aeronave. Log `[ARC][AER] Aircraft registered id=<id> prefab=<p> health=<v>`.
 - **Quem nunca entra:** o helicóptero de apoio da 4.1 (`D-113`; conferir pelo `SEQ`, se existir, com `ARC_Core.Get()` e teste de `null`) e qualquer aeronave sem o jogador a bordo.
+- **Aeronave de apoio, mesmo com o jogador a bordo (sabatina 9, `D-155`; a `D-126` passa a dizer "aeronave de apoio nunca entra no registro, mesmo com o jogador a bordo").** `static void ExcludeSupport(IEntity vehicle)` guarda o `EntityID` num conjunto à parte, e o `Register` devolve `null` para ele. Quem cria aeronave de apoio a marca logo depois de criá-la: o `SEQ` (`fase-4-1/E5`) e o `INS` (`fase-6-1/E6`, o jogador vai como passageiro). Com `null`, o `AircraftPath` sai cedo: sem barra, sem despistador, sem rearme. A limpeza de 5 s tira também do conjunto as entidades que sumiram.
 - **Limpeza:** a cada 5 s, no **começo** do `DoTick` (antes do teste do veículo do jogador): `GetGame().GetWorld().FindEntityByID(id)`; nula ou destruída sai. Também no `Shutdown` e no `OnSkirmishDetached`. Log DEBUG `Aircraft unregistered id=<id> reason=<gone|destroyed>`.
 - **Chave `EntityID`** (`D-123`): uma entidade apagada não deixa chave pendurada.
 
@@ -264,6 +265,7 @@ Ordem final do `DoTick` (atualiza a `fase-2-1/E1` §3, `D-134`):
 ```
 
 - `AircraftPath` roda com o jogador em **qualquer assento**, com ou sem sessão, e mede o próprio custo para o `Perf` (`aircraftMs`).
+- **`IsDetachedOn` (sabatina 9, `D-155`).** No passo 1, se `IsDetachedOn(vehicle)` (método da `fase-4/E2b`) for verdadeiro, a aeronave é a da sessão destacada com o jogador como passageiro: o `DoTick` não abre sessão do jogador nem lê teclas de voo nela. O `ARC_SeatSwitcher` faz o mesmo teste e não oferece ciclo de assentos nessa aeronave. Sem a `fase-4/E2b` no código, o teste não existe e nada muda.
 - `AnyAssist` (`Flight/ARC_FlightModule.c:124-126`): o teste do `DoTick` passa a `if (!AnyAssist(a) && !m_Autorot.IsActive()) { Release("assists_off"); return; }`. Nesta etapa `IsActive()` é sempre `false`.
 - **Contexto `ARC_AircraftContext`:** declarado no `.conf` com a ação `ARC_AerFlare` (clique, tecla da P15). O `ARC_Input` ativa o contexto em todo quadro em que `ARC_FlightModule.WantsAircraftContext()` for verdadeiro (padrão do `ARC_FlightContext`). Nesta etapa, a ação só registra DEBUG `Flare key (inactive until E6)`.
 

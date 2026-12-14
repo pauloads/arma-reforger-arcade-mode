@@ -24,6 +24,7 @@
 - **Esquadrão que o jogador lidera** (`m_bPlayerLeads`) ou com `ARC_EOrder.PLAYER_COMMAND`: o `BHV` **não divide nem dá ordens**. Ali só valem o socorro ao jogador caído (E5) e o abandono de veículo. O plano B do flanqueio também nunca vale para o esquadrão em que o corpo do jogador está (`m_bPlayerSquad`, `R-54`) nem para a equipe de morteiro do `ART`.
 - **Só a até `behavior.nearPlayerM` (300 m) do jogador** para agir e ler supressão (`R-61`). A contagem de flanqueio do plano A observa até 500 m (constante `OBSERVE_M = 500`), mas `flanksNear` só conta até 300 m.
 - **§1.4:** nenhuma linha de UI. Tudo é comportamento visível no mundo e log.
+- **Habilidade da IA (sabatina 9, `D-146`):** `SetAISkill` e `SetPerceptionFactor` só pelo `ARC_SquadFactory` (`ApplyDifficulty`, `fase-6/E2`). Nada desta etapa os chama.
 - **Nenhum rastreio de projétil por script.** A supressão vem do `SCR_AIThreatSystem` vanilla.
 - **Custo:** tick de 1 s; no máximo `performance.squadsPerTick` esquadrões por tick, em rodízio; nenhum traçado além do orçamento do `ARC_Visibility`.
 - **Desligável:** `modules.bhv = false` → nenhuma exceção; a supressão volta à cadência vanilla (o `Shutdown` restaura `SetFireRateCoef(1)` dos soldados ainda vivos); flanqueios em curso são desfeitos (reunião). `modules.esc = false` desliga o `BHV` pela dependência.

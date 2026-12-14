@@ -150,7 +150,7 @@ O que vou ler no log: <linhas [ARC][MÓDULO] do quadro "Critério → evidência
 Jogar por: tools/jogar.bat (ou jogar-arland.bat); pelo menos 10 min.
 ```
 
-Comportamentos raros ganham presets em `tools/testes/` que aumentam a frequência, para aparecerem numa sessão curta. A nota diz qual preset usar, se houver.
+Comportamentos raros ganham presets em `tools/testes/` que aumentam a frequência, para aparecerem numa sessão curta. A nota diz qual preset usar, se houver. Desde a Fase 6, todo preset usa `profile.file = "profile-test.json"`; a data do `profile.json` real não pode mudar depois de um preset (`D-158`).
 
 > Até 13/12/2026 este bloco era um "pedido de teste" com pré-requisitos `H-xx`, passos numerados e OK/FALHOU por passo. Etapas antigas que ainda citam esse modelo seguem esta seção.
 
@@ -164,7 +164,7 @@ Uma etapa está pronta quando:
 4. desligar o módulo da etapa no `config.json` (`modules.<id> = false`) não gera erro (RNF-05);
 5. o "Registro de implementação" da etapa está preenchido.
 
-Exemplo de evidência pela ausência de uma linha: as etapas das Fases 4 e 4.1 conferem a §1.4 da especificação por `grep` no log, que não pode ter nenhum aviso `[ARC][NOTIFY]` com chave `req.*kill*` (`D-111`).
+Exemplo de evidência pela ausência de uma linha: as etapas das Fases 4 e 4.1 conferem a §1.4 da especificação por `grep` no log, que não pode ter nenhum aviso `[ARC][NOTIFY]` com chave `req.*kill*` (`D-111`). Outro, das Fases 6 e 6.1: depois de uma sessão com preset, a data do `profile.json` real continua a mesma (todo preset usa `profile.file = "profile-test.json"`, `D-158`).
 
 > Até 13/12/2026 o item 2 era "todos os testes da etapa passaram com o humano" (`D-87`).
 
@@ -172,9 +172,9 @@ Exemplo de evidência pela ausência de uma linha: as etapas das Fases 4 e 4.1 c
 
 - Não editar o addon `CLD_RIS`. Ele é só a fonte do port da etapa EM (`D-01`, `D-40`).
 - Não mudar o comportamento das funcionalidades herdadas (direção, mira, loja, conserto, HUD, chat) fora de uma tarefa que peça isso. Cada mudança tem que repetir os testes de ouro da EM (RNF-07).
-- Não usar as teclas reservadas às funcionalidades herdadas (F6, F7, F8, F9, PgUp, PgDn, Home, End, `-`, `=`, Num1, Num3, Num7, Num9, W/A/S/D no posto de artilheiro, Shift, Caps Lock, R) para funções novas (ver `01-arquitetura.md`, seção 10). F9 continua reservada; a AER-10 (rearme e reparo de aeronaves) é automática, sem tecla (`D-132`).
+- Não usar as teclas reservadas às funcionalidades herdadas (F6, F7, F8, F9, PgUp, PgDn, Home, End, `-`, `=`, Num1, Num3, Num7, Num9, W/A/S/D no posto de artilheiro, Shift, Caps Lock, R) para funções novas (ver `01-arquitetura.md`, seção 10). F9 continua reservada; a AER-10 (rearme e reparo de aeronaves) é automática, sem tecla (`D-132`). Fases 6 e 6.1: nenhuma tecla nova; perfil por botão, inserção pelo F6 (`D-157`).
 - Não usar F5 nem Insert para funções novas: são teclas de depuração (`ARC_Debug3`, `ARC_Debug5`), e o `tools/jogar.bat` sempre liga a depuração (`-arcDebug`). Vírgula e ponto já são da órbita nos assentos do helicóptero (`D-73`). Antes de escolher uma tecla, confira o mapa por contexto em `01-arquitetura.md`, seção 10 (`D-93`, `D-100`).
 - Não usar `SCR_HintManagerComponent` para mensagens do mod: ele é compartilhado com o vanilla e com outros mods. Use `ARC_Notify`, o único canal de mensagens (`D-12`).
 - Não usar o grupo jogável vanilla (`SCR_GroupsManagerComponent`, grupo escravo) em lugar nenhum: o mod só usa grupos próprios (`D-19`).
 - Não aplicar regras da especificação funcional fora da escaramuça. Só as funcionalidades herdadas rodam em qualquer cenário (`D-37`) e, se o usuário escolher `flight.scope = "ANYWHERE"`, o voo assistido da Fase 2 (`D-48`, `QT-04`) e, com `flight.scope = "ANYWHERE"`, o dano simplificado e a descida controlada (`D-124`).
-- Não implementar nada de fases futuras "porque é fácil". Ganchos (interfaces e eventos) sim, funcionalidades não. As fases são 1 (com 1.1 e 1.2), 2, 2.1, 3, 4, 4.1, 5, 5.1 e 6 (`03-roteiro-de-fases.md`). A Fase 5.1 (missões de apoio aéreo, AER-09) é futura para quem trabalha na Fase 5 (`D-121`). A Fase 4.1 (sequência de abates, apoios e a categoria "Apoios" da loja) é futura para quem trabalha na Fase 4 (`D-102`).
+- Não implementar nada de fases futuras "porque é fácil". Ganchos (interfaces e eventos) sim, funcionalidades não. As fases são 1 (com 1.1 e 1.2), 2, 2.1, 3, 4, 4.1, 5, 5.1, 6 e 6.1 (`03-roteiro-de-fases.md`). A Fase 6.1 (eventos aleatórios, sobrevivência, caça ao oficial e inserção por helicóptero) é futura para quem trabalha na Fase 6 (`D-139`, quinta exceção ao portão das fases). A Fase 5.1 (missões de apoio aéreo, AER-09) é futura para quem trabalha na Fase 5 (`D-121`). A Fase 4.1 (sequência de abates, apoios e a categoria "Apoios" da loja) é futura para quem trabalha na Fase 4 (`D-102`).

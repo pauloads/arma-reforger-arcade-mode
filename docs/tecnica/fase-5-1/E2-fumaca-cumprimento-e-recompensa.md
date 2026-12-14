@@ -26,6 +26,7 @@
 ## Regras que valem nesta etapa
 
 - **§1.4 (`D-111`, `R-100`).** O fim da missão sai por **uma regra só**, "sem ameaça há `clearSec`", nunca por "alvo destruído". Assim o aviso sai no mínimo 30 s depois do último inimigo visto, nunca no quadro de uma explosão. Nenhum texto de abate; o marcador não reage à morte do alvo.
+- **Rádio (`D-140`, sabatina 9).** Se a classe `ARC_Radio` (`fase-6/E1`) já existir no código, os textos de rádio desta etapa (`msn.request_nosmoke`, `msn.done` sem `REQ`, `msn.failed`) nascem como `ARC_Radio.Say(...)`; senão, no `Notify`, e a `fase-6/E4` os migra.
 - **O `MSN` não chama o `REQ`.** Ele dispara `m_OnAirMissionChanged(DONE)`; o `REQ` assina e paga (`Earn` é `protected`, `D-108`).
 - **Teto (`D-34`).** A fumaça é jogada por quem já existe ou criada como objeto; nunca um soldado.
 - **Morteiro nunca** (`D-137`): a fumaça não gasta estoque do `ART`.
@@ -37,7 +38,7 @@
 |---|---|
 | `Air/ARC_AirMissionModule.c` | Fumaça, contribuição, cumprimento, falhas (AER-09-T6 a T9) |
 | `Behavior/ARC_BehaviorModule.c` (Fase 3, `BHV`) | Método público `bool RequestSmoke(ARC_Squad squad, vector pos, string reason)` (AER-09-T6) |
-| `Economy/ARC_ReqModule.c` (Fase 4, nome real da `fase-4/E5`) | Assina `m_OnAirMissionChanged`; paga `MISSION` (REQ-01-T7) |
+| `Economy/ARC_RequisitionModule.c` (Fase 4; nome da `fase-4/E1` e do `01` §3) | Assina `m_OnAirMissionChanged`; paga `MISSION` (REQ-01-T7) |
 | `Core/ARC_Resources.c` | Prefabs da E0 (já) |
 | `Core/ARC_LocTable.c` | Chaves da §4 |
 
@@ -98,7 +99,7 @@ Mais as da E1 (`REQUESTER_GONE`, `SKIRMISH_END`, `TIMEOUT`). Toda falha: evento,
 
 ## REQ-01-T7 — Pagamento do motivo `MISSION`
 
-No `ARC_ReqModule` (Fase 4 E5):
+No `ARC_RequisitionModule` (Fase 4 E5):
 - chave nova `req.mission = 750` (`ARC_CfgReq`, faixa 0–10.000);
 - no `OnSkirmishStart` (ou onde o `REQ` assina os outros eventos), assinar `m_OnAirMissionChanged`, com teste de `null` do `MSN`; soltar no `Shutdown`;
 - no estado `DONE`: `Earn(ARC_EPointsReason.MISSION, cfg.req.mission, "id=<n>", label)`, com `label = ARC_Loc.T("req.label_mission")` se `mission.notifyDone`, senão `""`. O `Earn` já aplica o multiplicador e escreve `[ARC][REQ] Earn reason=MISSION pts=...`;

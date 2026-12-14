@@ -54,6 +54,7 @@
 | `Config/ARC_CfgBattle.c` | `ARC_CfgSeq`; em `ARC_CfgReqPrice`, `drone`, `supply`, `barrage`, `gunship`; em `ARC_CfgMark` (Fase 3), `supportMaxActive` (CORE-T27) |
 | `Config/ARC_Config.c` | `modules.seq`, `logging.seq`, `debugging.seqProbe`, raiz `ref ARC_CfgSeq seq` (CORE-T27) |
 | `Core/ARC_Module.c`, `Core/ARC_Log.c` | Registro do `SEQ` depois do `REQ`; `SetModule("SEQ", ...)` |
+| `Director/ARC_DirectorModule.c` (Fase 4) | `CREW` no fim do `ARC_EBudgetMode` e o ramo dele no `AllowedSquadSize` (CORE-T27, `D-153`) |
 | `Streak/ARC_StreakModule.c` | **Novo** (pasta nova). Contagem, estoque, pedido, zonas de crédito (CORE-T27 a T29, SEQ-01, SEQ-03) |
 | `Streak/ARC_Support.c` | **Novo.** Classe-base dos apoios e as quatro cascas (CORE-T28) |
 | `Core/ARC_Events.c` | `ARC_ESupport`, `ARC_StreakFn`, `ARC_SupportFn`, três invocadores (CORE-T28) |
@@ -109,6 +110,22 @@ Mais:
 - `debugging.seqProbe`: `""`, `"streak"`.
 
 `ARC_CfgReqPrice.Validate()` confere também `gunship >= 10 × max(kit*)` (a mesma regra do `armedHeli`, porque o apoio é um helicóptero armado).
+
+**Modo de orçamento `CREW` (`D-153`, sabatina 9).** O piso `squadSizeMin` da `fase-4/E1` (CORE-T23) recusaria a tripulação do helicóptero de apoio (E5). Acrescente `CREW` **ao fim** do `enum ARC_EBudgetMode` (`{ DIRECTOR, PLAYER_REINFORCEMENT, PURCHASE, CREW }`) e, no `AllowedSquadSize`, o ramo dele **antes** do piso e do teste de equilíbrio:
+
+```c
+if (mode == ARC_EBudgetMode.CREW)
+{
+	int free = cap - TotalAlive() - ReservedSlots();   // free = teto - vivos - reservas
+	int granted = 0;
+	if (free >= wanted)
+		granted = wanted;                              // tudo ou nada
+	ARC_Log.Info("ESC", string.Format("Budget CREW wanted=%1 free=%2 granted=%3", wanted, free, granted));
+	return granted;
+}
+```
+
+Tudo ou nada: devolve `wanted` ou 0, **sem** o piso `squadSizeMin` e **sem** o equilíbrio entre facções; respeita o teto e as reservas. Só para tripulações de dono (`SEQ`; depois `EVT` e `INS` na Fase 6.1 e `PRB` nas sondas). Quem pede `CREW` reserva com `SetExternalReserve(owner, n)` até a tripulação morrer ou ser apagada. Log `[ARC][ESC] Budget CREW wanted=<n> free=<k> granted=<n|0>` (o mesmo da `fase-6/E1`, CORE-T40, que só acrescenta o modo se esta etapa não o trouxe).
 
 ## CORE-T28 — Eventos, `ARC_ESupport` e a classe-base dos apoios
 

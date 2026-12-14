@@ -33,7 +33,7 @@
 ## Regras que valem nesta etapa
 
 - **`D-113`:** o piloto de IA só existe nesta aeronave de apoio, nunca numa aeronave que o jogador pilota ou pilotou. Com `pilot = AER`, o assento do piloto fica vazio.
-- **Teto (`D-34`, `D-112`).** A tripulação (piloto, se `AI`, mais os artilheiros) passa por `AllowedSquadSize(f, n, ARC_EBudgetMode.PURCHASE)`. A reserva `SetExternalReserve("SEQ", n)` vale enquanto houver tripulante vivo. **Sem vaga, o `Start` falha com `no_budget`, e o apoio volta ao estoque** (`D-118`), porque o `Call` só gasta no sucesso.
+- **Teto (`D-34`, `D-112`, `D-153`).** A tripulação (piloto, se `AI`, mais os artilheiros) passa por `AllowedSquadSize(f, n, ARC_EBudgetMode.CREW)` (tudo ou nada, sem o piso `squadSizeMin`, que recusaria uma tripulação de 3; `fase-4-1/E1`, CORE-T27). A reserva `SetExternalReserve("SEQ", n)` vale enquanto houver tripulante vivo. **Sem vaga, o `Start` falha com `no_budget`, e o apoio volta ao estoque** (`D-118`), porque o `Call` só gasta no sucesso.
 - **A tripulação não entra no diretor** (como a guarnição do ART, `Support/ARC_MortarTeam.c:68`). O `SEQ` é dono dela. A presença da frente (Fase 4 E3) a conta como peso 0, porque está no ar.
 - **Um helicóptero de apoio por vez.**
 - **Por quadro**, só a sessão destacada do `AER`, se for o piloto, dentro do teto de 0,3 ms da `D-47`. O `SEQ` corre a 0,25 s.
@@ -41,12 +41,16 @@
   - sem o portão, ou com `modules.aer = false` e `pilot = AER`, fica indisponível (`gate`);
   - `modules.seq = false`: nada roda.
 - **Enforce:** tripulação em `ref array<IEntity>` limpa no `Stop` e no `OnSkirmishEnd`; reserva devolvida em todo caminho de fim.
+- **Parte comum em `ARC_SupportHeli` (`D-156`, sabatina 9).** A criação no `FindAirSpawn`, a tripulação, a reserva por dono, o piloto, a saída fora da vista, a limpeza e os fins `pilot_taken` e `shot_down` ficam numa classe sem tick, `Streak/ARC_SupportHeli.c`, com o roteiro `ORBIT`; o `ARC_SupportGunship` passa a usá-la e guarda só o que é do apoio armado (órbita, ataque, crédito). A `fase-6-1/E6` (inserção, AER-11) acrescenta o roteiro `INSERT` sobre a mesma classe.
+- **Fora do registro da Fase 5 (`D-155`).** Se a `fase-5/E1` estiver no código (`ARC_AircraftRegistry`), o `SEQ` marca a aeronave de apoio com `ARC_AircraftRegistry.ExcludeSupport(vehicle)` logo depois de criá-la: ela nunca ganha barra nem despistador, mesmo com o jogador a bordo.
+- **Rádio (`D-140`).** Se a classe `ARC_Radio` (`fase-6/E1`) já existir no código, os avisos desta etapa (`seq.gunship_*`) nascem como `ARC_Radio.Say(...)`; senão, no `Notify`, e a `fase-6/E4` os migra.
 
 ## 1. Arquivos
 
 | Arquivo | Ação |
 |---|---|
-| `Streak/ARC_SupportGunship.c` | Disponibilidade, criação, voo, ataque, fim (SEQ-02-T10 a T13) |
+| `Streak/ARC_SupportGunship.c` | Disponibilidade, criação, voo, ataque, fim (SEQ-02-T10 a T13), sobre o `ARC_SupportHeli` |
+| `Streak/ARC_SupportHeli.c` | **Novo** (`D-156`). Parte comum dos helicópteros de apoio, sem tick: criação no `FindAirSpawn`, tripulação, reserva por dono, piloto, saída fora da vista, limpeza, `pilot_taken`, `shot_down`; roteiro `ORBIT` (SEQ-02-T11 a T13) |
 | `Flight/ARC_DetachedFlight.c` (Fase 4 E2b) | Modo novo `StartOrbitAt` (SEQ-02-T12, só com `pilot = AER`) |
 | `Economy/ARC_ReqSpawner.c` (Fase 4 E6) | `FindAirSpawn` público (heliponto ou fundo), reaproveitado (SEQ-02-T11) |
 | `Core/ARC_LocTable.c` | Chaves da §4 |
@@ -77,7 +81,7 @@ O valor resolvido entra no log de criação.
 1. **Tripulação.**
    - `n = doorGunners + (pilot == AI ? 1 : 0)`, escrito sem ternário: `n = doorGunners; if (pilotIsAi) n++;`;
    - `doorGunners` vai até o número de metralhadoras de porta do prefab;
-   - `allowed = director.AllowedSquadSize(f, n, PURCHASE)`. Se `allowed < n`, `why = "no_budget"` e falha. Não há tripulação menor: o piloto é obrigatório no modo `AI`, e um artilheiro sozinho não justifica o apoio.
+   - `allowed = director.AllowedSquadSize(f, n, CREW)` (`D-153`). Se `allowed < n`, `why = "no_budget"` e falha. Não há tripulação menor: o piloto é obrigatório no modo `AI`, e um artilheiro sozinho não justifica o apoio.
 2. **Lugar.** `ARC_ReqSpawner.FindAirSpawn(faction, out pos, out where)`: heliponto aliado a até `req.helipadSearchM`; senão, fundo aliado a ≥ `req.airSpawnMinFrontM` da frente (Fase 4 E6, REQ-02-T4). Sem lugar: `no_place`.
 3. **Reserva:** `director.SetExternalReserve("SEQ", n)`.
 4. **Criação.**
@@ -123,7 +127,7 @@ Aviso no fim: `seq.gunship_done` ou `seq.gunship_down`, por 4 s. É um aviso de 
 
 | Chamada | Fonte |
 |---|---|
-| `AllowedSquadSize(..., PURCHASE)`, `SetExternalReserve(owner, n)` | Fase 4 E1 (CORE-T23) |
+| `AllowedSquadSize(..., CREW)`, `SetExternalReserve(owner, n)` | Fase 4 E1 (CORE-T23); modo `CREW` da `fase-4-1/E1` (CORE-T27, `D-153`) |
 | `FindAirSpawn` (heliponto ou fundo) | Fase 4 E6 (REQ-02-T4) |
 | Assento na arma (`SeatGunner`) | `Support/ARC_FireSupportModule.c:503` |
 | Waypoints de aeronave | S18 (prefabs por `rdb_lookup.py`) |
