@@ -164,6 +164,8 @@ Uma etapa está pronta quando:
 4. desligar o módulo da etapa no `config.json` (`modules.<id> = false`) não gera erro (RNF-05);
 5. o "Registro de implementação" da etapa está preenchido.
 
+Exemplo de evidência pela ausência de uma linha: as etapas das Fases 4 e 4.1 conferem a §1.4 da especificação por `grep` no log, que não pode ter nenhum aviso `[ARC][NOTIFY]` com chave `req.*kill*` (`D-111`).
+
 > Até 13/12/2026 o item 2 era "todos os testes da etapa passaram com o humano" (`D-87`).
 
 ## 10. Proibições
@@ -175,4 +177,4 @@ Uma etapa está pronta quando:
 - Não usar `SCR_HintManagerComponent` para mensagens do mod: ele é compartilhado com o vanilla e com outros mods. Use `ARC_Notify`, o único canal de mensagens (`D-12`).
 - Não usar o grupo jogável vanilla (`SCR_GroupsManagerComponent`, grupo escravo) em lugar nenhum: o mod só usa grupos próprios (`D-19`).
 - Não aplicar regras da especificação funcional fora da escaramuça. Só as funcionalidades herdadas rodam em qualquer cenário (`D-37`) e, se o usuário escolher `flight.scope = "ANYWHERE"`, o voo assistido da Fase 2 (`D-48`, `QT-04`).
-- Não implementar nada de fases futuras "porque é fácil". Ganchos (interfaces e eventos) sim, funcionalidades não.
+- Não implementar nada de fases futuras "porque é fácil". Ganchos (interfaces e eventos) sim, funcionalidades não. As fases são 1 (com 1.1 e 1.2), 2, 2.1, 3, 4, 4.1, 5 e 6 (`03-roteiro-de-fases.md`). A Fase 4.1 (sequência de abates, apoios e a categoria "Apoios" da loja) é futura para quem trabalha na Fase 4 (`D-102`).

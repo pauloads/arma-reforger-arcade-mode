@@ -86,7 +86,7 @@ Ciclo da tecla: `OFF → A1 → A1H → A2 → A3 → P1 → P2 → S → C → 
 **Plano C** (só se P4 reprovar), em dois degraus. O agente **não** escolhe sozinho: vai ao usuário (`QT-07`) antes da E5.
 - **C1:** o piloto automático só segura o pairar (pelo autohover, se P6 mostrar que ele segura a aeronave vazia). Sem órbita com o jogador fora do assento do piloto.
 - **C2:** o jogador fica no assento do piloto e controla a metralhadora da porta à distância. Não há API vista para disparar uma torre sem atirador, então C2 exige uma prova própria antes de ser prometido.
-- Proibido: piloto de IA (`D-16`, `D-34`).
+- Proibido: piloto de IA (`D-16`, `D-34`, `D-113`). A `D-113` dá o alcance: nenhum soldado de IA pilota a aeronave do jogador, nem no voo assistido, nem no piloto automático, nem na passagem da troca voluntária (TRC-02); só uma aeronave de apoio (SEQ-02 na Fase 4.1, AER-11 na Fase 6) pode ter tripulação de IA, pelo orçamento do diretor.
 
 Depois da prova, as decisões entram em `02-decisoes-riscos-questoes.md` (completando `D-45` e `D-46`), as assinaturas confirmadas e as divergências no apêndice A, e as linhas "decidir na E0" das etapas E1–E5 são reescritas **depois de a Fase 1 passar no teste integrado** (`D-50`).
 

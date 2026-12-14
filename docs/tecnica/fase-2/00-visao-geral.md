@@ -25,7 +25,7 @@
 
 As teclas acima foram **aprovadas pelo usuário** (`QT-05`, 07/12/2026), depois de conferidas contra o vanilla na sabatina 3. W/S/A/D e Shift/Ctrl são lidos por ações próprias do mod nas mesmas teclas, só no assento do piloto.
 
-**Fora da Fase 2** (não implementar): dano simplificado (AER-05), descida controlada automática (AER-06), retícula de ponto de impacto (AER-07), despistadores (AER-08), missões aéreas (AER-09), rearme rápido (AER-10, que a loja herdada já cobre em parte), inserção por helicóptero (AER-11), voo assistido para a IA (Q1, `D-16`), asa fixa, piloto de IA assumindo a aeronave na troca voluntária (TRC-06, Fase 4).
+**Fora da Fase 2** (não implementar): dano simplificado (AER-05), descida controlada automática (AER-06), retícula de ponto de impacto (AER-07), despistadores (AER-08), missões aéreas (AER-09), rearme rápido (AER-10, que a loja herdada já cobre em parte), inserção por helicóptero (AER-11), voo assistido para a IA (Q1, `D-16`), asa fixa, a passagem da aeronave na troca voluntária (TRC-02, Fase 4: sessão destacada do `AER`, `D-114`; nunca piloto de IA, `D-113`).
 
 ## 2. Princípios técnicos da fase
 

@@ -79,6 +79,8 @@ int ReservedSlots()
 - O log de recusa de surgimento já mostra `reserve N`. Com o ART ligado, o número sobe em 4.
 - **Sem diretor** (`modules.esc = false`): o ART não cria time e registra uma vez `Info: no director, mortar teams disabled`. A roda mostra a entrada de apoio em cinza, com o motivo.
 
+> **Nota (Fase 4, `D-112`):** na `fase-4/E1` (CORE-T23), a reserva externa passa a ser por dono: `SetExternalReserve(n)` vira `SetExternalReserve("ART", n)` (e `SetExternalReserve("ART", 0)` no fim), e o `m_iExternalReserve` vira um mapa somado por `ExternalReserveTotal()`. O ramo `forPlayerSquad` vira o modo `PLAYER_REINFORCEMENT` de `ARC_EBudgetMode`.
+
 ## ART-01 — Time de morteiro no mapa
 
 ### ART-01-T1 — Módulo e estado

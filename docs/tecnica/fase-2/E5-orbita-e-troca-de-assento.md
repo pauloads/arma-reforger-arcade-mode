@@ -60,7 +60,7 @@ Atuador: o escolhido na E0 para o assento vazio (física direta, na variante apr
 
 Ao voltar ao assento do piloto, a sessão continua no mesmo modo, sem tranco: o atuador pilotado começa com os PIDs zerados e o alvo atual.
 
-**Plano C** (P4 reprovada): o usuário escolhe na `QT-07` entre **C1** (o piloto automático só segura o pairar, pelo autohover, sem órbita com o jogador fora do assento do piloto) e **C2** (metralhadora da porta à distância, depois de uma prova própria). Esta etapa então é reescrita. Piloto de IA: proibido (`D-16`, `D-34`).
+**Plano C** (P4 reprovada): o usuário escolhe na `QT-07` entre **C1** (o piloto automático só segura o pairar, pelo autohover, sem órbita com o jogador fora do assento do piloto) e **C2** (metralhadora da porta à distância, depois de uma prova própria). Esta etapa então é reescrita. Piloto de IA: proibido (`D-16`, `D-34`, `D-113`; alcance da `D-113`: vale para toda aeronave do jogador, inclusive no piloto automático e na passagem da TRC-02, e não para a aeronave de apoio da Fase 4.1, que tem tripulação pelo orçamento).
 
 ## AER-03-T6 — Alarme de dano crítico
 
