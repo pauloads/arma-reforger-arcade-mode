@@ -3,7 +3,7 @@
 > **Versão:** 1.0 — 05/12/2026
 > **Base:** `especificacao-mod-arcade-reforger.md` (especificação funcional v1.0, na raiz do repositório)
 > **Plataforma alvo:** Arma Reforger **1.9.0.42** (build de 12/11/2026), Arma Reforger Tools (Workbench) instalado na mesma máquina.
-> **Público:** agentes implementadores (modelos de linguagem) e o humano que opera o Workbench.
+> **Público:** agentes implementadores (modelos de linguagem). O humano (usuário) só testa jogando, livremente e sem roteiro (`D-87`); o agente compila, cria os recursos e lê os logs.
 
 Este diretório traduz os requisitos funcionais (o **quê**) em instruções técnicas (o **como**). O objetivo é que um agente implementador consiga escrever o código **sem tomar decisões de arquitetura**. Quando uma decisão já foi tomada, ela está escrita aqui com o identificador `D-xx`. Quando algo depende de verificação na plataforma, há um procedimento explícito de verificação e um plano B.
 
@@ -11,18 +11,20 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 
 ## Ordem de leitura (obrigatória para qualquer agente)
 
-1. [`00-processo-e-regras.md`](00-processo-e-regras.md): como trabalhar, como verificar APIs, o que é "pronto", o que o humano faz no Workbench. **Leia sempre.**
+0. **Agente implementador assíncrono:** comece pelo [`GUIA-IMPLEMENTADOR.md`](GUIA-IMPLEMENTADOR.md), que diz em que ramo e etapa trabalhar e como corre uma sessão.
+1. [`00-processo-e-regras.md`](00-processo-e-regras.md): como trabalhar, como verificar APIs, o que é "pronto", a nota de entrega ao usuário. **Leia sempre.**
 2. [`01-arquitetura.md`](01-arquitetura.md): estrutura do addon, módulos, ciclo de vida, eventos, configuração, convenções de código. **Leia sempre.**
 3. [`02-decisoes-riscos-questoes.md`](02-decisoes-riscos-questoes.md): decisões assumidas (`D-xx`), riscos (`R-xx`) e questões em aberto.
 4. [`03-roteiro-de-fases.md`](03-roteiro-de-fases.md): as 6 fases, o que cada uma entrega e as dependências.
-5. A pasta da fase em que você vai trabalhar. Detalhadas: **Fase 1** ([`fase-1/`](fase-1/00-visao-geral.md)), **Fase 2** ([`fase-2/`](fase-2/00-visao-geral.md)) e **Fase 2.1** ([`fase-2-1/`](fase-2-1/00-visao-geral.md)).
+5. A pasta da fase em que você vai trabalhar. Detalhadas: **Fase 1** ([`fase-1/`](fase-1/00-visao-geral.md)), **Fase 2** ([`fase-2/`](fase-2/00-visao-geral.md)), **Fase 2.1** ([`fase-2-1/`](fase-2-1/00-visao-geral.md)) e **Fase 3** ([`fase-3/`](fase-3/00-visao-geral.md)).
 6. [`apendice-a-api-verificada.md`](apendice-a-api-verificada.md): assinaturas de API já conferidas na documentação local e padrões de código já provados no addon `CLD_RIS`. Consulte antes de escrever qualquer chamada à engine.
 
 ## Mapa dos documentos
 
 | Arquivo | Conteúdo |
 |---|---|
-| `00-processo-e-regras.md` | Fluxo de trabalho agente ↔ humano, verificação de API, ferramentas, logs, definição de pronto |
+| `GUIA-IMPLEMENTADOR.md` | Guia do agente implementador assíncrono: ramo e etapa da vez, sessão de trabalho de ponta a ponta (`D-87`) |
+| `00-processo-e-regras.md` | Papéis (o usuário só joga), verificação de API, ferramentas, logs, nota de entrega, definição de pronto |
 | `01-arquitetura.md` | Addon, pastas, classes-base, módulos, eventos, configuração JSON, log, localização, UI, entrada, duas camadas (runtime global e escaramuça), migração do `CLD_RIS` |
 | `02-decisoes-riscos-questoes.md` | Decisões `D-xx`, riscos `R-xx`, respostas assumidas para Q1–Q5 da especificação funcional e questões técnicas `QT-xx` para o usuário |
 | `03-roteiro-de-fases.md` | Fases 1–6 (iguais aos marcos M1–M6), escopo, critérios de saída e o que fica para depois |
@@ -31,8 +33,14 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 | `06-sabatina-3-2026-12-07.md` | Relatório da sabatina 3 (juízes Opus): detalhamento da Fase 2 (voo assistido); decisões D-45 a D-50 |
 | `07-pauta-sabatina-4-novos-requisitos.md` | Pauta da sabatina 4: dúvidas sobre os pedidos feitos depois do teste da Fase 1 |
 | `08-sabatina-4-2026-12-08.md` | Relatório da sabatina 4 (juízes Opus): Fase 1.1 (comandos novos, lista do esquadrão, zeragem automática, mira fina na torre); decisões D-53 a D-57 |
+| `09-pauta-sabatina-5-novos-requisitos.md` | Pauta da sabatina 5: dúvidas sobre o morteiro (Fase 1.2) e o helicóptero de combate (Fase 2.1) |
+| `10-sabatina-5-2026-12-11.md` | Relatório da sabatina 5 (juízes Opus): Fases 1.2 e 2.1; decisões D-59 a D-68 |
+| `11-pauta-sabatina-6-fase-3.md` | Pauta da sabatina 6: dúvidas da Fase 3 (infantaria arcade), com os fatos do código |
+| `12-sabatina-6-2026-12-14.md` | Relatório da sabatina 6 (juízes Opus): Fase 3 e processo assíncrono; decisões D-86 a D-100, riscos R-46 a R-64, questões QT-29 a QT-40 |
+| `12a-sabatina-6-parecer-juiz-a.md`, `12b-sabatina-6-parecer-juiz-b.md` | Anexo da sabatina 6: pareceres originais dos juízes (fontes de API e linhas de código). Onde divergirem do relatório, vale o relatório |
 | `fase-2/00-visao-geral.md`, `fase-2/E0-…` … `fase-2/E6-…` | Fase 2: prova técnica de voo (E0, bloqueante), base de controle e módulo `AER`, voo pela câmera, travas, pouso assistido, órbita e troca de assento, teste integrado |
 | `fase-2-1/00-visao-geral.md`, `fase-2-1/E0-…` … `fase-2-1/E8-…`, `fase-2-1/roteiro-gameplay.md` | Fase 2.1 (helicóptero de combate): sonda S4 e medições (E0), árbitro de intenções, mira em terceira pessoa na porta e retícula de impacto, atração da mira, voo manual estabilizado, desvio de terreno, voo até ponto, estabilização em combate, teste integrado; decisões D-74 a D-85 |
+| `fase-3/00-visao-geral.md`, `fase-3/E0-…` … `fase-3/E7-…`, `fase-3/roteiro-gameplay.md` | Fase 3 (infantaria arcade): provas automáticas (E0), base, munição sem atrito, marcação, ferimentos I e II, IA legível, teste integrado; ramo `fase-3` |
 | `fase-1/00-visao-geral.md` | Escopo da Fase 1, etapas E0–E9, matriz de rastreabilidade, teste final |
 | `fase-1/E0-fundacao.md`, `fase-1/EM-migracao-cld-ris.md`, `fase-1/E1-…` … `fase-1/E9-teste-integrado.md`, `fase-1/E10-fase-1-1.md`, `fase-1/E11-fase-1-2.md` | Uma etapa por arquivo, com tarefas numeradas, código esperado e testes. A EM (migração do `CLD_RIS`) roda entre a E0 e a E1. A E10 é a Fase 1.1 (`D-53`); a E11, a Fase 1.2 (morteiro, `D-59`) |
 | `apendice-a-api-verificada.md` | Referência de API (1.9) e trechos de código provados |
@@ -40,4 +48,4 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 
 ## Rastreabilidade
 
-Cada tarefa técnica tem o identificador do requisito funcional seguido de `-T<n>`. Exemplo: `ESC-02-T3` é a terceira tarefa técnica de `ESC-02`. Tarefas de infraestrutura sem requisito funcional direto usam o prefixo `CORE-` (por exemplo, `CORE-T4`); as do catálogo de conteúdo, `CAT-T<n>`; as do teste integrado, `E9-T<n>`; as da migração do `CLD_RIS`, `LEG-T<n>`. Tarefas do humano no Workbench usam `H-<nn>`. Tarefas antecipadas de uma fase futura mantêm o requisito de origem (por exemplo, `FRT-01-T1`, feita na E2). Mensagens de commit e comentários de cabeçalho dos arquivos devem citar esses identificadores.
+Cada tarefa técnica tem o identificador do requisito funcional seguido de `-T<n>`. Exemplo: `ESC-02-T3` é a terceira tarefa técnica de `ESC-02`. Tarefas de infraestrutura sem requisito funcional direto usam o prefixo `CORE-` (por exemplo, `CORE-T4`); as do catálogo de conteúdo, `CAT-T<n>`; as do teste integrado, `E9-T<n>`; as da migração do `CLD_RIS`, `LEG-T<n>`. Tarefas do humano no Workbench usam `H-<nn>` (desde 06/12/2026 o agente as faz sempre que uma ferramenta permitir, `D-87`). Tarefas antecipadas de uma fase futura mantêm o requisito de origem (por exemplo, `FRT-01-T1`, feita na E2). Mensagens de commit e comentários de cabeçalho dos arquivos devem citar esses identificadores.

@@ -1,0 +1,144 @@
+# Guia do agente implementador
+
+> **Para quem:** o agente que roda no PC do usuário e transforma em código o que está refinado nesta pasta.
+> **Escrito em:** 14/12/2026, a pedido do usuário (`D-87`).
+> **Leia este guia primeiro**, depois a ordem de leitura do [`README.md`](README.md).
+
+## 1. Como o trabalho acontece
+
+Existem dois agentes, que **não conversam entre si**:
+
+- **O agente de refinamento** roda na nuvem. Ele detalha as fases (sabatinas, decisões `D-xx`, etapas `E0`…`En`) e publica no GitHub, um ramo por fase.
+- **Você, o agente implementador**, roda no PC do usuário. O usuário liga o computador em algum momento do dia e pede que você codifique e compile o que já está refinado. Enquanto isso, ou logo depois, ele joga.
+
+O usuário **só joga**. Ele não segue roteiro: entra numa partida, vê se está divertido e sugere ajustes. Tudo o mais é seu: código, compilação, recursos (`.et`, `.ent`, `.layout`, `.conf`, `.meta`, banco de recursos), leitura de logs e registro.
+
+Por isso os documentos foram escritos para que você **não precise tomar decisão de arquitetura nem perguntar gosto**:
+
+- cada etapa diz arquivos, classes, métodos, chaves, ordem das chamadas e linhas de log;
+- onde a engine pode surpreender, há um plano B escrito;
+- cada pergunta de gosto (`QT-xx`) tem um **padrão**. Use o padrão. Se o usuário responder, troque só o valor ou a tecla.
+
+## 2. Ramos
+
+Um ramo por fase, cada um criado a partir do anterior. O último ramo tem todo o refinamento e todo o código.
+
+```
+master ← fase-2-e0 ← fase-2-1 ← fase-3 ← (fase-4, fase-5, fase-6, quando existirem)
+```
+
+| Ramo | Conteúdo | Pode implementar agora? |
+|---|---|---|
+| `fase-2-e0` | Fases 1, 1.1, 1.2 (fechadas) e Fase 2 (código E1–E6 escrito, em teste de jogo, `D-70` a `D-73`) | Sim: ajustes de voo que o usuário pedir |
+| `fase-2-1` | Fase 2.1 detalhada (helicóptero de combate) | Só a **E0** (sonda passiva). E1 em diante só com a Fase 2 aprovada (`D-74`) |
+| `fase-3` | Fase 3 detalhada (infantaria arcade) | **E0 a E6**. A E7 (teste integrado) e o merge no `master` só com a Fase 2 aprovada (`D-86`) |
+
+Regras de ramo:
+
+1. **No começo de cada sessão, traga o que é novo para a frente:** `git fetch`, depois, em ordem, `git checkout fase-2-1 && git merge fase-2-e0` e `git checkout fase-3 && git merge fase-2-1`. Só nesse sentido. Nada de uma fase posterior volta para um ramo anterior.
+2. **Faça o commit no ramo da fase a que o trabalho pertence.** Ajuste de voo vai no `fase-2-e0`; sonda da Fase 2.1 no `fase-2-1`; Fase 3 no `fase-3`. Depois, leve para a frente com o merge da regra 1.
+3. **O jogo do usuário roda o ramo mais novo** (hoje `fase-3`), que tem tudo. Se uma funcionalidade nova atrapalhar o teste de outra, desligue o módulo dela no `config.json` (`modules.<id> = false`) em vez de voltar de ramo.
+4. Mensagem de commit com os IDs das tarefas (`INF-02-T3: ...`, `AER-T12: ...`). Ao fim da sessão, envie os ramos que mudaram (`git push origin <ramo>`). É assim que o agente de refinamento enxerga o que você fez.
+5. Nunca reescreva histórico de ramo já enviado (sem `--force`, sem `rebase` de ramo publicado).
+
+## 3. O que fazer quando o usuário liga o PC
+
+Na ordem:
+
+1. **Traga os ramos para a frente** (seção 2, regra 1) e leia [`PEDIDOS-DO-USUARIO.md`](PEDIDOS-DO-USUARIO.md), se existir.
+2. **Se há um jogo da sessão anterior ainda não lido**, rode `bash tools/log.sh` e preencha os quadros "Critério → evidência no log" das etapas que estavam em teste (seção 6).
+3. **Atenda o que o usuário pedir agora.** Os pedidos dele vêm antes da fila. Classifique cada um (seção 5).
+4. **Siga a fila** (seção 4): a primeira etapa ainda não pronta e não bloqueada.
+5. **Compile sempre** depois de mexer em código: `& tools\compilar.ps1` até `RESULTADO: OK`. Se mexeu no `.conf` de entrada, rode também `powershell -File tools/empacotar.ps1`.
+6. **Escreva a nota de entrega** (seção 7) e entregue ao usuário para ele jogar.
+7. Depois que ele jogar: `bash tools/log.sh`, quadro de evidências, registro da etapa, commit e envio.
+
+## 4. A fila
+
+Faça na ordem. Uma etapa bloqueada (prova reprovada sem plano B que sirva, ou dependência pendente) é registrada e pulada; siga para a próxima que não dependa dela.
+
+| # | Ramo | Etapa | Depende de |
+|---|---|---|---|
+| 1 | `fase-2-e0` | Ajustes de voo pedidos pelo usuário; preencher a tabela de decisão da E0 da Fase 2 a partir dos logs (`D-70`) | — |
+| 2 | `fase-3` | [`fase-3/E0`](fase-3/E0-provas-tecnicas.md): provas automáticas (rodam sozinhas pelo `tools/fumaca.sh`) | — |
+| 3 | `fase-2-1` | [`fase-2-1/E0`](fase-2-1/E0-prova-s4-e-medicoes.md): sonda passiva (registra enquanto o usuário voa) | — |
+| 4 | `fase-3` | [`E1`](fase-3/E1-base.md) base → [`E2`](fase-3/E2-municao-sem-atrito.md) munição → [`E3`](fase-3/E3-marcacao-de-inimigos.md) marcação → [`E4`](fase-3/E4-ferimentos-estados-e-curativo.md) ferimentos I → [`E5`](fase-3/E5-ferimentos-caido-e-socorro.md) ferimentos II → [`E6`](fase-3/E6-ia-legivel.md) IA legível | E0 da Fase 3 |
+| 5 | `fase-2-1` | E1 a E8 | **Fase 2 aprovada pelo usuário** |
+| 6 | `fase-3` | [`E7`](fase-3/E7-teste-integrado.md) teste integrado | Fase 2 aprovada; E1–E6 prontas |
+| 7 | — | Fases 4, 5 e 6 | Ainda não refinadas: não implemente nada delas |
+
+"Fase 2 aprovada" só quando o usuário disser, em palavras dele, que o voo está aprovado. Registre a data em `03-roteiro-de-fases.md`.
+
+## 5. Quando o usuário sugere um ajuste
+
+Classifique antes de mexer:
+
+| Tipo | Exemplo | O que fazer |
+|---|---|---|
+| **Valor ou tecla** | "a fumaça está rara", "troca o H pelo J" | Mude a chave no `config.json` (padrão no código) ou a tecla no `.conf`. Se era uma `QT-xx`, marque-a "Respondida pelo usuário (data)" em `02-decisoes-riscos-questoes.md` com o valor novo |
+| **Defeito** | "o curativo não para o sangramento" | Corrija, compile, registre no "Registro de implementação" da etapa |
+| **Escolha entre opções já escritas** | "prefiro a tela quase preta quando caio" | É a resposta de uma `QT-xx`: troque a chave e registre como acima |
+| **Pedido novo ou mudança de comportamento** | "queria que a IA usasse granada de mão" | **Não implemente.** Escreva em `PEDIDOS-DO-USUARIO.md` (seção 9) e diga ao usuário que fica para o refinamento. Exceção: ajuste pequeno dentro de uma funcionalidade já refinada, que não crie módulo, `modded`, tecla nem regra nova; aí faça e registre como desvio na etapa |
+
+Uma regra a mais: **pedido que contraria uma regra dura** (seção 8) nunca é implementado, nem pequeno. Vai para `PEDIDOS-DO-USUARIO.md` com a regra que bloqueia.
+
+## 6. Aceite pelo log
+
+O usuário não segue roteiro, então o aceite é pelo log:
+
+1. Depois de cada sessão de jogo: `bash tools/log.sh`. A seção "== Resumo por módulo" mostra o último `Summary` de cada módulo novo, com `costMs`.
+2. Cada etapa tem o quadro **"Critério → evidência no log"**. Marque cada linha OK ou FALHOU, com a linha de log que prova.
+3. Comportamento raro que não apareceu (fumaça, flanqueio, tiro na cabeça): use o preset da etapa que aumenta a frequência (por exemplo `tools/testes/F3-bhv` para fumaça e flanqueio) na próxima entrega e diga isso na nota.
+4. Prova automática (E0): `bash tools/fumaca.sh <preset> <segundos>`. O script se recusa a rodar com o jogo do usuário aberto.
+5. **Pronto** (`00` §9, `D-87`): compila sem aviso novo em arquivo `ARC_`; quadro de evidências conferido numa sessão livre do usuário de pelo menos 10 min; o usuário não apontou defeito; `modules.<id> = false` não gera erro; registro preenchido.
+
+## 7. Nota de entrega
+
+Cada entrega ao usuário é curta e sem passos:
+
+```
+Pronto para jogar: <ramo>, <etapas>.
+O que mudou: <2 a 4 linhas, em linguagem de jogador>.
+Experimente à vontade: <o que vale a pena notar, sem ordem nem passos>.
+Padrões em uso (troque quando quiser): <QT-xx: valor> … (chave no config.json ou F11).
+O que vou ler no log depois: <linhas e Summary que importam>.
+Preset (se houver): tools/jogar.bat <preset>.
+```
+
+## 8. Regras duras (resumo; o texto completo está em `CLAUDE.md`, `00` e `01`)
+
+- **Nada de decisão de arquitetura.** Se a etapa e a `01-arquitetura.md` divergirem, vale a arquitetura; registre o conflito. Se a etapa for omissa, use o plano B escrito; se não houver, pare a etapa, registre e siga a fila.
+- **API:** só use classe, método ou enum que você viu em `apendice-a-api-verificada.md`, em `python tools/vanilla.py`, na doc local ou no código do mod. Tudo marcado "[doc online, versão a confirmar]" é conferido no `vanilla.py` antes. O compilador tem a última palavra: divergência vai para o apêndice A §11.
+- **Imite o vanilla:** antes de mexer com mapa, menu, itens, IA ou arsenal, ache o código vanilla que faz o mesmo e siga o mesmo caminho, citando arquivo e linha.
+- **GUID nunca de memória:** `python tools/rdb_lookup.py`.
+- **Teto de IA sem exceção (`D-34`):** toda IA criada passa pelo orçamento do diretor.
+- **§1.4 da especificação:** nenhum marcador de acerto e nenhuma confirmação de abate. Nada visível muda num inimigo que cai ou morre.
+- **Pontos de entrada fechados** (`01` §4.1). Todo método de `modded class` chama `super`.
+- **Teclas reservadas** às funcionalidades herdadas não ganham função nova. F5 e Insert são da depuração.
+- **Sem escopo de fase futura:** ganchos (eventos, interfaces) sim; funcionalidades não.
+- **Nunca edite o `CLD_RIS`.**
+- Toda linha de log passa pelo `ARC_Log` e começa com `[ARC][<MÓDULO>]`. Todo texto visível passa pelo `ARC_Loc`, em pt_br e en.
+- Desligar qualquer módulo no `config.json` não pode gerar erro.
+- Mudou funcionalidade herdada do `CLD_RIS`? Repita os testes de ouro da EM (RNF-07).
+
+## 9. `PEDIDOS-DO-USUARIO.md`
+
+É a caixa de entrada do agente de refinamento. Crie o arquivo em `docs/tecnica/` se não existir e acrescente, no fim, um bloco por pedido:
+
+```
+## <data> — <título curto>
+- Palavras do usuário: "<citação>"
+- Onde apareceu: <fase/etapa, ramo>
+- Por que não implementei: <pedido novo | regra dura X | depende de decisão>
+- O que observei no log (se houver): <linha>
+```
+
+Faça o commit no ramo mais novo e envie. O agente de refinamento lê esse arquivo, leva as dúvidas ao usuário e devolve decisões e etapas novas.
+
+## 10. Quadro de estado
+
+Atualize ao fim de cada sessão (data, etapa, situação: pronta, em teste, bloqueada e por quê).
+
+| Data | Ramo | Etapa | Situação | Observação |
+|---|---|---|---|---|
+| 14/12/2026 | — | — | Refinamento até a Fase 3 publicado | Nada implementado das Fases 2.1 e 3 ainda |

@@ -8,10 +8,12 @@ Este documento vale para **todas as fases**. Leia inteiro antes da primeira tare
 
 | Papel | Faz | Não faz |
 |---|---|---|
-| **Agente implementador** | Escreve scripts Enforce Script (`.c`), o patch de configuração de entrada (`chimeraInputCommon.conf`), o `addon.gproj`, os arquivos de documentação e os padrões de configuração JSON. Lê logs. Corrige erros. | Não cria nem edita `.et`, `.ent`, `.layout` ou `.meta` à mão, salvo quando a etapa fornece o texto exato. Não altera arquivos vanilla nem o addon `CLD_RIS`. |
-| **Humano (operador do Workbench)** | Cria prefabs, mundos e cabeçalhos de missão no Workbench seguindo os passos `H-xx` de cada etapa. Compila, roda o jogo, executa os testes manuais e devolve o resultado e os logs ao agente. | Não precisa tomar decisões técnicas: os passos `H-xx` são roteiros de cliques. |
+| **Agente implementador** | Escreve scripts Enforce Script (`.c`), o patch de configuração de entrada (`chimeraInputCommon.conf`), o `addon.gproj`, os arquivos de documentação e os padrões de configuração JSON. **Compila sozinho** (`tools/compilar.ps1`). Cria os recursos `.et`, `.ent`, `.layout`, `.conf` e `.meta` e regenera o banco de recursos (`tools/empacotar.ps1`, `tools/mkmeta.py`) sempre que uma ferramenta permitir: são os antigos passos `H-xx`. Lê os logs e corrige erros. | Não altera arquivos vanilla nem o addon `CLD_RIS`. Não entrega ao usuário nada que não compile. |
+| **Humano (usuário)** | **Só testa jogando, livremente e sem roteiro** (`D-87`): liga o PC, pede ao agente que implemente e compile o que está refinado, joga pelo `tools/jogar.bat` e diz o que achou. Responde às questões de gosto (`QT-xx`), que sempre têm um padrão em uso. | Não compila, não cria recursos no Workbench e não segue passo a passo de teste. Só faz um `H-xx` quando nenhuma ferramenta do agente consegue fazê-lo, e então a etapa diz isso. |
 
-Cada etapa lista no início as tarefas do humano (`H-xx`) e as do agente (`<REQ>-T<n>`). Quando uma tarefa do agente depende de um `H-xx`, isso está escrito.
+Cada etapa lista as tarefas do agente (`<REQ>-T<n>`) e, quando ainda houver, os passos `H-xx`; o agente faz os `H-xx` sempre que uma ferramenta permitir. Desde a Fase 3, cada etapa abre com a tabela **"Padrões de gosto em uso"** (chave, padrão, `QT-xx`: a resposta do usuário só troca valor ou tecla) e fecha com o quadro **"Critério → evidência no log"**, que diz que linha do log prova cada critério de aceite.
+
+> Histórico: até 06/12/2026 o humano operava o Workbench (criava prefabs, mundos e layouts pelos `H-xx`, compilava e rodava os testes com roteiro). Em 06/12 passou a só testar jogando; em 13/12 o teste passou a ser livre, sem roteiro, com um agente implementador trabalhando de forma assíncrona (`D-87`). O guia desse agente, com a sessão de trabalho de ponta a ponta, é o [`GUIA-IMPLEMENTADOR.md`](GUIA-IMPLEMENTADOR.md).
 
 ## 2. Ambiente (caminhos fixos desta máquina)
 
@@ -30,7 +32,7 @@ Cada etapa lista no início as tarefas do humano (`H-xx`) e as do agente (`<REQ>
 | Logs do Workbench | `C:\Users\Paulo\Documents\My Games\ArmaReforgerWorkbench\logs\<pasta mais recente>\` (`console.log`, `script.log`, `error.log`) |
 | Ferramenta de GUIDs | `tools/rdb_lookup.py` (Python 3.13: use o comando `python`, não `python3`) |
 
-> Os scripts vanilla estão **comprimidos** dentro dos `.pak` e não podem ser lidos com `grep`. A referência é a documentação doxygen local, mais o código do `CLD_RIS`, que compila nesta versão do jogo.
+> Os scripts vanilla estão **comprimidos** dentro dos `.pak` e não podem ser lidos com `grep` direto. O `tools/vanilla.py` os extrai para `vanilla/` e indexa classes, métodos e enums (`python tools/vanilla.py class|find|enum|grep ...`): é a primeira consulta. Depois vêm a documentação doxygen local e o código do `CLD_RIS`, que compila nesta versão do jogo.
 
 ## 3. Fluxo de trabalho por tarefa
 
@@ -39,8 +41,8 @@ Cada etapa lista no início as tarefas do humano (`H-xx`) e as do agente (`<REQ>
 3. **Descobrir GUIDs** de prefabs com `tools/rdb_lookup.py` (seção 5). Nunca invente um GUID.
 4. **Escrever o código** nos arquivos e classes que a etapa nomeia. Não crie arquivos ou classes extras sem necessidade. Se precisar de um auxiliar privado, coloque-o no mesmo arquivo.
 5. **Auto-revisão** com a lista da seção 7.
-6. **Pedir teste ao humano** com o modelo da seção 8.
-7. **Ler os logs** (seção 6) e corrigir até que os testes da etapa passem.
+6. **Compilar** (`tools/compilar.ps1`, só vale a linha `RESULTADO: OK`) e **entregar** com a nota de entrega da seção 8.
+7. **Ler os logs** da sessão livre do usuário (seção 6, `bash tools/log.sh`) e corrigir até que o quadro "Critério → evidência no log" da etapa feche.
 8. **Registrar** no fim do arquivo da etapa, na seção "Registro de implementação": o que foi feito, os desvios da especificação e o motivo de cada um.
 
 ## 4. Verificação de API (obrigatória)
@@ -103,7 +105,7 @@ W=$(ls -td "/c/Users/Paulo/Documents/My Games/ArmaReforgerWorkbench/logs/"*/ | h
 grep -n -E "SCRIPT +\(E\)|Can't compile|error" "$W/script.log" | head -50
 ```
 
-## 7. Lista de auto-revisão (antes de pedir teste)
+## 7. Lista de auto-revisão (antes de entregar)
 
 - [ ] Todas as classes novas começam com `ARC_`, e todos os arquivos ficam em `ArcadeSkirmish/scripts/Game/ARC/<Pasta>/` conforme `01-arquitetura.md`.
 - [ ] Nenhuma chamada de API fora da documentação, do apêndice A ou do `CLD_RIS`.
@@ -134,35 +136,42 @@ grep -n -E "SCRIPT +\(E\)|Can't compile|error" "$W/script.log" | head -50
 | `vector` é tipo valor | Copiar é seguro. Componentes: `v[0]` (x), `v[1]` (y, altura), `v[2]` (z). |
 | Aleatório | `Math.RandomFloat(min, max)`, `Math.RandomInt(min, maxExclusivo)`, `Math.RandomFloat01()`. |
 
-## 8. Modelo de pedido de teste ao humano
+## 8. Nota de entrega
 
-O agente termina cada tarefa testável com um bloco assim:
+O agente termina cada entrega jogável com um bloco assim (`D-87`). Não há passo a passo: o usuário joga como quiser, e o agente confere o resultado pelo log.
 
 ```
-PEDIDO DE TESTE — <ID da tarefa>
-Pré-requisitos: <H-xx concluídos; arquivos alterados>
-1. No Workbench: Script Editor > compilar (Build > Compile). Esperado: 0 erros.
-2. Abrir o mundo <caminho>, Play (F5) — ou jogo pelo tools/jogar.bat.
-3. Passos: <passo a passo numerado do teste da etapa>
-4. Resultado esperado: <o que deve acontecer>
-5. Devolver: OK/FALHOU por passo + a pasta de log mais recente (o agente lê os arquivos sozinho).
+NOTA DE ENTREGA — <etapa e IDs das tarefas>
+Compilação: RESULTADO: OK (tools/compilar.ps1)
+O que mudou: <o que o jogador vai notar, em poucas linhas>
+O que experimentar à vontade: <situações em que a novidade aparece; sem passos numerados>
+Padrões de gosto em uso: <chave = valor (QT-xx); onde trocar: config.json <chave> ou F11>
+O que vou ler no log: <linhas [ARC][MÓDULO] do quadro "Critério → evidência no log" e o Summary por minuto>
+Jogar por: tools/jogar.bat (ou jogar-arland.bat); pelo menos 10 min.
 ```
+
+Comportamentos raros ganham presets em `tools/testes/` que aumentam a frequência, para aparecerem numa sessão curta. A nota diz qual preset usar, se houver.
+
+> Até 13/12/2026 este bloco era um "pedido de teste" com pré-requisitos `H-xx`, passos numerados e OK/FALHOU por passo. Etapas antigas que ainda citam esse modelo seguem esta seção.
 
 ## 9. Definição de pronto (por etapa)
 
 Uma etapa está pronta quando:
 
-1. compila sem erros e sem avisos novos em arquivos `ARC_`;
-2. todos os testes da etapa passaram com o humano;
-3. o log não tem erros de script originados do mod numa sessão de pelo menos 10 minutos;
+1. compila sem erros e sem avisos novos em arquivos `ARC_` (`tools/compilar.ps1`: `RESULTADO: OK`);
+2. o agente conferiu o quadro "Critério → evidência no log" da etapa numa sessão livre do usuário de pelo menos 10 minutos, sem erros de script originados do mod;
+3. o usuário não apontou defeito na entrega;
 4. desligar o módulo da etapa no `config.json` (`modules.<id> = false`) não gera erro (RNF-05);
 5. o "Registro de implementação" da etapa está preenchido.
+
+> Até 13/12/2026 o item 2 era "todos os testes da etapa passaram com o humano" (`D-87`).
 
 ## 10. Proibições
 
 - Não editar o addon `CLD_RIS`. Ele é só a fonte do port da etapa EM (`D-01`, `D-40`).
 - Não mudar o comportamento das funcionalidades herdadas (direção, mira, loja, conserto, HUD, chat) fora de uma tarefa que peça isso. Cada mudança tem que repetir os testes de ouro da EM (RNF-07).
 - Não usar as teclas reservadas às funcionalidades herdadas (F6, F7, F8, F9, PgUp, PgDn, Home, End, `-`, `=`, Num1, Num3, Num7, Num9, W/A/S/D no posto de artilheiro, Shift, Caps Lock, R) para funções novas (ver `01-arquitetura.md`, seção 10).
+- Não usar F5 nem Insert para funções novas: são teclas de depuração (`ARC_Debug3`, `ARC_Debug5`), e o `tools/jogar.bat` sempre liga a depuração (`-arcDebug`). Vírgula e ponto já são da órbita nos assentos do helicóptero (`D-73`). Antes de escolher uma tecla, confira o mapa por contexto em `01-arquitetura.md`, seção 10 (`D-93`, `D-100`).
 - Não usar `SCR_HintManagerComponent` para mensagens do mod: ele é compartilhado com o vanilla e com outros mods. Use `ARC_Notify`, o único canal de mensagens (`D-12`).
 - Não usar o grupo jogável vanilla (`SCR_GroupsManagerComponent`, grupo escravo) em lugar nenhum: o mod só usa grupos próprios (`D-19`).
 - Não aplicar regras da especificação funcional fora da escaramuça. Só as funcionalidades herdadas rodam em qualquer cenário (`D-37`) e, se o usuário escolher `flight.scope = "ANYWHERE"`, o voo assistido da Fase 2 (`D-48`, `QT-04`).

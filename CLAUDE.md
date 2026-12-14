@@ -2,12 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+**Implementer agent:** read `docs/tecnica/GUIA-IMPLEMENTADOR.md` first; it says which branch and stage to work on and how a session runs.
+
 ## What this repository is
 
 A single-player arcade skirmish mod for **Arma Reforger 1.9.0.42** (Enfusion engine, Enforce Script). Contents today:
 
 - `especificacao-mod-arcade-reforger.md` is the functional spec (the *what*), written in Portuguese.
-- `docs/tecnica/` is the technical implementation spec (the *how*). Phases 1 and 2 are detailed.
+- `docs/tecnica/` is the technical implementation spec (the *how*). Phases 1 (with 1.1 and 1.2), 2, 2.1 and 3 are detailed.
   - Phase 1 stages run in this order: `fase-1/E0`, then `EM` (migration of the user's CLD_RIS addon), then `E1`…`E9`.
   - Phase 2 (assisted helicopter flight, `fase-2/`) runs `E0` (blocking flight spike) → `E1` (control base, `AER` module) → `E2` (camera flight) → `E3` (locks) → `E4` (assisted landing) → `E5` (orbit, autopilot, seat switch) → `E6` (integrated test).
   - Phase 2 was detailed before Phase 1 passed its integrated test (D-50): its `E0` runs on branch `fase-2-e0`, with no merge before Phase 1's P3 passes, and `E1`+ only start after Phase 1 is approved.
@@ -15,11 +17,12 @@ A single-player arcade skirmish mod for **Arma Reforger 1.9.0.42** (Enfusion eng
   - Phase 1.2 (`D-59`, ART-01..04, module `ART` in `ARC_Core`) adds one mortar team per side that fires missions only the player calls (wheel and map). Its stage file is `fase-1/E11-fase-1-2.md`. It ran after E10 and was closed on 2026-12-11 (S5 approved; S6 and the other steps are pending, mentioned only when the user asks).
   - Phase 2 E1–E6 code was written on 2026-12-11 on branch `fase-2-e0`, before the E0 spike was played (`D-70`): every E0 choice is a `flight.*` field in `config.json` (defaults = preferred options), both actuators exist, and the probe stays (debug only) until E0 is decided. Next: the user plays `fase-2/roteiro-gameplay.md` (part A = E0, part B = flight tests); then the agent sets the defaults from the E0 log and tunes the PIDs from the `Tune` log (`logging.aer = DEBUG`). It came before Phase 2 `E1`, behind spikes S5 (AI artillery by script) and S6 (map click).
   - Phase 2.1 (`D-59`, AER-07, AER-12..17) adds third-person aim and aim attraction on aircraft weapons (a narrow exception to spec §1.4, `D-61`), fly-to-map-point, terrain avoidance, combat stabilization and a Battlefield-style stabilized manual mode. It was detailed on 2026-12-14 in `fase-2-1/` (branch `fase-2-1`, decisions `D-74`..`D-85`, questions `QT-17`..`QT-28`, each with a default). Its `E0` is a passive probe (P10–P12 and S4) that can run now; `E1`+ only start after Phase 2 is approved (`D-74`).
-  - Phases 3–6 are outlined in `03-roteiro-de-fases.md`.
-- Decisions were settled in five sabatinas (debates between two judge agents): see `04-sabatina-*.md`, `05-sabatina-2-*.md`, `06-sabatina-3-*.md` (Phase 2), `08-sabatina-4-*.md` (Phase 1.1) and `10-sabatina-5-*.md` (Phases 1.2 and 2.1).
+  - Phase 3 (infantry: INF-01 wounds, INF-02 ammo pickup, INF-04 marking, INF-05 readable AI) was detailed on 2026-12-14 after sabatina 6 (`docs/tecnica/12-sabatina-6-2026-12-14.md`) in `fase-3/` (branch `fase-3`, created from `fase-2-1`; decisions `D-86`..`D-100`, questions `QT-29`..`QT-40`, each with a default). It is the second exception to the phase gate (`D-86`): the `E0` probes (`ARC_InfProbe`, debug only) run before any feature code, then `E1`…`E6`; the integrated test (`E7`) and the merge only after Phase 2 is approved. New `ARC_Core` modules `WND`, `AMO`, `MRK`, `BHV` (`D-88`), each switchable in `modules.*`.
+  - Phases 4–6 are outlined in `03-roteiro-de-fases.md`.
+- Decisions were settled in six sabatinas (debates between two judge agents): see `04-sabatina-*.md`, `05-sabatina-2-*.md`, `06-sabatina-3-*.md` (Phase 2), `08-sabatina-4-*.md` (Phase 1.1), `10-sabatina-5-*.md` (Phases 1.2 and 2.1) and `12-sabatina-6-*.md` (Phase 3 and the asynchronous process).
 - `tools/rdb_lookup.py` resolves resource GUIDs.
 
-No mod code exists yet. Stage E0 creates the addon in `ArcadeSkirmish/` at the repo root. The repo is a git repository with no commits yet.
+The addon lives in `ArcadeSkirmish/` at the repo root (created by Phase 1 `E0`). Work goes on one branch per phase, each created from the previous one (`fase-2-e0` → `fase-2-1` → `fase-3`); `master` only gets a phase after its integrated test passes.
 
 Before any implementation task, read in this order: `docs/tecnica/README.md`, then `00-processo-e-regras.md` and `01-arquitetura.md` (always), then the stage file you are working on, then `apendice-a-api-verificada.md` before writing any engine call. If a stage file contradicts `01-arquitetura.md`, the architecture document wins; record the conflict.
 
@@ -33,7 +36,7 @@ Before any implementation task, read in this order: `docs/tecnica/README.md`, th
 
 It runs Workbench headless (`-wbModule=ScriptEditor -validate -wbSilent -exitAfterInit`), which compiles and exits by itself. The exit code is always 0, so trust only the log line. The obsolete `SCR_JsonLoadContext`/`SCR_JsonSaveContext` warnings are expected. The input `.conf` override needs `resourceDatabase.rdb` regenerated: for that, run `powershell -File tools/empacotar.ps1` (it prints only the mod's errors, then "RESULTADO: OK" when the `.rdb` changed). In-game tests still need the human.
 
-There is no lint or test runner. A human runs the world in Workbench (Script Editor > Build > Compile), runs the world and performs each stage's manual tests. The agent's job is to write code, hand over a test request using the template in `00-processo-e-regras.md` §8, then read the logs. Use Git Bash syntax. Use `python`, not `python3`.
+There is no lint or test runner. The user plays freely, with no script, through `tools/jogar.bat` (D-87). The agent's job is to write and compile code, create the resources, hand over a delivery note (`00-processo-e-regras.md` §8: what changed, what to try, taste defaults in use and where to change them, what the log will show), then check the stage's "Critério → evidência no log" table in the logs. Use Git Bash syntax. Use `python`, not `python3`.
 
 ```bash
 # Resource GUIDs: never type a GUID from memory
@@ -86,8 +89,8 @@ The compiler has the final word. If it rejects a documented signature, adjust th
 ## Architecture (big picture)
 
 - The addon is `ArcadeSkirmish` (GUID `C37777D48D50050B`, don't change it). Every class, input action, file and resource uses the `ARC_` prefix.
-- **It absorbs CLD_RIS** (D-01, D-37 to D-43).
-  - Stage EM ports CLD_RIS faithfully: driverless driving from the gunner seat, turret aim and reticle, turret reload, the shop with points, free mode, repair, HUD and navigation, chat commands, kill rewards.
+- **It absorbs CLD_RIS** (D-01, D-37 to D-43, scope cut by D-44).
+  - Stage EM ports CLD_RIS faithfully, but only driverless driving from the gunner seat, turret aim and reticle, turret reload and a vehicles-only shop without points. The wallet and points, kill rewards, free mode, repair, points HUD, navigation and chat commands were not ported (D-44).
   - After that, CLD_RIS is retired and these features evolve only here.
   - The user removed the AI crew features (Insert, buy-with-crew) and the `,` and `.` group orders. Don't port them.
   - If CLD_RIS is loaded anyway, `ARC_Runtime` detects it and doesn't create its own copies.
@@ -95,12 +98,12 @@ The compiler has the final word. If it rejects a documented signature, adjust th
   - `ARC_Runtime` runs in **any scenario**. It owns:
     - config and settings (JSON in `$profile:ArcadeSkirmish/`, defaults in code);
     - the typed event bus `ARC_Events`;
-    - Log, Loc, Notify, Input and `ARC_Wallet`;
+    - Log, Loc, Notify and Input (`ARC_Wallet` is an empty class since D-44; it returns with REQ in Phase 4);
     - the global modules `SHP`, `VEH` and `HUD` (the inherited features, ticked every frame in that order, which mirrors CLD_RIS's `Update`);
     - from Phase 2, the global module `AER` (assisted flight, ticked last). It is global only because it needs a per-frame tick (D-47, D-48). `flight.scope` = `"SKIRMISH"` (the user's choice, QT-04: acts only while `ARC_Core` is RUNNING) or `"ANYWHERE"` (a config option only). It does not yield to CLD_RIS.
   - `ARC_Core` is the skirmish. `ARC_SkirmishGameModeComponent` creates it, and only in the mod's own sub-scene worlds (`ARC_Eden.ent`, `ARC_Arland.ent`). It owns:
-    - the services Visibility, Possession, Content and SectorGrid;
-    - the toggleable `ARC_Module`s: ESC (director), TRC (body swap), INF (squad commands) and PRG (assists).
+    - the services Visibility, Possession, AimPoint, Content, SectorGrid and, from Phase 3, `ARC_KillCredit` (D-89);
+    - the toggleable `ARC_Module`s, registered in this order: ESC (director), TRC (body swap), INF (squad commands), PRG (assists), ART (mortar, Phase 1.2), then WND (wounds), AMO (ammo pickup), MRK (marking) and BHV (readable AI, depends on ESC) from Phase 3.
 
     Its `GetConfig()` / `GetNotify()` / … getters delegate to the runtime.
   - Functional-spec requirements apply only inside the skirmish. Only the inherited features are global.
@@ -108,22 +111,22 @@ The compiler has the final word. If it rejects a documented signature, adjust th
   - the game-mode component;
   - `ARC_Hooks.c`, which holds every `modded`:
     - `ArmaReforgerScripted.OnUpdate` calls `ARC_Runtime.StaticTick`, which then ticks `ARC_Core`;
-    - `SCR_DamageManagerComponent` is the only source of kill rewards;
-    - `SCR_ChatPanelManager` registers the chat commands;
+    - no `SCR_DamageManagerComponent` and no `SCR_ChatPanelManager` (kill rewards and chat commands were not ported, D-44). Phase 3 makes `OnControllableDestroyed` (game-mode component) produce `m_OnEntityDestroyed`, which feeds `ARC_KillCredit` → `m_OnKillCredited`; a `modded SCR_DamageManagerComponent.OnDamageStateChanged` is plan B only (D-89);
     - Phase 2 (D-49): `SCR_HelicopterControllerComponent.OnPrepareControls()` writes the virtual stick (or, only if the spike says so, `SCR_CharacterControllerComponent.OnPrepareControls`), and `SCR_VehicleDamageManagerComponent.ProcessCollision` gives the landing touch tolerance;
+    - Phase 3 (D-90): `SCR_CharacterDamageManagerComponent`, only `HijackDamageHandling` and `OnLifeStateChanged`, pass-through to `WND` behind a static flag (skirmish RUNNING and `WND` on);
   - `modded enum ChimeraMenuPreset`.
 - Turning any module off in `config.json` must not cause errors.
 - Skirmish logic runs on module ticks, not per frame. Only UI, input, the inherited global modules and the `AER` flight loop (D-47: only with an active session, at most 0.3 ms, no per-frame `TraceMove`) run per frame. Logic never touches widgets; UI asks modules to act through method calls (no RPC; single player).
 - UI is built in code. Interactive skirmish screens live inside one generic menu, `ARC_PanelMenu`, whose layout is a single root frame created by the human. The inherited HUD keeps its CLD_RIS layer (10000) and positions. `ARC_Notify` is the only message channel. All visible text goes through `ARC_Loc.T("key")`, in both pt_br and en.
-- Input is added by patching `Configs/System/chimeraInputCommon.conf`, the same way CLD_RIS does it. The inherited features keep the CLD_RIS keys (F6–F9; PgUp/PgDn, Home/End, `-`/`=` and Num1/3/7/9 in the shop; WASD in the gunner seat; Shift, Caps Lock, R), and those keys are reserved for them. The skirmish uses F10, F11 and T. Phase 2 flight uses its own `ARC_Aer*` actions: movement on W/S/A/D and Shift/Ctrl, active only in the pilot seat, plus the keys proposed in `fase-2/E1` AER-T6 (H, G, I, U, Y, J, Num8/2/6/4), approved by the user (QT-05). Never read flight intent from the vanilla cyclic actions: they include the mouse. No gamepad until Phase 6.
+- Input is added by patching `Configs/System/chimeraInputCommon.conf`, the same way CLD_RIS does it. The inherited features keep the CLD_RIS keys (F6–F9; PgUp/PgDn, Home/End, `-`/`=` and Num1/3/7/9 in the shop; WASD in the gunner seat; Shift, Caps Lock, R), and those keys are reserved for them. The skirmish uses F10, F11 and T; Phase 3 adds `ARC_InfContext` with `ARC_InfAct` (hold, default H) and `ARC_Mark` (click, default middle mouse), fallbacks per D-93. F5 and Insert are debug keys (always on through `jogar.bat`) and `,`/`.` belong to the helicopter orbit (D-73): none of them is free. Per-context key map: `01-arquitetura.md` §10. Phase 2 flight uses its own `ARC_Aer*` actions: movement on W/S/A/D and Shift/Ctrl, active only in the pilot seat, plus the keys proposed in `fase-2/E1` AER-T6 (H, G, I, U, Y, J, Num8/2/6/4), approved by the user (QT-05). Never read flight intent from the vanilla cyclic actions: they include the mouse. No gamepad until Phase 6.
 - All vanilla prefab GUIDs live in `ARC_Resources.c`. Faction content (characters, groups, vehicles) is discovered at runtime by `ARC_ContentCatalog`, not hardcoded. Balancing numbers come from `ARC_Config`. One documented exception: the 42 fixed shop vehicles in `Legacy/ARC_LegacyCatalog.c`, kept until Phase 4.
-- There is one wallet (`ARC_Wallet`), using the CLD_RIS point scale everywhere. It resets on each game and on each skirmish start. In Phase 4, the REQ requirements evolve the inherited shop rather than adding a second one.
+- There is no wallet today: D-44 dropped points, the wallet and kill rewards from the CLD_RIS port (the shop is vehicles only, all free). Kills become credit events (`m_OnKillCredited`, D-89). The wallet (`ARC_Wallet`, CLD_RIS point scale, D-41) returns with REQ in Phase 4, which evolves the inherited shop rather than adding a second one.
 
 ## Hard rules that aren't obvious
 
-- **The user only runs gameplay tests** (decided 2026-12-06). The agent does everything else: compiling, creating `.et`/`.ent`/`.layout`/`.conf`/`.meta` resources, regenerating the resource database and reading logs. This replaces the old split where the human created resources through `H-xx` steps: the agent does the `H-xx` steps itself whenever a tool can.
+- **The user only runs gameplay tests** (decided 2026-12-06; freely and with no script since 2026-12-13, D-87). The agent does everything else: compiling, creating `.et`/`.ent`/`.layout`/`.conf`/`.meta` resources, regenerating the resource database and reading logs. This replaces the old split where the human created resources through `H-xx` steps: the agent does the `H-xx` steps itself whenever a tool can.
 
-- **Division of labour.** The agent writes `.c` scripts, `addon.gproj`, the input `.conf` patch, JSON defaults and docs. The human creates `.et`, `.ent`, `.layout` and `.meta` files in Workbench by following the stage's `H-xx` steps. Don't hand-write those unless a stage gives the exact text.
+- **Division of labour** (D-87). The agent writes code (`.c`, `addon.gproj`, the input `.conf` patch, JSON defaults, docs), compiles, and creates `.et`/`.ent`/`.layout`/`.conf`/`.meta` resources and the resource database whenever a tool allows. The human only playtests, freely and with no script; a `H-xx` step goes to the human only when no tool can do it. Each delivery ends with a delivery note (`00` §8), not a scripted test request; a stage is done when the agent has checked its "Critério → evidência no log" table in a free session of at least 10 min and the user raised no defect (`00` §9).
 - **CLD_RIS migration** (`fase-1/EM-migracao-cld-ris.md`, `01-arquitetura.md` §10–11):
   - The port is faithful: only mechanical swaps (prefix, `ARC_Log`, `ARC_Loc`, `ARC_Config`, `ARC_Notify`).
   - Any later change to an inherited feature must re-run the EM golden tests (RNF-07).
