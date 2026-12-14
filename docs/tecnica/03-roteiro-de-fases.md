@@ -1,6 +1,6 @@
 # 03 — Roteiro de fases
 
-As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada fase termina **jogável**: dá para iniciar uma escaramuça e jogar por 30 minutos com tudo o que já foi entregue. Estão detalhadas em nível de implementação as Fases 1 (com a 1.1 e a 1.2), 2, 2.1, 3, 4 e 4.1. As outras têm aqui o escopo, a abordagem técnica prevista e os pontos de verificação, para que o detalhamento futuro não contradiga a arquitetura.
+As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada fase termina **jogável**: dá para iniciar uma escaramuça e jogar por 30 minutos com tudo o que já foi entregue. Estão detalhadas em nível de implementação as Fases 1 (com a 1.1 e a 1.2), 2, 2.1, 3, 4, 4.1, 5 e 5.1. A Fase 6 têm aqui o escopo, a abordagem técnica prevista e os pontos de verificação, para que o detalhamento futuro não contradiga a arquitetura.
 
 | Fase | Marco | Requisitos | Resultado jogável | Detalhamento |
 |---|---|---|---|---|
@@ -12,10 +12,11 @@ As fases seguem os marcos M1–M6 da especificação funcional (seção 7). Cada
 | 3 | M3 — Infantaria arcade | INF-01, INF-02, INF-04, INF-05 | Ferimentos simplificados, recolha de munição, marcação de inimigos, IA legível | Sabatina 6 feita ([`12`](12-sabatina-6-2026-12-14.md)); **detalhada em 14/12/2026:** [`fase-3/`](fase-3/00-visao-geral.md) (ramo `fase-3`). Exceção ao portão (`D-86`): a E0 (provas) roda antes de qualquer funcionalidade; teste integrado e merge depois da Fase 2 aprovada |
 | 4 | M4 — Estrutura de batalha | FRT-01 a FRT-05, TRC-02, TRC-06, REQ-01, REQ-02 (sem apoios) | Linha de frente com captura, pontos, loja de requisição, troca voluntária, vitória e contraofensiva | Sabatina 7 feita ([`14`](14-sabatina-7-2026-12-14.md)); **detalhada em 14/12/2026:** [`fase-4/`](fase-4/00-visao-geral.md) (ramo `fase-4`). Terceira exceção ao portão (`D-102`) |
 | 4.1 | M4 — Estrutura de batalha (segunda parte, `D-102`) | SEQ-01 a SEQ-03, REQ-02 (categoria "Apoios") | Sequência de abates e os quatro apoios (drone, barragem, suprimentos, helicóptero armado), também na loja | SEQ-01..03 e apoios na loja; **detalhada em 14/12/2026:** [`fase-4-1/`](fase-4-1/00-visao-geral.md) (ramo `fase-4-1`). Helicóptero de apoio só com o portão do `PHYSICS` |
-| 5 | M5 — Aeronaves completas | AER-05, AER-06, AER-08 a AER-10 (a AER-07 foi para a Fase 2.1, `D-59`) | Dano simplificado, autorrotação, despistadores, missões de apoio aéreo, rearme | A detalhar |
+| 5 | M5 — Aeronaves completas | AER-05, AER-06, AER-08, AER-10 (a AER-07 foi para a Fase 2.1, `D-59`; a AER-09 para a 5.1, `D-121`) | Dano simplificado, descida controlada, ameaça antiaérea e despistadores, rearme | Sabatina 8 feita ([`16`](16-sabatina-8-2026-12-14.md)); **detalhada em 14/12/2026:** [`fase-5/`](fase-5/00-visao-geral.md) (ramo `fase-5`). Quarta exceção ao portão (`D-121`): E0 já, E1+ com a `fase-2-1/E1` no código |
+| 5.1 | M5 — Aeronaves completas (segunda parte, `D-121`) | AER-09 | Missões de apoio aéreo pedidas por esquadrões aliados | **Detalhada em 14/12/2026:** [`fase-5-1/`](fase-5-1/00-visao-geral.md) (ramo `fase-5-1`); E1+ com `fase-5/E1`, `fase-3/E1` e `fase-4/E5` no código |
 | 6 | M6 — Atmosfera e meta | ATM-01 a ATM-03, PRG-01 a PRG-03, AER-11 | Música, rádio, eventos, perfil, modos, dificuldade, inserção por helicóptero | A detalhar |
 
-Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** Exceções registradas: (1) a Fase 2 foi detalhada com o teste integrado da Fase 1 incompleto, a pedido do usuário (`D-50`); a implementação dela segue as condições da `D-50`. (2) A Fase 3 foi detalhada antes da Fase 2 aprovada, a pedido do usuário, para o implementador assíncrono (`D-86`): implementação no ramo `fase-3` (criado do `fase-2-1`; um ramo por fase, cada um a partir do anterior), E0 antes de qualquer funcionalidade, teste integrado e merge só depois da Fase 2 aprovada, e cada módulo novo desligável por `modules.*` para não atrapalhar o teste do voo. A Fase 2.1 também foi detalhada antes da hora, com a E1 em diante presa à Fase 2 aprovada (`D-74`). (3) As Fases 4 e 4.1 foram detalhadas antes das Fases 2 e 3 aprovadas, a pedido do usuário (`D-102`, terceira exceção): ramos `fase-4` (do `fase-3`) e `fase-4-1` (do `fase-4`); as E0 das duas rodam já; a E1 em diante só com a `fase-3/E1` no código (portão de início, `D-103`); a `fase-4/E2b` e a `fase-4-1/E5` só depois de a `fase-2/E0` aprovar `flight.autopilotActuator = "PHYSICS"` (portão do `PHYSICS`); teste integrado e merge da Fase 4 só com as Fases 2 e 3 aprovadas, e os da 4.1 só com a Fase 4 aprovada. O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
+Regra para todas as fases: **o detalhamento de uma fase só começa quando a anterior passou no teste integrado.** Exceções registradas: (1) a Fase 2 foi detalhada com o teste integrado da Fase 1 incompleto, a pedido do usuário (`D-50`); a implementação dela segue as condições da `D-50`. (2) A Fase 3 foi detalhada antes da Fase 2 aprovada, a pedido do usuário, para o implementador assíncrono (`D-86`): implementação no ramo `fase-3` (criado do `fase-2-1`; um ramo por fase, cada um a partir do anterior), E0 antes de qualquer funcionalidade, teste integrado e merge só depois da Fase 2 aprovada, e cada módulo novo desligável por `modules.*` para não atrapalhar o teste do voo. A Fase 2.1 também foi detalhada antes da hora, com a E1 em diante presa à Fase 2 aprovada (`D-74`). (3) As Fases 4 e 4.1 foram detalhadas antes das Fases 2 e 3 aprovadas, a pedido do usuário (`D-102`, terceira exceção): ramos `fase-4` (do `fase-3`) e `fase-4-1` (do `fase-4`); as E0 das duas rodam já; a E1 em diante só com a `fase-3/E1` no código (portão de início, `D-103`); a `fase-4/E2b` e a `fase-4-1/E5` só depois de a `fase-2/E0` aprovar `flight.autopilotActuator = "PHYSICS"` (portão do `PHYSICS`); teste integrado e merge da Fase 4 só com as Fases 2 e 3 aprovadas, e os da 4.1 só com a Fase 4 aprovada. (4) As Fases 5 e 5.1 foram detalhadas antes das Fases 2, 2.1, 3, 4 e 4.1 aprovadas (`D-121`, quarta exceção): ramos `fase-5` (do `fase-4-1`) e `fase-5-1` (do `fase-5`); as E0 das duas rodam já; a Fase 5 E1–E6 só com a `fase-2-1/E1` no código e compilando (o que implica a Fase 2 aprovada), e a `fase-5/E3` também com a S20 aprovando um método; a Fase 5.1 E1–E2 só com `fase-5/E1`, `fase-3/E1` e `fase-4/E5` no código; o teste integrado da 5 só com a Fase 2.1 aprovada, o da 5.1 só com as Fases 5 e 4.1 aprovadas; o merge no `master` segue a cadeia de ramos. O que se aprender na plataforma (APIs divergentes, limitações) entra no apêndice A e em `02-decisoes-riscos-questoes.md` antes do próximo detalhamento.
 
 ---
 
@@ -128,9 +129,36 @@ Depois do teste da E10 e antes da E1 da Fase 2. A E0 da Fase 2 não depende dela
 
 **Ganchos que as Fases 4 e 4.1 deixam para as próximas (`D-120`):** os seis eventos da `D-108` (`m_OnSectorOwnerChanged`, `m_OnSkirmishDecided`, `m_OnPointsChanged`, `m_OnStreakChanged`, `m_OnSupportUnlocked`, `m_OnSupportCalled`); o valor `ARC_EPointsReason.MISSION`, sem chave; `req.earnMultiplier`; a categoria do painel F6 que a AER-11 vai usar; a sessão destacada do `AER` (`D-114`).
 
-## Fase 5 — Aeronaves completas (AER-05 a AER-10)
+## Fase 5 — Aeronaves completas (AER-05, AER-06, AER-08, AER-10)
 
-**Abordagem prevista.** AER-10 (rearme e reparo rápidos) é código novo: o conserto e a munição do `SHP` herdado não foram portados (`D-44`). A abordagem é decidida na sabatina da Fase 5. Dano simplificado por `modded class` do gerenciador de dano do veículo (só para helicópteros, com opção de voltar ao vanilla). Alerta de míssil pela detecção de projéteis guiados próximos. **Q2:** verificar no início da fase se o conteúdo carregado tem mísseis antiaéreos portáteis (RHS tem; o vanilla, a verificar com `rdb_lookup.py`). Critério objetivo: se a descoberta por catálogo achar 0 lançadores portáteis, a AER-08 usa só as armas antiaéreas montadas e registra `Warn` no log; só nesse caso o usuário decide se acrescenta um mod de conteúdo. A **AER-09** (missões de apoio aéreo) paga pelo motivo `ARC_EPointsReason.MISSION` do `REQ`, que a Fase 4 deixa pronto sem chave (`D-120`).
+**Detalhada em 14/12/2026** em [`fase-5/`](fase-5/00-visao-geral.md) (sabatina 8, [`16-sabatina-8-2026-12-14.md`](16-sabatina-8-2026-12-14.md); decisões `D-121` a `D-138`, riscos `R-85` a `R-107`, questões `QT-53` a `QT-62`, todas com padrão em uso). Ramo `fase-5`, criado do `fase-4-1`; quarta exceção ao portão (`D-121`).
+
+**Abordagem (`D-122` a `D-136`).** O lado da aeronave fica no `AER` global, em classes sem tick próprio chamadas pelo `DoTick` (registro de aeronaves por `EntityID`); o lado inimigo da AER-08 é o módulo novo `AAA` no `ARC_Core` (0,2 s, depois do `SEQ`, depende do `ESC`) (`D-123`).
+
+- **Dano simplificado (AER-05):** por interceptação no `HijackDamageHandling` do `modded SCR_VehicleDamageManagerComponent` que já existe, repasse puro atrás de bandeira estática, só para aeronave registrada (`D-125`, `D-126`). Barra única por aeronave; fonte única de vida `ARC_AircraftDamage.GetHealth01` (`D-128`).
+- **Potência:** pelo `ARC_RotorScale`, o único escritor da escala do rotor (`D-127`).
+- **Descida controlada (AER-06):** pela potência fingida (`flight.autorot.method = "FAKE_POWER"`), com a cadeia de métodos da S20 (`ENGINE_OFF_STICK`, `ENGINE_OFF_PHYSICS`, `NONE`) (`D-129`).
+- **Alerta de míssil (AER-08):** pelo disparo dos antiaéreos conhecidos do `AAA`; a detecção de projéteis guiados próximos fica como plano B. Despistadores no contexto novo `ARC_AircraftContext` (`D-130`, `D-131`).
+- **Q2:** respondida pela facção inimiga da partida, não pelo jogo inteiro (S21 e `[ARC][AAA] Content`); com 0 lançadores portáteis, `Warn` e só as armas montadas que o jogo já põe (`D-130`).
+- **Rearme e reparo (AER-10):** automático, só aeronave, só na escaramuça; F9 continua reservada (`D-132`).
+
+**Etapas.** E0 provas (S19–S24, P15, P16) → E1 base → E2 dano simplificado → E3 descida controlada → E4 rearme e reparo → E5 ameaça antiaérea → E6 alerta e despistadores → E7 teste integrado.
+
+**Critério de saída:** `fase-5/00-visao-geral.md` §8.
+
+## Fase 5.1 — Missões de apoio aéreo (AER-09, `D-121`)
+
+**Detalhada em 14/12/2026** em [`fase-5-1/`](fase-5-1/00-visao-geral.md), junto com a Fase 5 (decisão `D-137` e as comuns; questões `QT-60` a `QT-62`). Ramo `fase-5-1`, criado do `fase-5`.
+
+**Escopo.** AER-09: um esquadrão aliado do diretor em combate pede apoio aéreo; o jogador, em aeronave armada, atende ou ignora (recusa pela roda T). Módulo `MSN` (1 s, depois do `AAA`, depende do `ESC`). O pagamento é do `REQ`, que assina o `m_OnAirMissionChanged` e paga o motivo `ARC_EPointsReason.MISSION` em `DONE` (`D-120`, `D-137`).
+
+**Portões.** E0 já (sem prova nova: lê a S11 e a S17b); E1 em diante com `fase-5/E1`, `fase-3/E1` e `fase-4/E5` no código; teste integrado (E3) e merge só com as Fases 5 e 4.1 aprovadas.
+
+**Etapas.** E0 conferência de fumaça → E1 pedidos e marcação → E2 fumaça, cumprimento e recompensa → E3 teste integrado.
+
+**Critério de saída:** `fase-5-1/00-visao-geral.md` §8.
+
+**Ganchos que as Fases 5 e 5.1 deixam para a Fase 6 (`D-133`):** eventos `m_OnAircraftBandChanged`, `m_OnAutorotationEnded`, `m_OnMissileWarning` e `m_OnAirMissionChanged` e a leitura `ARC_FlightModule.GetFlightSeconds()` (PRG-01: medalhas e estatísticas; ATM-02: rádio).
 
 ## Fase 6 — Atmosfera e meta
 

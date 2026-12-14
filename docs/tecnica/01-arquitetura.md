@@ -9,8 +9,8 @@ Este documento define a estrutura que **todas as fases** seguem. As etapas de ca
 - **Um addon novo**, `ArcadeSkirmish`, que **absorve parte das funcionalidades do `CLD_RIS`** (`D-01` revista; escopo reduzido pela `D-44`): direção sem motorista pelo posto de artilheiro, mira e recarga da torre e uma loja só de veículos, sem pontos, migram na etapa EM da Fase 1 e passam a evoluir só aqui. Carteira, pontos, recompensa por abate, conserto, HUD de pontos e comandos de chat **não** migraram (`D-44`). Depois da EM, o `CLD_RIS` é aposentado. O mod **não depende** dele e, se ele estiver carregado, desliga as próprias cópias das funcionalidades herdadas (`D-43`).
 - **Um game mode próprio** (`ARC_GameMode_Skirmish.et`, prefab herdado do vanilla) colocado em **mundos próprios**, um por mapa, criados como sub-cena do mapa original (`D-02`). Na Fase 1: Everon (`worlds/Eden/Eden.ent`) e Arland (`worlds/Arland/Arland.ent`).
 - **Toda a lógica em script**, organizada em **módulos** que podem ser ligados e desligados (RNF-05), em **duas camadas** (`D-37`):
-  - **`ARC_Runtime`** (global): existe em qualquer cenário e guarda os serviços comuns e os **módulos globais** `VEH`, `SHP` e `HUD` (funcionalidades herdadas do `CLD_RIS`);
-  - **`ARC_Core`** (escaramuça): criado pelo componente do game mode, só nos mundos do mod; guarda os módulos da especificação funcional: `ESC`, `TRC`, `INF`, `PRG` (Fase 1), `ART` (Fase 1.2), `WND`, `AMO`, `MRK`, `BHV` (Fase 3, `D-88`), `FRT`, `REQ` (Fase 4), `SEQ` (Fase 4.1, `D-104`) e os das fases seguintes. A carteira (`ARC_Wallet`) volta na Fase 4 como peça do `REQ` e sai do runtime (`D-105`).
+  - **`ARC_Runtime`** (global): existe em qualquer cenário e guarda os serviços comuns e os **módulos globais** `VEH`, `SHP` e `HUD` (funcionalidades herdadas do `CLD_RIS`) e `AER` (voo assistido, Fase 2; dano simplificado, descida controlada, despistadores e rearme na Fase 5);
+  - **`ARC_Core`** (escaramuça): criado pelo componente do game mode, só nos mundos do mod; guarda os módulos da especificação funcional: `ESC`, `TRC`, `INF`, `PRG` (Fase 1), `ART` (Fase 1.2), `WND`, `AMO`, `MRK`, `BHV` (Fase 3, `D-88`), `FRT`, `REQ` (Fase 4), `SEQ` (Fase 4.1, `D-104`), `AAA` (Fase 5) e `MSN` (Fase 5.1, `D-123`) e os das fases seguintes. A carteira (`ARC_Wallet`) volta na Fase 4 como peça do `REQ` e sai do runtime (`D-105`).
 - **Regra de alcance** (`D-37`): os requisitos da especificação funcional valem **só na escaramuça**, salvo indicação contrária. Só as funcionalidades herdadas são globais.
 - **Configuração em JSON** em `$profile:ArcadeSkirmish/`, com valores padrão definidos no código (RNF-04, RNF-09, `D-04`).
 - **Interface construída por código**, como no `CLD_RIS` (padrão provado nesta versão do jogo). Telas interativas usam **um único menu genérico** (`ARC_PanelMenu`) com layout mínimo (um só quadro raiz). O conteúdo das telas é montado por código (`D-10`).
@@ -25,7 +25,8 @@ Este documento define a estrutura que **todas as fases** seguem. As etapas de ca
  (agente)   │                                                 ├─ Config, Settings, Events, │
             │                                                 │  Log, Loc, Notify, Input,  │
             │                                                 │  (Wallet sai: REQ, D-105)  │
-            │                                                 ├─ Globais: VEH, SHP, HUD    │
+            │                                                 ├─ Globais: VEH, SHP, HUD,   │
+            │                                                 │  AER (Fases 2 e 5)         │
             │                                                 └─► ARC_Core (só mundos ARC) │
             │                                                     ├─ Serviços: Visibility, │
             │                                                     │  Possession, AimPoint, │
@@ -34,7 +35,7 @@ Este documento define a estrutura que **todas as fases** seguem. As etapas de ca
             │                                                     └─ Módulos: ESC, TRC,    │
             │                                                        INF, PRG, ART, WND,   │
             │                                                        AMO, MRK, BHV, FRT,   │
-            │                                                        REQ, SEQ ...          │
+            │                                                        REQ, SEQ, AAA, MSN ...│
             └──────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -51,7 +52,7 @@ Este documento define a estrutura que **todas as fases** seguem. As etapas de ca
 
 ## 3. Estrutura de pastas
 
-As pastas e arquivos marcados com **(H)** nasceram como passos `H-xx` do humano no Workbench; desde 06/12/2026 o agente os cria sempre que uma ferramenta permitir (`D-87`). Os demais são criados pelo agente. A coluna "Fase" indica quando o arquivo nasce. Os arquivos da Fase 3 têm os nomes previstos na sabatina 6; os nomes finais estão nas etapas de [`fase-3/`](fase-3/00-visao-geral.md). O mesmo vale para os das Fases 4 e 4.1 (sabatina 7), cujos nomes finais estão em [`fase-4/`](fase-4/00-visao-geral.md) e [`fase-4-1/`](fase-4-1/00-visao-geral.md).
+As pastas e arquivos marcados com **(H)** nasceram como passos `H-xx` do humano no Workbench; desde 06/12/2026 o agente os cria sempre que uma ferramenta permitir (`D-87`). Os demais são criados pelo agente. A coluna "Fase" indica quando o arquivo nasce. Os arquivos da Fase 3 têm os nomes previstos na sabatina 6; os nomes finais estão nas etapas de [`fase-3/`](fase-3/00-visao-geral.md). O mesmo vale para os das Fases 4 e 4.1 (sabatina 7), cujos nomes finais estão em [`fase-4/`](fase-4/00-visao-geral.md) e [`fase-4-1/`](fase-4-1/00-visao-geral.md), e para os das Fases 5 e 5.1 (sabatina 8), em [`fase-5/`](fase-5/00-visao-geral.md) e [`fase-5-1/`](fase-5-1/00-visao-geral.md).
 
 ```
 ArcadeSkirmish/
@@ -197,6 +198,20 @@ ArcadeSkirmish/
       ARC_SupportDrone.c / ARC_SupportBarrage.c / ARC_SupportSupply.c / ARC_SupportGunship.c   apoios, sem tick proprio
       ARC_ShellSpawner.c         granadas da barragem pelo caminho que a S16 aprovar
     World/ (Fase 4.1)            ARC_MapPick.c (alvo pelo mapa, comum ao ART e ao SEQ, D-119)
+    Flight/ (Fase 5)             lado da aeronave no AER global, sem tick proprio (D-123)
+      ARC_AircraftRegistry.c / ARC_AircraftState.c   registro de aeronaves por EntityID e estado por aeronave
+      ARC_AircraftDamage.c       dano simplificado por interceptacao (AER-05, D-126); GetHealth01 (D-128)
+      ARC_RotorScale.c           escritor unico da escala do rotor (D-127)
+      ARC_Autorotation.c         descida controlada (AER-06, D-129)
+      ARC_Countermeasures.c      despistadores (AER-08, D-131)
+      ARC_RearmService.c         rearme e reparo automaticos (AER-10, D-132)
+      ARC_AirProbe.c             Fase 5 E0, so com depuracao (provas S19-S24, P15, P16; D-135)
+    UI/ (Fase 5)                 ARC_AircraftHud.c (barra e alerta, camada 9510), ARC_AirMap.c (areas de rearme e missao no mapa, camada 9410), ARC_AlertSound.c (canal de alarmes com prioridade)
+    Air/                         modulos AAA (Fase 5) e MSN (Fase 5.1), D-123
+      ARC_AirThreatModule.c      AAA: ameaca antiaerea, travamento e disparo (AER-08, D-130)
+      ARC_MissileTracker.c       projeteis seguidos e tempo ate o impacto
+      ARC_AirMissionModule.c     MSN: missoes de apoio aereo (AER-09, D-137), Fase 5.1
+      ARC_AirMission.c           estado de uma missao, Fase 5.1
 ```
 
 A Fase 3 também acrescenta, em arquivos que já existem: a classe `ARC_InfInput` em `ARC_Input.c` (contexto `ARC_InfContext`), `ARC_DirectorModule.RequestFocus` e a trava única do planejador `ARC_Squad.m_fPlannerHoldUntil` (usada por marcação, socorro, flanqueio e abandono), `ARC_Squad.m_FlankGroup`, `ARC_FlightModule.IsPilotSessionActive()`, `ARC_PositionFinder.IsOnNavmesh()`, `ARC_FireSupportModule.IsTeamSquad()`/`IsTeamBox()`, `ARC_SquadCommandModule.ExecuteHealOn()`, os enums `ARC_EKillCredit` e `ARC_EMarkSource` e a chave `debugging.infProbe`. Os detalhes estão nas etapas de [`fase-3/`](fase-3/00-visao-geral.md).
@@ -222,7 +237,21 @@ Lista fechada. Cada camada tem um único ponto de criação e há um único tick
 
 6. **Fase 2** (`D-49`):
    - **`modded class SCR_HelicopterControllerComponent`** (`ARC_Hooks.c`): `OnPrepareControls()` chama `super` e repassa ao `ARC_FlightModule.StaticPrepareControls(this)`, que fixa o modo do coletivo e escreve o manche virtual (`D-45`), se a E0 o aprovou. Alternativa, só se a E0 aprovar o personagem e não o helicóptero: `modded class SCR_CharacterControllerComponent.OnPrepareControls`, escrita depois do `super`. Na E0, as duas classes existem só para registrar no log, com `debugging.enabled`, no ramo `fase-2-e0`.
-   - **`modded class SCR_VehicleDamageManagerComponent`** (`ARC_Hooks.c`): `ProcessCollision` para a tolerância a toques do pouso assistido (AER-04), se a E0 o aprovar. É a mesma classe que a AER-05 vai usar na Fase 5. Não toca no caminho de destruição (`D-89`).
+   - **`modded class SCR_VehicleDamageManagerComponent`** (`ARC_Hooks.c`): `ProcessCollision` para a tolerância a toques do pouso assistido (AER-04), se a E0 o aprovar. É a mesma classe em que a AER-05 usa o `HijackDamageHandling` na Fase 5 (abaixo). Não toca no caminho de destruição (`D-89`).
+   - **Fase 5 (`D-125`)**: no mesmo `modded class SCR_VehicleDamageManagerComponent`, `override bool HijackDamageHandling(notnull BaseDamageContext damageContext)`, repasse puro: `super` primeiro, bandeira estática `ARC_AircraftDamage.s_bActive`, repasse a `ARC_AircraftDamage.StaticHijack` só para aeronave registrada, nenhuma lógica no `modded`. Na E0 só registra. Código-modelo da [`fase-5/E0`](fase-5/E0-provas-tecnicas.md) (AER-05-T0); a [`fase-5/E1`](fase-5/E1-base.md) acrescenta o repasse ao `ARC_AircraftDamage`:
+
+     ```c
+     override bool HijackDamageHandling(notnull BaseDamageContext damageContext)
+     {
+     	if (super.HijackDamageHandling(damageContext))
+     		return true;                                  // o vanilla ja redirecionou ou descartou
+     	if (ARC_AirProbe.s_bHookOn)                       // E0: so com debugging.airProbe
+     		return ARC_AirProbe.OnVehicleDamage(this, damageContext);
+     	return false;
+     }
+     ```
+
+     Plano B pré-autorizado: o mesmo repasse na subclasse do gerenciador de dano do helicóptero, e só nela, se a S19 mostrar que ela sobrescreve sem `super`.
 
 7. **Fase 3** (`D-90`): **`modded class SCR_CharacterDamageManagerComponent`** (`ARC_Hooks.c`), com **só** dois métodos, sem lógica:
    - `HijackDamageHandling(BaseDamageContext)`: roda antes de o dano ser aplicado e pode alterá-lo ou descartá-lo;
@@ -230,7 +259,7 @@ Lista fechada. Cada camada tem um único ponto de criação e há um único tick
 
    Cada um chama `super` e só repassa a `ARC_WoundModule.Static...` quando a bandeira estática `s_bActive` está ligada (core em `RUNNING` e `WND` ligado). Fora da escaramuça o custo é um teste de `bool`. Nenhum override de `OnDamageStateChanged` nessa classe. Tudo o que o `WND` muda no vanilla (escalas de sangramento e regeneração, oscilação) é guardado por personagem e restaurado no fim da escaramuça, no `Shutdown` e ao desligar `regen` no F11 (log `[ARC][WND] Restored vanilla on N characters`).
 
-Nenhum outro `modded` é permitido. Fases futuras declaram os seus aqui. A Fase 2.1 foi conferida contra esta lista e não acrescenta nenhum (`D-77`). A Fase 3 acrescenta só o item 7 (e o plano B do item 3, se a E0 pedir). **Fases 4 e 4.1 conferidas: nenhum `modded` novo (`D-104`)**; se uma prova pedir um, a etapa para e volta ao refinamento.
+Nenhum outro `modded` é permitido. Fases futuras declaram os seus aqui. A Fase 2.1 foi conferida contra esta lista e não acrescenta nenhum (`D-77`). A Fase 3 acrescenta só o item 7 (e o plano B do item 3, se a E0 pedir). **Fases 4 e 4.1 conferidas: nenhum `modded` novo (`D-104`)**; se uma prova pedir um, a etapa para e volta ao refinamento. **Fases 5 e 5.1 conferidas: só este método (`D-125`); AER-06, AER-08, AER-09 e AER-10 sem `modded`.**
 
 > O `ARC_Core` **só existe nos mundos do mod** (porque só é criado pelo componente do game mode). Em outros cenários (Conflict, Game Master, Procedural Combat), só o runtime e os módulos globais rodam, como o `CLD_RIS` fazia.
 
@@ -268,10 +297,12 @@ NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING �
 | FRT (frente, Fase 4) | 1,0 s | Presença, captura, cerco e vitória, sem traçado (`D-104`, `D-109`) |
 | REQ (requisição, Fase 4) | 0,5 s | Os ganhos chegam por evento; o tick cuida da limpeza dos veículos comprados abandonados e do `Summary` |
 | SEQ (sequência e apoios, Fase 4.1) | 0,25 s, com saída cedo sem apoio ativo | Drone e barragem correm neste tick; os apoios não têm tick próprio |
+| AAA (ameaça antiaérea, Fase 5) | 0,2 s, com saída cedo sem jogador no ar e sem míssil seguido | Travamento simulado, disparo e projéteis seguidos a 5 Hz (`D-130`) |
+| MSN (missões de apoio aéreo, Fase 5.1) | 1,0 s | Pedido, alvo, expiração e cumprimento (`D-137`) |
 | UI da Fase 3 (`ARC_WoundHud`, `ARC_MarkHud`) | todo quadro, chamada pelo `ARC_Input` | Só desenho; lê o estado dos módulos, sem traçado (padrão do `ARC_SquadRosterHud`) |
 | UI da Fase 4 (`ARC_FrontMap`) | todo quadro, só com o mapa em tela cheia aberto | Só desenho; refaz os polígonos só quando o mapa mexe ou um dono muda (`D-110`) |
 | VEH, SHP, HUD (globais) | todo quadro | Port fiel do `CLD_RIS`, que roda por quadro (`D-40`) |
-| AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Fase 2.1: por quadro, só a entrada e a tela das armas (ângulos da torre da porta, projeção da retícula), sem traçado; a 5 Hz, o ponto mirado da porta, a previsão de impacto, a busca de alvos da atração e a leitura do terreno (`D-81`; ordem do `DoTick` em `fase-2-1/E1` §3). Sem sessão, o tick retorna sem custo |
+| AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Fase 2.1: por quadro, só a entrada e a tela das armas (ângulos da torre da porta, projeção da retícula), sem traçado; a 5 Hz, o ponto mirado da porta, a previsão de impacto, a busca de alvos da atração e a leitura do terreno (`D-81`; ordem do `DoTick` em `fase-2-1/E1` §3). Sem sessão, o tick retorna sem custo. Fase 5: limpeza do registro a cada 5 s; caminho da aeronave entre as armas da 2.1 e o `AnyAssist`, a 2 Hz e 5 Hz; por quadro só a malha da descida, a tecla do despistador e o desenho (`D-134`) |
 
 ## 5. Módulos
 
@@ -306,9 +337,9 @@ class ARC_Module
 
 ### 5.2 Registro e dependências
 
-- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG`, `ART`, `WND`, `AMO`, `MRK`, `BHV`, `FRT`, `REQ`, `SEQ` (o `ART` é da Fase 1.2, `D-60`; `WND`, `AMO`, `MRK` e `BHV` da Fase 3, `D-88`; `FRT` e `REQ` da Fase 4 e `SEQ` da Fase 4.1, `D-104`; a Fase 6 acrescenta `ATM`; o `AER` da Fase 2 é global, seção 5.4) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
+- `ARC_ModuleRegistry.Build(ARC_Config cfg, ARC_Core core)` instancia **na ordem fixa** `ESC`, `TRC`, `INF`, `PRG`, `ART`, `WND`, `AMO`, `MRK`, `BHV`, `FRT`, `REQ`, `SEQ`, `AAA`, `MSN` (o `ART` é da Fase 1.2, `D-60`; `WND`, `AMO`, `MRK` e `BHV` da Fase 3, `D-88`; `FRT` e `REQ` da Fase 4 e `SEQ` da Fase 4.1, `D-104`; `AAA` da Fase 5 e `MSN` da Fase 5.1, `D-123`; a Fase 6 acrescenta `ATM`; o `AER` da Fase 2 é global, seção 5.4) e descarta os desligados (`cfg.modules.<id> == false`; cada campo de `ARC_CfgModules` é um `bool`).
 - Para cada módulo ligado, verifica as dependências. Se faltar uma: `ARC_Log.Error("CORE", "Module X disabled: missing dependency Y")`, `core.GetNotify().Show(ARC_Loc.T("core.module_missing_dep"))` e o módulo é descartado (RNF-05: mensagem clara, sem erro).
-- Dependências: `TRC` depende de `ESC` (precisa de esquadrões aliados e do ponto de surgimento aliado); `INF` depende de `ESC` (o código o declara, `Command/ARC_SquadCommandModule.c:81-84`); `BHV` depende de `ESC` (age sobre os esquadrões do diretor, Fase 3); `FRT` depende de `ESC` (Fase 4, `D-104`). `PRG`, `ART`, `WND`, `AMO` e `MRK` não têm dependência dura: o jogador tem ferimentos, munição e marcação mesmo sem o diretor; sem o `ESC`, o `MRK` só não pede prioridade ao diretor. `REQ` e `SEQ` só têm dependências moles; o que vale com cada módulo desligado está na tabela RNF-05 da [`fase-4/E1`](fase-4/E1-base.md) (CORE-T26).
+- Dependências: `TRC` depende de `ESC` (precisa de esquadrões aliados e do ponto de surgimento aliado); `INF` depende de `ESC` (o código o declara, `Command/ARC_SquadCommandModule.c:81-84`); `BHV` depende de `ESC` (age sobre os esquadrões do diretor, Fase 3); `FRT` depende de `ESC` (Fase 4, `D-104`); `AAA` e `MSN` dependem de `ESC` (Fases 5 e 5.1, `D-123`). `PRG`, `ART`, `WND`, `AMO` e `MRK` não têm dependência dura: o jogador tem ferimentos, munição e marcação mesmo sem o diretor; sem o `ESC`, o `MRK` só não pede prioridade ao diretor. `REQ` e `SEQ` só têm dependências moles; o que vale com cada módulo desligado está na tabela RNF-05 da [`fase-4/E1`](fase-4/E1-base.md) (CORE-T26). Para a Fase 5 (`AAA` e as chaves do `AER`), a tabela RNF-05 está na [`fase-5/E1`](fase-5/E1-base.md) (CORE-T35).
 
 ### 5.3 Comunicação entre módulos
 
@@ -320,6 +351,13 @@ class ARC_Module
 - Criados pelo `ARC_Runtime` na ordem **`SHP`, `VEH`, `HUD`, `AER`**, cada um só se `cfg.modules.<id>` (`bool`). A ordem dos três primeiros repete a do `Update` do `CLD_RIS` (`CLD_RIS.c:219-241`: teclas e loja, depois direção e mira, depois HUD, retícula e navegação), e o tick segue a ordem de criação. Os três herdados **não** são criados se o `CLD_RIS` estiver carregado (`D-43`); o `AER` não é herdado e é criado mesmo assim.
 - **`AER` (voo assistido, Fase 2, `D-47`, `D-48`)** é um requisito da especificação, mas precisa de tick por quadro, que só o runtime tem. Por isso é global, com a chave `flight.scope`: `"SKIRMISH"` (padrão; só age com o `ARC_Core` em `RUNNING`, cumprindo a `D-37`) ou `"ANYWHERE"` (exceção explícita à `D-37`, só por escolha do usuário, `QT-04`).
 - **Sessão destacada do `AER` (Fase 4, `D-114`)**: uma sessão pode continuar sem o jogador a bordo, só com o core em `RUNNING`, no máximo uma, com o mesmo teto de 0,3 ms por quadro e só com `flight.autopilotActuator = "PHYSICS"`. Serve à passagem do helicóptero na troca voluntária (`fase-4/E2b`) e, se a S18 reprovar, ao helicóptero de apoio da 4.1.
+- **`AER` na Fase 5** (dano simplificado, descida controlada, despistadores e rearme):
+  - alcance (`D-124`): AER-05 e AER-06 seguem o `flight.scope`; AER-08 (inclusive o despistador), AER-09 e AER-10 só na escaramuça;
+  - registro de aeronaves por `EntityID` (`ARC_AircraftRegistry`, `D-123`), em classes sem tick próprio chamadas pelo `DoTick`;
+  - escritor único da escala do rotor: só o `ARC_RotorScale` chama `RotorSetForceScaleState` (`D-127`);
+  - o `AnyAssist` vale também com a descida controlada ativa;
+  - o `AER` não conhece `AAA` nem `MSN`: fala com eles por eventos (seção 7), e eles o leem por métodos estáticos (direção core → global);
+  - getter estático `ARC_FlightModule.GetPlayerAircraft(out vehicle, out armed, out airborne)`, lido pelo `MSN` (Fase 5.1).
 - Recebem tick sempre, com ou sem escaramuça. São avisados quando o core nasce (`OnSkirmishAttached`) e quando vai ser destruído (`OnSkirmishDetached`).
 - Podem consultar `ARC_Core.Get()`, que é `null` fora dos mundos do mod. Os módulos da escaramuça podem consultar `ARC_Runtime.Get().FindGlobal("SHP")`, que é `null` se o módulo estiver desligado ou se tiver cedido ao `CLD_RIS`.
 
@@ -338,7 +376,7 @@ Serviços são objetos sem tick próprio, acessíveis por getters. Os comuns per
 | `ARC_Input` | Ações de entrada `ARC_*`. **Runtime** (Settings, Events, Log, Loc e Notify também) | F1/E0 |
 | `ARC_Wallet` | ~~Carteira de pontos única (`D-41`)~~. **Removida pela `D-44`**: a classe ficou vazia e nunca é criada (`GetWallet()` devolve `null`). **Volta na Fase 4 como peça do `REQ`** (`Economy/ARC_Wallet.c`, `D-105`): criada no `OnSkirmishStart`, escala da `D-41`, único escritor do `m_OnPointsChanged`. Sai do runtime; `ARC_Core.GetWallet()` delega ao `REQ` e pode ser `null`. **Core** | F1/EM; F4/E1 |
 | `ARC_ShopProvider` | Fornecedor da loja herdada (`D-107`): na escaramuça com o `REQ` ligado, o `SHP` pede cabeçalho, itens e compra ao `ARC_ReqShopProvider`; sem fornecedor, a loja herdada fica como está | F4/E1 |
-| `ARC_ContentCatalog` | Facções, personagens e veículos descobertos. Fase 4: classes de veículo (leve, transporte, blindado, helicóptero de transporte e armado) e kits por função (S14, `D-107`, `D-116`) | F1/E1 |
+| `ARC_ContentCatalog` | Facções, personagens e veículos descobertos. Fase 4: classes de veículo (leve, transporte, blindado, helicóptero de transporte e armado) e kits por função (S14, `D-107`, `D-116`). Fase 5: a função `ARC_ERole.ANTIAIR` na classificação (`D-130`) | F1/E1 |
 | `ARC_SectorGrid` | Setores da área | F1/E2 |
 | `ARC_Visibility` | Teste de visibilidade para o jogador | F1/E3 |
 | `ARC_PositionFinder` | Pontos de surgimento válidos | F1/E3 |
@@ -346,6 +384,8 @@ Serviços são objetos sem tick próprio, acessíveis por getters. Os comuns per
 | `ARC_AimPoint` | Ponto e entidade no centro da mira | F1/E7 |
 | `ARC_KillCredit` | Árbitro do crédito de abate (`D-89`). Assina o `m_OnEntityDestroyed` e o `m_OnFireSupportKill` e dispara `m_OnKillCredited(victim, reason, factor)` **uma vez por vítima** (`DIRECT`, `DOWNED_LATER`, `FIRE_SUPPORT`). Não paga nada: a Fase 4 escuta o evento. **Fase 4.1 (`D-118`):** ganha o motivo `SUPPORT` (fator `seq.killRewardFactor`), testado antes do `DIRECT` por `SEQ.IsSupportKill`. **Core** | F3/E1 |
 | `ARC_DirectorModule.AllowedSquadSize(faction, wanted, ARC_EBudgetMode)` e `SetExternalReserve(owner, n)` | Única porta do teto de IA (`D-34`, `D-112`), com os modos `DIRECTOR`, `PLAYER_REINFORCEMENT` e `PURCHASE`; reserva externa por dono (`"ART"`, `"SEQ"`) | F4/E1 |
+| `ARC_DirectorModule.SetRoleQuota(owner, role, faction, maxActive)` | Cota de uma função (`ARC_ERole.ANTIAIR`) numa vaga normal de esquadrão, por dono (`"AAA"`), ao lado da porta do teto: não muda o tamanho do esquadrão nem a `AllowedSquadSize` (`D-34`, `D-130`) | F5/E1 |
+| `ARC_AerWeapons.HasMountedWeapons(vehicle)` / `CollectMountedWeapons(vehicle, out muzzles)` (estáticos) | Fonte única de "aeronave armada" e das armas a recarregar, só leitura (`D-122`); usados pelo rearme (AER-10) e pelo `MSN` | F5/E1 |
 | `ARC_MapPick` | Escolha de alvo no mapa, comum ao `ART` e ao `SEQ` (`D-119`); só depois da S6 | F4.1/E4 |
 | `ARC_Util.IsDowned(e)` / `ARC_Util.IsActive(e)` (estáticos) | Predicado único do caído (`D-92`): `IsDowned` consulta o `WND` e, sem ele, `GetLifeState() == INCAPACITATED`; `IsActive` = vivo e não caído. `IsAlive` continua como está. Teto, contato, líder, troca, recolha e guarnição usam o predicado certo | F3/E1 |
 
@@ -406,6 +446,15 @@ class ARC_Events
 	ref ARC_StreakInvoker  m_OnStreakChanged   = new ARC_StreakInvoker();  // (count, best)
 	ref ARC_SupportInvoker m_OnSupportUnlocked = new ARC_SupportInvoker(); // (type ARC_ESupport, pos)
 	ref ARC_SupportInvoker m_OnSupportCalled   = new ARC_SupportInvoker(); // (type ARC_ESupport, pos)
+
+	// Fase 5 (D-133): um escritor cada; assinaturas finais na fase-5/E1 (CORE-T33)
+	ref ARC_AirBandInvoker   m_OnAircraftBandChanged = new ARC_AirBandInvoker();   // (vehicle, band ARC_EAirBand); escritor: AER (ARC_AircraftDamage)
+	ref ARC_AutorotEndInvoker m_OnAutorotationEnded  = new ARC_AutorotEndInvoker(); // (vehicle, success, crewAlive, crewTotal); escritor: AER (ARC_Autorotation)
+	ref ARC_MissileInvoker   m_OnMissileWarning      = new ARC_MissileInvoker();   // (vehicle, stage ARC_EMissileStage, sourcePos); escritor: AAA
+	ref ARC_FlareInvoker     m_OnFlareFired          = new ARC_FlareInvoker();     // (vehicle, chargesLeft); escritor: AER (ARC_Countermeasures)
+
+	// Fase 5.1 (D-133): escritor: MSN; assinatura final na fase-5-1/E1 (CORE-T36)
+	ref ARC_AirMissionInvoker m_OnAirMissionChanged = new ARC_AirMissionInvoker(); // (missionId, state ARC_EAirMissionState, targetType ARC_EAirTargetType, pos)
 }
 
 enum ARC_EKillCredit { DIRECT, DOWNED_LATER, FIRE_SUPPORT }   // Fase 3 (D-89); a Fase 4.1 acrescenta SUPPORT no fim (D-118)
@@ -415,6 +464,7 @@ enum ARC_EKillCredit { DIRECT, DOWNED_LATER, FIRE_SUPPORT }   // Fase 3 (D-89); 
 - **`m_OnKillCredited`** é o único evento que a Fase 4 (REQ-01) e a PRG-01 escutam para pagar ou contar abates. O `ARC_KillCredit` o dispara uma vez por vítima: `DIRECT` (fator 1,0), `DOWNED_LATER` (derrubado pelo jogador, morto depois por sangramento ou tempo de caído; fator 1,0) e `FIRE_SUPPORT` (repete o `m_OnFireSupportKill`, fator 0,5). Toda morte decidida pelo mod usa `Kill(último Instigator)`, para o crédito chegar com o atacante certo.
 - **`m_OnCharacterDowned`** e **`m_OnCharacterRevived`** servem a ATM-02 (Fase 6), a REQ-01 "resgatar aliado caído" (Fase 4) e as estatísticas da PRG-01. **`m_OnTargetMarked`** serve a voz da ATM-02 (Fase 6). Os tipos (`ARC_KillCreditFn` etc.) seguem o padrão acima; a assinatura final está na `fase-3/E1`.
 - **Eventos das Fases 4 e 4.1** (`D-108`): cada um tem **um escritor só**. `m_OnSectorOwnerChanged` e `m_OnSkirmishDecided` saem só do `FRT`, que é o único a chamar `ARC_SectorGrid.SetOwner`; `m_OnPointsChanged` sai só da `ARC_Wallet`; `m_OnStreakChanged`, `m_OnSupportUnlocked` e `m_OnSupportCalled` saem só do `SEQ`. São também os ganchos da ATM-02 e da PRG-01 (Fase 6, `D-120`). Assinaturas finais na `fase-4/E1` (CORE-T22) e na `fase-4-1/E1`.
+- **Eventos das Fases 5 e 5.1** (`D-133`): também **um escritor só** cada. `m_OnAircraftBandChanged`, `m_OnAutorotationEnded` e `m_OnFlareFired` saem só do `AER`; `m_OnMissileWarning` só do `AAA`; `m_OnAirMissionChanged` só do `MSN` (o `REQ` assina e paga o motivo `MISSION` em `DONE`). É por eles que o `AER` fala com o `AAA` e o `MSN`, sem conhecê-los. Mais a leitura `ARC_FlightModule.GetFlightSeconds()`. São ganchos da PRG-01 e da ATM-02 (Fase 6).
 
 Regras: quem faz `Insert` faz `Remove` no `Shutdown()`. Eventos são disparados **depois** de o estado interno estar consistente.
 
@@ -428,8 +478,10 @@ Regras: quem faz `Insert` faz `Remove` no `Shutdown()`. Eventos são disparados 
   - bordas escurecidas de ferimento do jogador (`ARC_WoundHud`, Fase 3): 9300, abaixo de todo o resto;
   - mapa: setores da frente (`ARC_FrontMap`, Fase 4, `D-110`): 9390, abaixo do morteiro;
   - mapa: desenho do morteiro (`ARC_FireSupportMap`, Fase 1.2) e marcas da INF-04 (`ARC_MarkMap`, Fase 3): 9400;
+  - mapa: áreas de rearme e missões de apoio aéreo (`ARC_AirMap`, Fase 5, `D-138`): 9410;
   - inimigos avistados pelos aliados (`ARC_EnemyIntel`, `D-73`): 9490;
   - HUD da escaramuça: estado, travas, lista do esquadrão, marcador do comando, zeragem, HUD de voo e, na Fase 3, o ícone de ferimento e os marcadores da INF-04: 9500;
+  - barra e alerta da aeronave (`ARC_AircraftHud`, Fase 5, `D-138`): 9510;
   - notificações `ARC_Notify`: 9600;
   - plano B do menu (`ARC_OverlayHost`, só se o teste 6 da E0 falhar): 9700;
   - HUD herdado do `CLD_RIS` (módulo `HUD`: loja e retícula; pontos e navegação não migraram, `D-44`): 10000 e 10001, as mesmas camadas do original;
@@ -438,6 +490,7 @@ Regras: quem faz `Insert` faz `Remove` no `Shutdown()`. Eventos são disparados 
 - Nada de marcadores de acerto ou de abate (seção 1.4 da especificação funcional).
 - **Nenhuma UI mostra o estado de ferimento de outro soldado, e nenhum marcador reage a acerto, queda ou morte** (seção 1.4; Fase 3, `D-92`, `D-95`). O HUD de ferimento é só do jogador e muda só quando o estado dele muda, nunca a cada tiro recebido; a marca da INF-04 e os "V" da `D-73` não somem nem mudam quando o alvo cai ou morre; nada visível muda no inimigo caído. Única exceção: a lista do **próprio** esquadrão (INF-06) mostra " · caído" (`wounds.rosterShowDowned`, `QT-31`).
 - **Fases 4 e 4.1** (`D-111`, `D-118`): nenhum aviso, som ou número de tela é disparado por abate (o saldo só aparece no F6 e nos avisos de setor e resgate); a tela de resultado não mostra número de abates; as marcas do drone têm duração fixa e só somem no fim dele, sem reagir a acerto ou morte.
+- **Fases 5 e 5.1** (`D-134`): a barra da aeronave muda de valor sem efeito por golpe (nada pisca nem soa a cada acerto); nenhum texto de engano de míssil; o fim da missão de apoio sai só por "sem ameaça"; o marcador da missão é arredondado e não reage a morte.
 
 ### 8.2 Menu genérico `ARC_PanelMenu`
 
@@ -530,6 +583,8 @@ A E0 da Fase 3 (P7) confere, sem jogo, se H ou o botão do meio já são de um c
 
 **Troca voluntária (Fase 4, `D-115`).** Ação `ARC_VoluntarySwap` (clique) no `ARC_Context`, que já fica ativo em todo lugar na escaramuça, inclusive no piloto. A tecla é a primeira livre de F1 → F2 → Num5, conferida pela P13 da `fase-4/E0` (padrão F1). A roda T ganha a entrada "Trocar de corpo" e, na Fase 4.1, o submenu "Apoios" (`D-119`), sem tecla nova.
 
+**Teclas da aeronave (Fase 5, `D-131`, `D-132`).** Contexto novo `ARC_AircraftContext`, ativo com o jogador em qualquer assento de aeronave registrada, na escaramuça, sem painel aberto, com ou sem sessão de voo. Uma ação: `ARC_AerFlare` (clique, despistador), com a tecla escolhida pela P15 da [`fase-5/E0`](fase-5/E0-provas-tecnicas.md) (ação vanilla de despistador, se houver; senão a primeira livre de K → B → Z; L, F5, Insert, F6–F9 e as herdadas nunca). **F9 continua reservada; a AER-10 (rearme e reparo) é automática**, sem tecla. Na Fase 5.1, a roda T ganha "Recusar pedido de apoio" só com pedido ativo, sem tecla (`D-137`).
+
 **Mapa de teclas por contexto** (substitui a antiga lista de "teclas livres", que estava errada, `D-100`). Antes de dar uma tecla a uma função nova, confira esta tabela e os contextos vanilla:
 
 | Contexto | Teclas ocupadas pelo mod |
@@ -542,6 +597,7 @@ A E0 da Fase 3 (P7) confere, sem jogo, se H ou o botão do meio já são de um c
 | Zeragem (mirando a pé) | N |
 | Piloto (voo) | W, A, S, D, Q, E, Shift, Ctrl, H, N, I, J, U, Y, `.`, `,`, `ç`, `~`, Num8/2/6/4, eixo do mouse, botões do mouse 3/4/5 |
 | Outros assentos do helicóptero | N, I, J, U, Y, `.`, `,`, `ç`, `~`, Num8/2/6/4 |
+| Qualquer assento de aeronave registrada, escaramuça (`ARC_AircraftContext`, Fase 5) | tecla do despistador (`ARC_AerFlare`, a da P15) |
 | Menu do mod (`ARC_MenuContext`) | setas, Enter, Backspace, Espaço (Esc é do vanilla) |
 | Vanilla conhecido (`R-08`, `QT-05`, `D-73`) | G (menu de rádio), X (sair do veículo), V (arma da torre), C (pairar automático), Alt (olhar livre), botão direito (zoom), Ctrl + roda (escotilha) |
 
@@ -589,4 +645,5 @@ Herdadas do `CLD_RIS`, para consistência no projeto do usuário:
 - **Limpeza** a cada 5 s (seção correspondente da Fase 1).
 - **Fase 3** (`D-88`, `D-95`, `D-96`): o `WND` processa só os estados ativos (feridos, sangrando, caídos), a 0,25 s; o `AMO` faz uma consulta de esfera de 2 m a cada 0,5 s, com no máximo 4 fontes e 6 itens por varredura; o `MRK` não traça nada por quadro: linha de visão a 5 Hz, só com marca ativa e no máximo 3 marcas (até 15 traçados/s); o `BHV` roda a 1 s dentro do rodízio `cfg.performance.squadsPerTick` e só para esquadrões a até 300 m do jogador. Cada módulo novo escreve um `Summary` por minuto com `costMs`, e o `tools/log.sh` mostra o último de cada um (`D-87`).
 - **Fases 4 e 4.1** (`D-109`, `D-110`, `D-118`): presença e cerco do `FRT` sem traçado (O(soldados), no tick de 1 s); a varredura do drone percorre a lista de esquadrões, sem consulta ao mundo; o `ARC_FrontMap` guarda o desenho e só refaz os polígonos quando o mapa mexe ou um dono muda. `FRT`, `REQ` e `SEQ` escrevem `costMs` no `Summary` por minuto.
+- **Fases 5 e 5.1** (`D-47`, `D-130`, `D-131`, `D-134`): o caminho da aeronave no `AER` não traça nada; o `AAA` cuida de no máximo 3 antiaéreos e 2 projéteis seguidos, a 5 Hz; o engano do despistador é decidido por evento (`m_OnFlareFired`) e no tick de 5 Hz do `AAA`, sem exceção de 10 Hz; o `Perf` do `AER` passa a contar também o caminho da aeronave sem sessão; `AER`, `AAA` e `MSN` escrevem `costMs` no `Summary` por minuto.
 - **Sem crescimento de memória**: todo registro (esquadrões, corpos, waypoints) tem caminho de remoção; arrays são compactados ao remover; nada de `CallLater` repetitivo sem `Remove`.

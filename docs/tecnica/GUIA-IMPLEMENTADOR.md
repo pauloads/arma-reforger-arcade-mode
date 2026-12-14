@@ -24,7 +24,7 @@ Por isso os documentos foram escritos para que você **não precise tomar decis�
 Um ramo por fase, cada um criado a partir do anterior. O último ramo tem todo o refinamento e todo o código.
 
 ```
-master ← fase-2-e0 ← fase-2-1 ← fase-3 ← fase-4 ← fase-4-1 ← (fase-5, fase-6, quando existirem)
+master ← fase-2-e0 ← fase-2-1 ← fase-3 ← fase-4 ← fase-4-1 ← fase-5 ← fase-5-1 ← (fase-6, quando existir)
 ```
 
 | Ramo | Conteúdo | Pode implementar agora? |
@@ -34,12 +34,14 @@ master ← fase-2-e0 ← fase-2-1 ← fase-3 ← fase-4 ← fase-4-1 ← (fase-5
 | `fase-3` | Fase 3 detalhada (infantaria arcade) | **E0 a E6**. A E7 (teste integrado) e o merge no `master` só com a Fase 2 aprovada (`D-86`) |
 | `fase-4` (do `fase-3`) | Fase 4 detalhada (estrutura de batalha: frente, troca voluntária, pontos, loja de requisição) | Só a **E0** já. E1 a E6 com a `fase-3/E1` no código (`D-103`). A E2b só com o portão do `PHYSICS`. A E7 e o merge só com as Fases 2 e 3 aprovadas (`D-102`) |
 | `fase-4-1` (do `fase-4`) | Fase 4.1 detalhada (sequência de abates e apoios) | Só a **E0** já (pode rodar no `fase-4`). E1 em diante com a `fase-4/E6` no código; a E4 com a S6 aprovada; a E5 com o portão do `PHYSICS`. A E6 e o merge só com a Fase 4 aprovada (`D-102`) |
+| `fase-5` (do `fase-4-1`) | Fase 5 detalhada (aeronaves completas: dano simplificado, descida controlada, ameaça antiaérea e despistadores, rearme) | Só a **E0** já. E1 a E6 com a `fase-2-1/E1` no código e compilando; a E3 também com a S20 aprovando um método. A E7 só com a Fase 2.1 aprovada; o merge depois do da Fase 4.1 (`D-121`) |
+| `fase-5-1` (do `fase-5`) | Fase 5.1 detalhada (missões de apoio aéreo) | Só a **E0** já. E1 e E2 com `fase-5/E1`, `fase-3/E1` e `fase-4/E5` no código. A E3 só com as Fases 5 e 4.1 aprovadas; o merge depois do da Fase 5 (`D-121`) |
 
 Regras de ramo:
 
-1. **No começo de cada sessão, traga o que é novo para a frente:** `git fetch`, depois, em ordem, `git checkout fase-2-1 && git merge fase-2-e0`, `git checkout fase-3 && git merge fase-2-1`, `git checkout fase-4 && git merge fase-3` e `git checkout fase-4-1 && git merge fase-4`. Só nesse sentido, de cima para baixo na cadeia. Nada de uma fase posterior volta para um ramo anterior.
-2. **Faça o commit no ramo da fase a que o trabalho pertence.** Ajuste de voo vai no `fase-2-e0`; sonda da Fase 2.1 no `fase-2-1`; Fase 3 no `fase-3`; Fase 4 no `fase-4`; Fase 4.1 no `fase-4-1` (a E0 da 4.1 pode ir no `fase-4`, junto com a da 4). Depois, leve para a frente com o merge da regra 1.
-3. **O jogo do usuário roda o ramo mais novo** (hoje `fase-4-1`), que tem tudo. Se uma funcionalidade nova atrapalhar o teste de outra, desligue o módulo dela no `config.json` (`modules.<id> = false`) em vez de voltar de ramo.
+1. **No começo de cada sessão, traga o que é novo para a frente:** `git fetch`, depois, em ordem, `git checkout fase-2-1 && git merge fase-2-e0`, `git checkout fase-3 && git merge fase-2-1`, `git checkout fase-4 && git merge fase-3`, `git checkout fase-4-1 && git merge fase-4`, `git checkout fase-5 && git merge fase-4-1` e `git checkout fase-5-1 && git merge fase-5`. Só nesse sentido, de cima para baixo na cadeia. Nada de uma fase posterior volta para um ramo anterior.
+2. **Faça o commit no ramo da fase a que o trabalho pertence.** Ajuste de voo vai no `fase-2-e0`; sonda da Fase 2.1 no `fase-2-1`; Fase 3 no `fase-3`; Fase 4 no `fase-4`; Fase 4.1 no `fase-4-1` (a E0 da 4.1 pode ir no `fase-4`, junto com a da 4); Fase 5 no `fase-5`; Fase 5.1 no `fase-5-1`. Depois, leve para a frente com o merge da regra 1.
+3. **O jogo do usuário roda o ramo mais novo** (hoje `fase-5-1`), que tem tudo. Se uma funcionalidade nova atrapalhar o teste de outra, desligue o módulo dela no `config.json` (`modules.<id> = false`) em vez de voltar de ramo.
 4. Mensagem de commit com os IDs das tarefas (`INF-02-T3: ...`, `AER-T12: ...`). Ao fim da sessão, envie os ramos que mudaram (`git push origin <ramo>`). É assim que o agente de refinamento enxerga o que você fez.
 5. Nunca reescreva histórico de ramo já enviado (sem `--force`, sem `rebase` de ramo publicado).
 
@@ -65,15 +67,20 @@ Faça na ordem. Uma etapa bloqueada (prova reprovada sem plano B que sirva, ou d
 | 2 | `fase-3` | [`fase-3/E0`](fase-3/E0-provas-tecnicas.md): provas automáticas (rodam sozinhas pelo `tools/fumaca.sh`) | — |
 | 3 | `fase-2-1` | [`fase-2-1/E0`](fase-2-1/E0-prova-s4-e-medicoes.md): sonda passiva (registra enquanto o usuário voa) | — |
 | 4 | `fase-4` | [`fase-4/E0`](fase-4/E0-provas-tecnicas.md) (S12–S15, P13; a P14 na sessão livre) e [`fase-4-1/E0`](fase-4-1/E0-provas-tecnicas.md) (S16–S18), na mesma sonda `ARC_BattleProbe` | — (a qualquer momento) |
-| 5 | `fase-3` | [`E1`](fase-3/E1-base.md) base → [`E2`](fase-3/E2-municao-sem-atrito.md) munição → [`E3`](fase-3/E3-marcacao-de-inimigos.md) marcação → [`E4`](fase-3/E4-ferimentos-estados-e-curativo.md) ferimentos I → [`E5`](fase-3/E5-ferimentos-caido-e-socorro.md) ferimentos II → [`E6`](fase-3/E6-ia-legivel.md) IA legível | E0 da Fase 3 |
-| 6 | `fase-2-1` | E1 a E8 | **Fase 2 aprovada pelo usuário** |
-| 7 | `fase-4` | [`E1`](fase-4/E1-base.md) base → [`E2`](fase-4/E2-troca-voluntaria.md) troca voluntária → [`E3`](fase-4/E3-captura-e-efeitos.md) captura → [`E4`](fase-4/E4-mapa-avisos-e-vitoria.md) mapa e vitória → [`E5`](fase-4/E5-pontos.md) pontos → [`E6`](fase-4/E6-loja-de-requisicao.md) loja | `fase-3/E1` no código (portão duro, `D-103`); por padrão, depois da `fase-3/E6`, para não misturar a medição de custo |
-| 8 | `fase-4-1` | [`E1`](fase-4-1/E1-base-e-sequencia.md) base e sequência → [`E2`](fase-4-1/E2-drone-e-suprimentos.md) drone e suprimentos → [`E3`](fase-4-1/E3-barragem.md) barragem → [`E4`](fase-4-1/E4-alvo-pelo-mapa.md) alvo pelo mapa | `fase-4/E6` no código; a E4 também com a S6 aprovada |
-| 9 | `fase-4`, `fase-4-1` | [`fase-4/E2b`](fase-4/E2b-passagem-do-helicoptero.md) passagem do helicóptero e [`fase-4-1/E5`](fase-4-1/E5-helicoptero-de-ia.md) helicóptero de IA | `fase-2/E0` decidida em `PHYSICS` (portão do `PHYSICS`); a E5 também com a S18 e, se o piloto for o `AER`, com a E2b |
-| 10 | `fase-3` | [`E7`](fase-3/E7-teste-integrado.md) teste integrado | Fase 2 aprovada; E1–E6 prontas |
-| 11 | `fase-4` | [`E7`](fase-4/E7-teste-integrado.md) teste integrado | Fases 2 e 3 aprovadas; E1–E6 prontas (e a E2b, se o portão abriu) |
-| 12 | `fase-4-1` | [`E6`](fase-4-1/E6-teste-integrado.md) teste integrado | Fase 4 aprovada; E1–E5 prontas (a E5 pode ficar registrada como bloqueada) |
-| 13 | — | Fases 5 e 6 | Ainda não refinadas: não implemente nada delas |
+| 5 | `fase-5`, `fase-5-1` | [`fase-5/E0`](fase-5/E0-provas-tecnicas.md) (S21 e P15 estáticas; o resto na sessão livre com o preset `F5-E0-voo`) e [`fase-5-1/E0`](fase-5-1/E0-conferencia-de-fumaca.md) (conferência de fumaça, sem prova nova) | — (a `fase-5/E0` a qualquer momento); a `fase-5-1/E0` depois das E0 das Fases 3 e 4.1 |
+| 6 | `fase-3` | [`E1`](fase-3/E1-base.md) base → [`E2`](fase-3/E2-municao-sem-atrito.md) munição → [`E3`](fase-3/E3-marcacao-de-inimigos.md) marcação → [`E4`](fase-3/E4-ferimentos-estados-e-curativo.md) ferimentos I → [`E5`](fase-3/E5-ferimentos-caido-e-socorro.md) ferimentos II → [`E6`](fase-3/E6-ia-legivel.md) IA legível | E0 da Fase 3 |
+| 7 | `fase-2-1` | E1 a E8 | **Fase 2 aprovada pelo usuário** |
+| 8 | `fase-4` | [`E1`](fase-4/E1-base.md) base → [`E2`](fase-4/E2-troca-voluntaria.md) troca voluntária → [`E3`](fase-4/E3-captura-e-efeitos.md) captura → [`E4`](fase-4/E4-mapa-avisos-e-vitoria.md) mapa e vitória → [`E5`](fase-4/E5-pontos.md) pontos → [`E6`](fase-4/E6-loja-de-requisicao.md) loja | `fase-3/E1` no código (portão duro, `D-103`); por padrão, depois da `fase-3/E6`, para não misturar a medição de custo |
+| 9 | `fase-4-1` | [`E1`](fase-4-1/E1-base-e-sequencia.md) base e sequência → [`E2`](fase-4-1/E2-drone-e-suprimentos.md) drone e suprimentos → [`E3`](fase-4-1/E3-barragem.md) barragem → [`E4`](fase-4-1/E4-alvo-pelo-mapa.md) alvo pelo mapa | `fase-4/E6` no código; a E4 também com a S6 aprovada |
+| 10 | `fase-4`, `fase-4-1` | [`fase-4/E2b`](fase-4/E2b-passagem-do-helicoptero.md) passagem do helicóptero e [`fase-4-1/E5`](fase-4-1/E5-helicoptero-de-ia.md) helicóptero de IA | `fase-2/E0` decidida em `PHYSICS` (portão do `PHYSICS`); a E5 também com a S18 e, se o piloto for o `AER`, com a E2b |
+| 11 | `fase-5` | [`E1`](fase-5/E1-base.md) base → [`E2`](fase-5/E2-dano-simplificado.md) dano simplificado → [`E3`](fase-5/E3-descida-controlada.md) descida controlada → [`E4`](fase-5/E4-rearme-e-reparo.md) rearme e reparo → [`E5`](fase-5/E5-ameaca-antiaerea.md) ameaça antiaérea → [`E6`](fase-5/E6-alerta-e-despistadores.md) alerta e despistadores | `fase-2-1/E1` no código e compilando (portão duro, `D-121`; implica a Fase 2 aprovada); a E3 também com a S20 aprovando um método (sem nenhum, a E3 fica registrada como bloqueada) |
+| 12 | `fase-5-1` | [`E1`](fase-5-1/E1-pedidos-e-marcacao.md) pedidos e marcação → [`E2`](fase-5-1/E2-fumaca-cumprimento-e-recompensa.md) fumaça, cumprimento e recompensa | `fase-5/E1`, `fase-3/E1` e `fase-4/E5` no código (`D-121`) |
+| 13 | `fase-3` | [`E7`](fase-3/E7-teste-integrado.md) teste integrado | Fase 2 aprovada; E1–E6 prontas |
+| 14 | `fase-4` | [`E7`](fase-4/E7-teste-integrado.md) teste integrado | Fases 2 e 3 aprovadas; E1–E6 prontas (e a E2b, se o portão abriu) |
+| 15 | `fase-4-1` | [`E6`](fase-4-1/E6-teste-integrado.md) teste integrado | Fase 4 aprovada; E1–E5 prontas (a E5 pode ficar registrada como bloqueada) |
+| 16 | `fase-5` | [`E7`](fase-5/E7-teste-integrado.md) teste integrado | Fase 2.1 aprovada; E1–E6 prontas (a E3 pode ficar registrada como bloqueada) |
+| 17 | `fase-5-1` | [`E3`](fase-5-1/E3-teste-integrado.md) teste integrado | Fases 5 e 4.1 aprovadas; E1–E2 prontas |
+| 18 | — | Fase 6 | Ainda não refinada: não implemente nada dela |
 
 "Fase 2 aprovada" só quando o usuário disser, em palavras dele, que o voo está aprovado. Registre a data em `03-roteiro-de-fases.md`. "Portão do `PHYSICS`" = a tabela de decisão da `fase-2/E0` registrou `flight.autopilotActuator = "PHYSICS"` (`D-102`).
 
@@ -96,7 +103,7 @@ O usuário não segue roteiro, então o aceite é pelo log:
 
 1. Depois de cada sessão de jogo: `bash tools/log.sh`. A seção "== Resumo por módulo" mostra o último `Summary` de cada módulo novo, com `costMs`.
 2. Cada etapa tem o quadro **"Critério → evidência no log"**. Marque cada linha OK ou FALHOU, com a linha de log que prova.
-3. Comportamento raro que não apareceu (fumaça, flanqueio, tiro na cabeça): use o preset da etapa que aumenta a frequência (por exemplo `tools/testes/F3-bhv` para fumaça e flanqueio) na próxima entrega e diga isso na nota. Presets das Fases 4 e 4.1: `F4-E0`, `F4-captura`, `F4-vitoria`, `F4-carteira`, `F41-E0`, `F41-seq`, `RNF05-sem-frt`, `RNF05-sem-req` e `RNF05-sem-seq`.
+3. Comportamento raro que não apareceu (fumaça, flanqueio, tiro na cabeça): use o preset da etapa que aumenta a frequência (por exemplo `tools/testes/F3-bhv` para fumaça e flanqueio) na próxima entrega e diga isso na nota. Presets das Fases 4 e 4.1: `F4-E0`, `F4-captura`, `F4-vitoria`, `F4-carteira`, `F41-E0`, `F41-seq`, `RNF05-sem-frt`, `RNF05-sem-req` e `RNF05-sem-seq`. Presets das Fases 5 e 5.1: `F5-E0`, `F5-E0-voo`, `F5-falha-motor`, `F5-dano`, `F5-antiaereo`, `F51-missoes`, `RNF05-sem-aer`, `RNF05-sem-dano`, `RNF05-sem-descida`, `RNF05-sem-aaa` e `RNF05-sem-msn`.
 4. Prova automática (E0): `bash tools/fumaca.sh <preset> <segundos>`. O script se recusa a rodar com o jogo do usuário aberto.
 5. **Pronto** (`00` §9, `D-87`): compila sem aviso novo em arquivo `ARC_`; quadro de evidências conferido numa sessão livre do usuário de pelo menos 10 min; o usuário não apontou defeito; `modules.<id> = false` não gera erro; registro preenchido.
 
@@ -124,6 +131,7 @@ Preset (se houver): tools/jogar.bat <preset>.
 - **Pontos de entrada fechados** (`01` §4.1). Todo método de `modded class` chama `super`.
 - **Teclas reservadas** às funcionalidades herdadas não ganham função nova. F5 e Insert são da depuração.
 - **Sem escopo de fase futura:** ganchos (eventos, interfaces) sim; funcionalidades não.
+- **Regras da especificação só na escaramuça.** Fora dela rodam só as funcionalidades herdadas e, com `flight.scope = "ANYWHERE"`, o voo assistido e também o dano simplificado e a descida controlada (`D-124`).
 - **Nunca edite o `CLD_RIS`.**
 - Toda linha de log passa pelo `ARC_Log` e começa com `[ARC][<MÓDULO>]`. Todo texto visível passa pelo `ARC_Loc`, em pt_br e en.
 - Desligar qualquer módulo no `config.json` não pode gerar erro.
@@ -151,3 +159,4 @@ Atualize ao fim de cada sessão (data, etapa, situação: pronta, em teste, bloq
 |---|---|---|---|---|
 | 14/12/2026 | — | — | Refinamento até a Fase 3 publicado | Nada implementado das Fases 2.1 e 3 ainda |
 | 14/12/2026 | — | — | Refinamento até a Fase 4.1 publicado (sabatina 7) | Nada implementado das Fases 4 e 4.1 ainda; as E0 das duas podem rodar já |
+| 14/12/2026 | — | — | Refinamento até a Fase 5.1 publicado (sabatina 8) | Nada implementado das Fases 5 e 5.1 ainda; as E0 das duas podem rodar já (a da 5.1 depois das E0 das Fases 3 e 4.1) |

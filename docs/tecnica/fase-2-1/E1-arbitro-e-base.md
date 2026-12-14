@@ -46,6 +46,7 @@ class ARC_FlightArbiter
 
 | Ordem | Camada | Modo | Condição |
 |---|---|---|---|
+| 0 | Especial | `AUTOROTATE` | descida controlada ativa; Fase 5 (`D-122`); nenhum efeito até lá |
 | 1 | Especial | `AUTOLAND` | pouso automático ativo |
 | 2 | Especial | `LANDING` | pouso assistido ativo |
 | 3 | Especial | `FLY_TO` | voo até ponto ativo (E6) |
@@ -65,6 +66,7 @@ class ARC_FlightArbiter
 |---|---|---|
 | `FLY_TO` | W/S, A/D, Q/E, Shift/Ctrl do coletivo, H, N curto, J, mouse forte no `STABILIZED` (acima de `flight.mouseTakeover`) | mouse no voo pela câmera (move só a câmera), `.`/`,` (mudam a altura de cruzeiro) |
 | `ORBIT`, `LEVEL`, `AUTOLAND`, `LANDING` | o que já cancela hoje (sem mudança) | — |
+| `AUTOROTATE` (Fase 5, `D-122`) | nenhum comando | todos; termina no toque ou com a aeronave destruída |
 
 `PlayerCommand` lê os mesmos campos do `ARC_FlightIntent` que a Fase 2 já usa (`m_fFwdIn`, `m_fLatIn`, `m_fStrafeIn`, `m_fClimbIn`, `m_fPlayerCyclic`).
 
@@ -255,7 +257,8 @@ A AER-12 e a AER-14 não têm chave no F11: a mira da porta liga pelo `flight.gu
 1. Veículo com `VehicleHelicopterSimulation`; sonda da E0 (só depuração); destruído; `InScope`.
 2. **`m_Weapons.Update(...)`** (novo).
 3. **Mira da porta e retícula** (E2) e **busca de alvos** (E3), que dependem só do assento e das armas.
-4. `AnyAssist` (agora com as 4 assistências de voo da Fase 2 e `flightManual`, `terrainAvoid`, `combatStab`); `IsSupported`.
+3a. **Fase 5 (`D-122`, `D-134`): caminho da aeronave** (registro, faixas e potência a 2 Hz, trava, gatilhos da descida, despistador, rearme, HUD), entre as armas e o `AnyAssist`; ver [`fase-5/E1`](../fase-5/E1-base.md).
+4. `AnyAssist` (agora com as 4 assistências de voo da Fase 2 e `flightManual`, `terrainAvoid`, `combatStab`; na Fase 5, também com a descida controlada ativa); `IsSupported`.
 5. Estado, contextos, `Intent.Read`, `HandleKeys`.
 6. `StepSlow` (5 Hz e 2 Hz; aqui entram a varredura de terreno da E5 e a checagem do voo até ponto da E6).
 7. **`m_Arbiter.Choose(...)`** (novo); filtro de atração antes do guia (E3).
