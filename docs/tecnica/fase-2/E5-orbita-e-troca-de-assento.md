@@ -88,7 +88,7 @@ Ao voltar ao assento do piloto, a sessão continua no mesmo modo, sem tranco: o 
 |---|---|---|
 | 1 | Ativar | Mirar um ponto a 600 m e apertar G: a aeronave entra na órbita de 300 m a 150 m sobre o terreno, com a porta da metralhadora voltada para o centro |
 | 2 | Critério de aceite de AER-03 | Em órbita sobre inimigos, U para a metralhadora da porta: 3 voltas sem intervenção, variação de altura ≤ 15 m (o agente mede no log) |
-| 3 | Ajustes | Na porta: Num8/Num2 mudam a altura e Num6/Num4 o raio, dentro dos limites; I inverte o sentido; Shift e A/D continuam sendo da torre herdada |
+| 3 | Ajustes | Na porta: Num8/Num2 mudam a altura e Num6/Num4 o raio, dentro dos limites; I inverte o sentido; Shift e A/D continuam sendo da torre herdada. **Nota (Fase 2.1, `D-75`):** com a mira nova da porta ligada (`flight.gun.doorAim = true`, padrão da Fase 2.1), Shift da mira herdada não age na porta; este passo vale como escrito só com `doorAim = false` |
 | 4 | Ciclo de assentos | U passa por porta, outra porta, passageiro, piloto; Y volta direto; cada troca em ≤ 0,5 s (log) |
 | 5 | Pairar e voo reto | Com `HOVER_LOCK`, ir para a porta: a aeronave fica no lugar; com `MANUAL`, ir para a porta: voo reto e nivelado |
 | 6 | Dano crítico | Na porta, levar dano até abaixo de 50%: alarme e texto; Y volta ao piloto |

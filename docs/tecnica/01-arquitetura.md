@@ -134,6 +134,10 @@ ArcadeSkirmish/
       ARC_HeliTelemetry.c / ARC_Pid.c / ARC_HeliActuator.c
       ARC_FlightIntent.c / ARC_FlightGuidance.c / ARC_FlightHud.c
       ARC_SeatSwitcher.c / ARC_LandingZoneFinder.c
+      ARC_FlightArbiter.c        Fase 2.1 (D-76): arbitro de intencoes de ordem fixa
+      ARC_AerWeapons.c / ARC_AerGunAim.c / ARC_ImpactPredictor.c / ARC_GunHud.c   Fase 2.1: armas, mira da porta, reticula de impacto
+      ARC_AerAimAssist.c / ARC_ManualStick.c / ARC_TerrainScan.c / ARC_CombatStab.c   Fase 2.1: atracao, voo manual, terreno, combate
+      ARC_AerProbe21.c           Fase 2.1 E0, temporario (so com depuracao; apagado na E8)
 ```
 
 **Regra:** um arquivo por classe principal. Classes auxiliares pequenas (por exemplo, um DTO de configuração) podem ficar no mesmo arquivo da classe que as usa.
@@ -159,7 +163,7 @@ Lista fechada. Cada camada tem um único ponto de criação e há um único tick
    - **`modded class SCR_HelicopterControllerComponent`** (`ARC_Hooks.c`): `OnPrepareControls()` chama `super` e repassa ao `ARC_FlightModule.StaticPrepareControls(this)`, que fixa o modo do coletivo e escreve o manche virtual (`D-45`), se a E0 o aprovou. Alternativa, só se a E0 aprovar o personagem e não o helicóptero: `modded class SCR_CharacterControllerComponent.OnPrepareControls`, escrita depois do `super`. Na E0, as duas classes existem só para registrar no log, com `debugging.enabled`, no ramo `fase-2-e0`.
    - **`modded class SCR_VehicleDamageManagerComponent`** (`ARC_Hooks.c`): `ProcessCollision` para a tolerância a toques do pouso assistido (AER-04), se a E0 o aprovar. É a mesma classe que a AER-05 vai usar na Fase 5. Não toca no caminho de destruição, reservado à recompensa por abate (`D-41`).
 
-Nenhum outro `modded` é permitido. Fases futuras declaram os seus aqui.
+Nenhum outro `modded` é permitido. Fases futuras declaram os seus aqui. A Fase 2.1 foi conferida contra esta lista e não acrescenta nenhum (`D-77`).
 
 > O `ARC_Core` **só existe nos mundos do mod** (porque só é criado pelo componente do game mode). Em outros cenários (Conflict, Game Master, Procedural Combat), só o runtime e os módulos globais rodam, como o `CLD_RIS` fazia.
 
@@ -191,7 +195,7 @@ NONE ──Create()──► IDLE ──StartSkirmish(setup)──► RUNNING �
 | PRG (assistências) | 2,0 s | Só verifica se há algo a salvar |
 | ART (morteiro, Fase 1.2) | 0,5 s | Missões, aviso de chegada e recriação. O desenho no mapa é UI (por quadro, só com o mapa aberto) |
 | VEH, SHP, HUD (globais) | todo quadro | Port fiel do `CLD_RIS`, que roda por quadro (`D-40`) |
-| AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Sem sessão, o tick retorna sem custo |
+| AER (global, Fase 2) | todo quadro, só a malha intenção → guia → atuador | Controle de física (`D-47`). Alarme, busca de pouso e inclinação têm temporizadores próprios (0,2–0,5 s). Fase 2.1: por quadro, só a entrada e a tela das armas (ângulos da torre da porta, projeção da retícula), sem traçado; a 5 Hz, o ponto mirado da porta, a previsão de impacto, a busca de alvos da atração e a leitura do terreno (`D-81`; ordem do `DoTick` em `fase-2-1/E1` §3). Sem sessão, o tick retorna sem custo |
 
 ## 5. Módulos
 
@@ -401,7 +405,7 @@ Dentro do `ARC_PanelMenu`, a navegação usa o cursor (cliques em botões) e as 
 
 As teclas exatas e os filtros vêm do patch do `CLD_RIS`, copiado na LEG-T2.
 
-**Teclas do voo assistido (Fase 2, `QT-05`).** Contexto `ARC_FlightContext`, ativo só com o jogador num helicóptero com sessão do `AER`. O movimento é lido das ações vanilla do helicóptero (W/S/A/D, Shift/Ctrl) e do olhar livre (Alt). As funções novas e as teclas, aprovadas pelo usuário (`QT-05`), estão em `fase-2/E1-base-de-controle-e-modulo-aer.md` (AER-T6).
+**Teclas do voo assistido (Fase 2, `QT-05`).** Contexto `ARC_FlightContext`, ativo só com o jogador num helicóptero com sessão do `AER`. O movimento é lido das ações `ARC_Aer*` do mod (W/S/A/D, Q/E, Shift/Ctrl; desvio 5 da `fase-2/E1`), nunca das ações vanilla do cíclico, que incluem o mouse. As funções novas e as teclas, aprovadas pelo usuário (`QT-05`), estão em `fase-2/E1-base-de-controle-e-modulo-aer.md` (AER-T6), com os ajustes da `D-72` e da `D-73`. **Fase 2.1:** N curto liga a órbita ao soltar e N segurado (0,6 s) liga o voo até o ponto do mapa (`D-82`); `.`/`,` também mudam a altura de cruzeiro do voo até ponto. Com `flight.gun.doorAim`, a porta do helicóptero usa a mira nova sem tecla; Shift e Caps continuam reservados à mira herdada e não ganham função nova.
 
 - **Teclas livres** desde a migração: F5, Insert, vírgula e ponto (as funções delas foram removidas, `D-38`). `-`, `=`, Num1, Num3, Num7 e Num9 só agem com a loja aberta, mas também ficam reservadas.
 - **Controle (gamepad):** só na Fase 6 (`D-14`; o usuário não joga com controle).
@@ -438,7 +442,7 @@ Herdadas do `CLD_RIS`, para consistência no projeto do usuário:
 
 ## 13. Desempenho (RNF-01, RNF-02, RNF-03)
 
-- **Por quadro**, só entrada, UI, notificações, os módulos globais herdados (`VEH`, `SHP` e `HUD`, port fiel) e a malha de voo do `AER` (`D-47`: só com sessão ativa; no máximo 0,3 ms por quadro; suavizações dependentes de `dt`). O único `TraceMove` por quadro é o da retícula herdada (`CrosshairPos`); nenhum código novo pode acrescentar outro. Os traçados do pouso assistido rodam a no máximo 5 Hz, com orçamento.
+- **Por quadro**, só entrada, UI, notificações, os módulos globais herdados (`VEH`, `SHP` e `HUD`, port fiel) e a malha de voo do `AER` (`D-47`: só com sessão ativa; no máximo 0,3 ms por quadro; suavizações dependentes de `dt`). O único `TraceMove` por quadro é o da retícula herdada (`CrosshairPos`); nenhum código novo pode acrescentar outro. Os traçados do pouso assistido rodam a no máximo 5 Hz, com orçamento. Fase 2.1 (`D-81`): 1 traçado do ponto mirado da porta e 1 da previsão de impacto a 5 Hz, até 4 da atração a 5 Hz e 1 opcional do terreno a 5 Hz; nenhum traçado novo por quadro.
 - **Orçamento de traçados** (`TraceMove`) do diretor: no máximo `cfg.performance.maxTracesPerTick` (padrão 40) por tick de 1 s. Testes de visibilidade que excederem o orçamento ficam para o próximo tick.
 - **Rodízio de esquadrões**: o planejador de ordens processa no máximo `cfg.performance.squadsPerTick` (padrão 4) esquadrões por tick.
 - **Surgimento escalonado**: no máximo 1 esquadrão novo por tick do diretor; os soldados de um esquadrão nascem no mesmo tick.

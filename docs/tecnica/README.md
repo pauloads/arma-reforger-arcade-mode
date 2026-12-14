@@ -15,7 +15,7 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 2. [`01-arquitetura.md`](01-arquitetura.md): estrutura do addon, módulos, ciclo de vida, eventos, configuração, convenções de código. **Leia sempre.**
 3. [`02-decisoes-riscos-questoes.md`](02-decisoes-riscos-questoes.md): decisões assumidas (`D-xx`), riscos (`R-xx`) e questões em aberto.
 4. [`03-roteiro-de-fases.md`](03-roteiro-de-fases.md): as 6 fases, o que cada uma entrega e as dependências.
-5. A pasta da fase em que você vai trabalhar. Detalhadas: **Fase 1** ([`fase-1/`](fase-1/00-visao-geral.md)) e **Fase 2** ([`fase-2/`](fase-2/00-visao-geral.md)).
+5. A pasta da fase em que você vai trabalhar. Detalhadas: **Fase 1** ([`fase-1/`](fase-1/00-visao-geral.md)), **Fase 2** ([`fase-2/`](fase-2/00-visao-geral.md)) e **Fase 2.1** ([`fase-2-1/`](fase-2-1/00-visao-geral.md)).
 6. [`apendice-a-api-verificada.md`](apendice-a-api-verificada.md): assinaturas de API já conferidas na documentação local e padrões de código já provados no addon `CLD_RIS`. Consulte antes de escrever qualquer chamada à engine.
 
 ## Mapa dos documentos
@@ -32,6 +32,7 @@ Este diretório traduz os requisitos funcionais (o **quê**) em instruções té
 | `07-pauta-sabatina-4-novos-requisitos.md` | Pauta da sabatina 4: dúvidas sobre os pedidos feitos depois do teste da Fase 1 |
 | `08-sabatina-4-2026-12-08.md` | Relatório da sabatina 4 (juízes Opus): Fase 1.1 (comandos novos, lista do esquadrão, zeragem automática, mira fina na torre); decisões D-53 a D-57 |
 | `fase-2/00-visao-geral.md`, `fase-2/E0-…` … `fase-2/E6-…` | Fase 2: prova técnica de voo (E0, bloqueante), base de controle e módulo `AER`, voo pela câmera, travas, pouso assistido, órbita e troca de assento, teste integrado |
+| `fase-2-1/00-visao-geral.md`, `fase-2-1/E0-…` … `fase-2-1/E8-…`, `fase-2-1/roteiro-gameplay.md` | Fase 2.1 (helicóptero de combate): sonda S4 e medições (E0), árbitro de intenções, mira em terceira pessoa na porta e retícula de impacto, atração da mira, voo manual estabilizado, desvio de terreno, voo até ponto, estabilização em combate, teste integrado; decisões D-74 a D-85 |
 | `fase-1/00-visao-geral.md` | Escopo da Fase 1, etapas E0–E9, matriz de rastreabilidade, teste final |
 | `fase-1/E0-fundacao.md`, `fase-1/EM-migracao-cld-ris.md`, `fase-1/E1-…` … `fase-1/E9-teste-integrado.md`, `fase-1/E10-fase-1-1.md`, `fase-1/E11-fase-1-2.md` | Uma etapa por arquivo, com tarefas numeradas, código esperado e testes. A EM (migração do `CLD_RIS`) roda entre a E0 e a E1. A E10 é a Fase 1.1 (`D-53`); a E11, a Fase 1.2 (morteiro, `D-59`) |
 | `apendice-a-api-verificada.md` | Referência de API (1.9) e trechos de código provados |

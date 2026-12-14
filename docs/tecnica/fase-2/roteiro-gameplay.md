@@ -57,7 +57,7 @@ Inicie uma escaramuça em Everon. F6 → Aéreos → "UH-1H armado".
 | 17 | A 50 m sobre uma vila, J | Marcador no ponto; pousa sozinha em lugar plano e livre a ≤ 100 m | E4-5 |
 | 18 | Mirar um ponto a ~600 m e G | Órbita de 300 m a 150 m, com a porta voltada ao centro | E5-1 |
 | 19 | U (vai à metralhadora); esperar 3 voltas | Troca instantânea; a órbita continua; altura varia ≤ 15 m | E5-2, E5-4 |
-| 20 | Na porta: Num8/2, Num6/4, I; Shift e A/D | Altura, raio e sentido mudam; Shift e A/D continuam da torre | E5-3 |
+| 20 | Na porta: Num8/2, Num6/4, I; Shift e A/D | Altura, raio e sentido mudam; Shift e A/D continuam da torre (depois da Fase 2.1, Shift só vale aqui com `flight.gun.doorAim = false`, `D-75`) | E5-3 |
 | 21 | U até o passageiro; depois Y | Cada troca ≤ 0,5 s; Y volta ao piloto sem tranco | E5-4 |
 | 22 | Pairar travado → U para a porta; depois voo manual → U | Fica no lugar; no segundo caso voa reto e nivelado ("PILOTO AUTOMÁTICO") | E5-5 |
 | 23 | Repetir 2–4 e 18–19 com o "Mi-8 armado" e o "UH-60 Black Hawk" | Sem giro descontrolado; ou "não é compatível" | E2-9, E6-T4 |
